@@ -2,8 +2,9 @@
 import { useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { PercentSpinBox } from "./excel-percent-box";
 import { FUNCTION_LIBRARY, type FunctionCategory } from "@/lib/excel-formula";
-import { MARGIN_PRESETS, MARGIN_SIDES, PAPER_SIZES, sheetMarginValues, type MarginValues, type ConditionalStyle, type ConditionalType, type HeaderFooter, type PaperSize, type SheetSettings } from "@/lib/excel-document";
-import { CONDITIONAL_STYLES, HIGHLIGHT_STYLES } from "@/lib/excel-sheet-model";
+import { CELL_ERRORS_AS, MARGIN_PRESETS, MARGIN_SIDES, PAPER_SIZES, PRINT_COMMENTS, PRINT_QUALITIES, sheetMarginValues, type CellErrorsAs, type MarginValues, type PrintComments, type PrintQuality, type ConditionalStyle, type ConditionalType, type HeaderFooter, type PaperSize, type SheetSettings } from "@/lib/excel-document";
+import { CONDITIONAL_STYLES, HIGHLIGHT_STYLES, previewHeaderText } from "@/lib/excel-sheet-model";
+import { HF_ELEMENTS, HF_ICON, HF_PRESETS, HF_SIDES } from "./excel-header-footer-view";
 
 // Excel 2013's dialog boxes for the workspace: grey body, white title bar with ? and ✕, OK / Cancel at the
 // bottom right. Each returns what the user chose; the editor applies it to the sheet.
@@ -201,22 +202,31 @@ function MarginBox({ label, side, text, setText }: { label: string; side: Margin
 }
 
 // ---------- Page Setup (Page, Margins, Header/Footer, Sheet) ----------
-export type PageSetupResult = Pick<SheetSettings, "orientation" | "paperSize" | "margins" | "printArea" | "printTitleRows" | "printTitleCols" | "printGridlines" | "printHeadings" | "scale" | "fitWidth" | "fitHeight" | "centerHorizontally" | "centerVertically" | "marginValues"> & { header: HeaderFooter; footer: HeaderFooter };
-export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, onCustomHeader }: { sheet: SheetSettings; initialTab?: "Page" | "Margins" | "Header/Footer" | "Sheet"; onOk: (result: PageSetupResult) => void; onCancel: () => void; onCustomHeader: () => void }) {
+// As Excel 2013's Page Setup, tab for tab (owner's screenshots, 28 Nov 2026). Options left at Excel's default are
+// not saved, so a sheet only records what the student changed.
+type PageSetupKey = "orientation" | "paperSize" | "margins" | "printArea" | "printTitleRows" | "printTitleCols" | "printGridlines" | "printHeadings" | "scale" | "fitWidth" | "fitHeight" | "centerHorizontally" | "centerVertically" | "marginValues"
+  | "printQuality" | "firstPageNumber" | "differentOddEven" | "differentFirstPage" | "scaleWithDocument" | "alignWithMargins" | "blackAndWhite" | "draftQuality" | "printComments" | "cellErrorsAs" | "pageOrder";
+export type PageSetupResult = Pick<SheetSettings, PageSetupKey> & { header: HeaderFooter; footer: HeaderFooter };
+const sameParts = (a: HeaderFooter, b: HeaderFooter) => HF_SIDES.every((side) => (a[side] ?? "") === (b[side] ?? ""));
+export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel }: { sheet: SheetSettings; initialTab?: "Page" | "Margins" | "Header/Footer" | "Sheet"; onOk: (result: PageSetupResult) => void; onCancel: () => void; onCustomHeader?: () => void }) {
   const [tab, setTab] = useState(initialTab);
-  const [value, setValue] = useState<PageSetupResult>({ orientation: sheet.orientation, paperSize: sheet.paperSize, margins: sheet.margins, printArea: sheet.printArea, printTitleRows: sheet.printTitleRows ?? null, printTitleCols: sheet.printTitleCols ?? null, printGridlines: sheet.printGridlines, printHeadings: sheet.printHeadings, header: sheet.header, footer: sheet.footer, scale: sheet.scale ?? null, fitWidth: sheet.fitWidth ?? null, fitHeight: sheet.fitHeight ?? null, centerHorizontally: Boolean(sheet.centerHorizontally), centerVertically: Boolean(sheet.centerVertically) });
+  const [value, setValue] = useState<PageSetupResult>({ orientation: sheet.orientation, paperSize: sheet.paperSize, margins: sheet.margins, printArea: sheet.printArea, printTitleRows: sheet.printTitleRows ?? null, printTitleCols: sheet.printTitleCols ?? null, printGridlines: sheet.printGridlines, printHeadings: sheet.printHeadings, header: sheet.header, footer: sheet.footer, scale: sheet.scale ?? null, fitWidth: sheet.fitWidth ?? null, fitHeight: sheet.fitHeight ?? null, centerHorizontally: Boolean(sheet.centerHorizontally), centerVertically: Boolean(sheet.centerVertically),
+    printQuality: sheet.printQuality ?? "600 dpi", firstPageNumber: sheet.firstPageNumber ?? null, differentOddEven: Boolean(sheet.differentOddEven), differentFirstPage: Boolean(sheet.differentFirstPage), scaleWithDocument: sheet.scaleWithDocument ?? true, alignWithMargins: sheet.alignWithMargins ?? true,
+    blackAndWhite: Boolean(sheet.blackAndWhite), draftQuality: Boolean(sheet.draftQuality), printComments: sheet.printComments ?? "none", cellErrorsAs: sheet.cellErrorsAs ?? "displayed", pageOrder: sheet.pageOrder ?? "downThenOver" });
   const [error, setError] = useState("");
+  const [firstPageText, setFirstPageText] = useState(sheet.firstPageNumber == null ? "Auto" : String(sheet.firstPageNumber));
   // Margins typed in cm, as in Excel 2013's Margins tab (kept as text while typing).
   const [marginText, setMarginText] = useState<Record<MarginSide, string>>(() => { const start = sheetMarginValues(sheet); return Object.fromEntries(MARGIN_SIDES.map((side) => [side, String(start[side])])) as Record<MarginSide, string>; });
+  const [custom, setCustom] = useState<"header" | "footer" | null>(null);
   const set = <K extends keyof PageSetupResult>(key: K, v: PageSetupResult[K]) => setValue((current) => ({ ...current, [key]: v }));
   const submit = () => {
     // Students typed "&1:&1" ("&" is Shift+7, "$" is Shift+4) and were refused: "&" is read as "$". Small letters and
     // spaces are fine, and a single row / column ("1", "$A") repeats just that one, as in Excel.
     const titles = (text: string | null | undefined) => { const t = (text ?? "").trim().toUpperCase().replace(/&/g, "$").replace(/\s+/g, ""); return !t ? null : t.includes(":") ? t : `${t}:${t}`; };
     const area = value.printArea?.trim().toUpperCase().replace(/[$&\s]/g, "") || null, rows = titles(value.printTitleRows), cols = titles(value.printTitleCols);
-    if (area && !/^[A-Z]{1,2}[0-9]{1,3}(:[A-Z]{1,2}[0-9]{1,3})?$/.test(area)) return setError("Print area must be a range such as A1:L31.");
-    if (rows && !/^\$?[0-9]{1,3}:\$?[0-9]{1,3}$/.test(rows)) return setError("Rows to repeat at top must look like $1:$1 (the $ sign is Shift+4).");
-    if (cols && !/^\$?[A-Z]{1,2}:\$?[A-Z]{1,2}$/.test(cols)) return setError("Columns to repeat at left must look like $A:$A (the $ sign is Shift+4).");
+    if (area && !/^[A-Z]{1,2}[0-9]{1,3}(:[A-Z]{1,2}[0-9]{1,3})?$/.test(area)) { setTab("Sheet"); return setError("Print area must be a range such as A1:L31."); }
+    if (rows && !/^\$?[0-9]{1,3}:\$?[0-9]{1,3}$/.test(rows)) { setTab("Sheet"); return setError("Rows to repeat at top must look like $1:$1 (the $ sign is Shift+4)."); }
+    if (cols && !/^\$?[A-Z]{1,2}:\$?[A-Z]{1,2}$/.test(cols)) { setTab("Sheet"); return setError("Columns to repeat at left must look like $A:$A (the $ sign is Shift+4)."); }
     const typed = {} as MarginValues;
     for (const side of MARGIN_SIDES) {
       const number = Number(marginText[side].trim().replace(",", "."));
@@ -225,24 +235,62 @@ export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, on
     }
     // A preset typed back exactly keeps its name (Normal / Wide / Narrow); anything else is a custom margin.
     const preset = (Object.keys(MARGIN_PRESETS) as (keyof typeof MARGIN_PRESETS)[]).find((name) => MARGIN_SIDES.every((side) => MARGIN_PRESETS[name][side] === typed[side]));
-    onOk({ ...value, printArea: area, printTitleRows: rows, printTitleCols: cols, margins: preset ?? "Custom", marginValues: preset ? undefined : typed });
+    // First page number: "Auto" (or empty) as Excel, otherwise a whole number.
+    const firstText = firstPageText.trim();
+    const first = !firstText || /^auto$/i.test(firstText) ? null : Number(firstText);
+    if (first !== null && (!Number.isInteger(first) || first < 0 || first > 32767)) { setTab("Page"); return setError("First page number must be Auto or a whole number."); }
+    onOk({ ...value, printArea: area, printTitleRows: rows, printTitleCols: cols, margins: preset ?? "Custom", marginValues: preset ? undefined : typed,
+      // Only what differs from Excel's default is kept.
+      printQuality: value.printQuality === "600 dpi" ? undefined : value.printQuality, firstPageNumber: first ?? undefined,
+      differentOddEven: value.differentOddEven || undefined, differentFirstPage: value.differentFirstPage || undefined,
+      scaleWithDocument: value.scaleWithDocument === false ? false : undefined, alignWithMargins: value.alignWithMargins === false ? false : undefined,
+      blackAndWhite: value.blackAndWhite || undefined, draftQuality: value.draftQuality || undefined,
+      printComments: value.printComments === "none" ? undefined : value.printComments, cellErrorsAs: value.cellErrorsAs === "displayed" ? undefined : value.cellErrorsAs,
+      pageOrder: value.pageOrder === "downThenOver" ? undefined : value.pageOrder });
   };
-  const preview = (part: HeaderFooter) => [part.left, part.center, part.right].filter(Boolean).join("   ") || "(none)";
+  const firstPage = /^\d+$/.test(firstPageText.trim()) ? Number(firstPageText.trim()) : 1;
+  const presetLabel = (part: HeaderFooter) => HF_PRESETS.find((preset) => sameParts(preset.value, part))?.label ?? "custom";
+  const previewBox = (part: HeaderFooter) => (
+    <div className="grid h-14 grid-cols-3 items-center border border-[#adadad] bg-white px-2 text-[11px]">
+      {HF_SIDES.map((side) => <span key={side} className={side === "left" ? "text-left" : side === "center" ? "text-center" : "text-right"}>{previewHeaderText(part[side], firstPage)}</span>)}
+    </div>
+  );
+  const presetSelect = (part: "header" | "footer", label: ReactNode) => {
+    const current = value[part], name = presetLabel(current);
+    return (
+      <label className="mt-2 block">{label}
+        <select aria-label={part === "header" ? "Header" : "Footer"} value={name} onChange={(event) => { const preset = HF_PRESETS.find((item) => item.label === event.target.value); if (preset) set(part, { ...preset.value }); }} className={`${field} mt-0.5 w-full`}>
+          {name === "custom" && <option value="custom">{HF_SIDES.map((side) => previewHeaderText(current[side], firstPage)).filter(Boolean).join(", ")}</option>}
+          {HF_PRESETS.map((preset) => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
+        </select>
+      </label>
+    );
+  };
+  const check = (key: "differentOddEven" | "differentFirstPage" | "scaleWithDocument" | "alignWithMargins" | "blackAndWhite" | "draftQuality" | "printGridlines" | "printHeadings", label: ReactNode) => (
+    <label className="flex items-center gap-1.5 py-0.5"><input type="checkbox" checked={Boolean(value[key])} onChange={(event) => set(key, event.target.checked)} /> <span>{label}</span></label>
+  );
+  const orientationIcon = (landscape: boolean) => <span aria-hidden className={`grid place-items-center border border-[#555] bg-white font-serif text-[18px] font-bold ${landscape ? "h-7 w-9" : "h-9 w-7"}`}>A</span>;
   return (
-    <DialogShell title="Page Setup" onCancel={onCancel} width={500} footer={<><DialogButton primary onClick={submit}>OK</DialogButton><DialogButton onClick={onCancel}>Cancel</DialogButton></>}>
+    <DialogShell title="Page Setup" onCancel={onCancel} width={470} footer={<><DialogButton primary onClick={submit}>OK</DialogButton><DialogButton onClick={onCancel}>Cancel</DialogButton></>}>
       <div role="tablist" className="flex gap-0.5 border-b border-[#adadad]">
-        {(["Page", "Margins", "Header/Footer", "Sheet"] as const).map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)} className={`border border-b-0 px-3 py-1 ${tab === name ? "border-[#adadad] bg-white" : "border-transparent"}`}>{name}</button>)}
+        {(["Page", "Margins", "Header/Footer", "Sheet"] as const).map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => { setTab(name); setError(""); }} className={`border border-b-0 px-3 py-1 ${tab === name ? "border-[#adadad] bg-white" : "border-transparent"}`}>{name}</button>)}
       </div>
-      <div className="min-h-[220px] border border-t-0 border-[#adadad] bg-white p-3">
+      <div className="min-h-[300px] border border-t-0 border-[#adadad] bg-white p-3">
         {tab === "Page" && <>
           <fieldset><legend className="text-[#1e5aa8]">Orientation</legend>
-            <label className="mr-6 inline-flex items-center gap-1.5"><input type="radio" checked={value.orientation === "portrait"} onChange={() => set("orientation", "portrait")} /> <span>Portrai<u>t</u></span></label>
-            <label className="inline-flex items-center gap-1.5"><input type="radio" checked={value.orientation === "landscape"} onChange={() => set("orientation", "landscape")} /> <span><u>L</u>andscape</span></label></fieldset>
+            <div className="flex items-center gap-8 pl-3 pt-1">
+              <label className="inline-flex items-center gap-2">{orientationIcon(false)}<input type="radio" checked={value.orientation === "portrait"} onChange={() => set("orientation", "portrait")} /> <span>Portrai<u>t</u></span></label>
+              <label className="inline-flex items-center gap-2">{orientationIcon(true)}<input type="radio" checked={value.orientation === "landscape"} onChange={() => set("orientation", "landscape")} /> <span><u>L</u>andscape</span></label>
+            </div></fieldset>
           <fieldset className="mt-4"><legend className="text-[#1e5aa8]">Scaling</legend>
             <label className="flex items-center gap-1.5 py-0.5"><input type="radio" checked={value.fitWidth == null && value.fitHeight == null} onChange={() => setValue((v) => ({ ...v, fitWidth: null, fitHeight: null }))} /> <u>A</u>djust to: <PercentSpinBox label="Adjust to percent" showPercent={false} className="w-16" value={value.scale ?? 100} onCommit={(scale) => setValue((v) => ({ ...v, scale, fitWidth: null, fitHeight: null }))} /> % normal size</label>
             <label className="flex items-center gap-1.5 py-0.5"><input type="radio" checked={value.fitWidth != null || value.fitHeight != null} onChange={() => setValue((v) => ({ ...v, fitWidth: 1, fitHeight: 1, scale: null }))} /> <u>F</u>it to: <input aria-label="Pages wide" type="number" min={1} value={value.fitWidth ?? 1} onChange={(event) => setValue((v) => ({ ...v, fitWidth: Math.max(1, Number(event.target.value) || 1), scale: null }))} className={`${field} w-12`} /> page(s) wide by <input aria-label="Pages tall" type="number" min={1} value={value.fitHeight ?? 1} onChange={(event) => setValue((v) => ({ ...v, fitHeight: Math.max(1, Number(event.target.value) || 1), scale: null }))} className={`${field} w-12`} /> tall</label>
           </fieldset>
-          <label className="mt-4 flex items-center gap-2"><span>Paper si<u>z</u>e:</span><select value={value.paperSize} onChange={(event) => set("paperSize", event.target.value as PaperSize)} className={`${field} flex-1`}>{PAPER_SIZES.map((size) => <option key={size}>{size}</option>)}</select></label>
+          <div className="mt-4 border-t border-[#d4d4d4] pt-3">
+            <label className="grid grid-cols-[95px_1fr] items-center gap-2"><span>Paper si<u>z</u>e:</span><select value={value.paperSize} onChange={(event) => set("paperSize", event.target.value as PaperSize)} className={field}>{PAPER_SIZES.map((size) => <option key={size}>{size}</option>)}</select></label>
+            <label className="mt-2 grid grid-cols-[95px_1fr] items-center gap-2"><span>Print <u>q</u>uality:</span><select value={value.printQuality ?? "600 dpi"} onChange={(event) => set("printQuality", event.target.value as PrintQuality)} className={field}>{PRINT_QUALITIES.map((quality) => <option key={quality}>{quality}</option>)}</select></label>
+            <label className="mt-3 flex items-center gap-2"><span>Fi<u>r</u>st page number:</span><input aria-label="First page number" value={firstPageText} onChange={(event) => setFirstPageText(event.target.value)} className={`${field} w-16`} /></label>
+          </div>
         </>}
         {tab === "Margins" && <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 gap-y-2">
           <span /><MarginBox label="Top" side="top" text={marginText} setText={setMarginText} /><MarginBox label="Header" side="header" text={marginText} setText={setMarginText} />
@@ -256,20 +304,88 @@ export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, on
           <label className="flex items-center gap-1.5 py-0.5"><input type="checkbox" checked={Boolean(value.centerVertically)} onChange={(event) => set("centerVertically", event.target.checked)} /> <span><u>V</u>ertically</span></label>
         </fieldset>}
         {tab === "Header/Footer" && <>
-          <p className="text-[#555]">Header:</p><p className="mt-1 border border-[#adadad] px-2 py-3 text-center">{preview(value.header)}</p>
-          <p className="mt-3 text-[#555]">Footer:</p><p className="mt-1 border border-[#adadad] px-2 py-3 text-center">{preview(value.footer)}</p>
-          <div className="mt-3 flex gap-2"><DialogButton onClick={onCustomHeader}><u>C</u>ustom Header...</DialogButton><DialogButton onClick={onCustomHeader}>C<u>u</u>stom Footer...</DialogButton></div>
+          {previewBox(value.header)}
+          {presetSelect("header", <span>He<u>a</u>der:</span>)}
+          <div className="my-3 flex justify-center gap-2"><DialogButton onClick={() => setCustom("header")}><u>C</u>ustom Header...</DialogButton><DialogButton onClick={() => setCustom("footer")}>C<u>u</u>stom Footer...</DialogButton></div>
+          {presetSelect("footer", <span><u>F</u>ooter:</span>)}
+          <div className="mt-2">{previewBox(value.footer)}</div>
+          <div className="mt-3">
+            {check("differentOddEven", <>Different o<u>d</u>d and even pages</>)}
+            {check("differentFirstPage", <>D<u>i</u>fferent first page</>)}
+            {check("scaleWithDocument", <>Sca<u>l</u>e with document</>)}
+            {check("alignWithMargins", <>Align with page <u>m</u>argins</>)}
+          </div>
         </>}
         {tab === "Sheet" && <>
-          <label className="grid grid-cols-[150px_1fr] items-center gap-2"><span>Print <u>a</u>rea:</span><input value={value.printArea ?? ""} onChange={(event) => set("printArea", event.target.value)} className={field} /></label>
+          <label className="grid grid-cols-[150px_1fr] items-center gap-2"><span>Print <u>a</u>rea:</span><input aria-label="Print area" value={value.printArea ?? ""} onChange={(event) => set("printArea", event.target.value)} className={field} /></label>
           <p className="mt-3 text-[#1e5aa8]">Print titles</p>
-          <label className="mt-1 grid grid-cols-[150px_1fr] items-center gap-2"><span><u>R</u>ows to repeat at top:</span><input value={value.printTitleRows ?? ""} placeholder="$1:$1" onChange={(event) => set("printTitleRows", event.target.value)} className={field} /></label>
-          <label className="mt-1 grid grid-cols-[150px_1fr] items-center gap-2"><span><u>C</u>olumns to repeat at left:</span><input value={value.printTitleCols ?? ""} placeholder="$A:$A" onChange={(event) => set("printTitleCols", event.target.value)} className={field} /></label>
+          <label className="mt-1 grid grid-cols-[150px_1fr] items-center gap-2"><span><u>R</u>ows to repeat at top:</span><input aria-label="Rows to repeat at top" value={value.printTitleRows ?? ""} placeholder="$1:$1" onChange={(event) => set("printTitleRows", event.target.value)} className={field} /></label>
+          <label className="mt-1 grid grid-cols-[150px_1fr] items-center gap-2"><span><u>C</u>olumns to repeat at left:</span><input aria-label="Columns to repeat at left" value={value.printTitleCols ?? ""} placeholder="$A:$A" onChange={(event) => set("printTitleCols", event.target.value)} className={field} /></label>
           <p className="mt-3 text-[#1e5aa8]">Print</p>
-          <label className="mt-1 flex items-center gap-1.5"><input type="checkbox" checked={value.printGridlines} onChange={(event) => set("printGridlines", event.target.checked)} /> <span><u>G</u>ridlines</span></label>
-          <label className="mt-1 flex items-center gap-1.5"><input type="checkbox" checked={value.printHeadings} onChange={(event) => set("printHeadings", event.target.checked)} /> <span>Row and colu<u>m</u>n headings</span></label>
+          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-x-4">
+            <div>
+              {check("printGridlines", <><u>G</u>ridlines</>)}
+              {check("blackAndWhite", <><u>B</u>lack and white</>)}
+              {check("draftQuality", <>Draft q<u>u</u>ality</>)}
+              {check("printHeadings", <>Row and colu<u>m</u>n headings</>)}
+            </div>
+            <div className="grid content-start gap-1.5">
+              <label className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] items-center gap-1"><span>Co<u>m</u>ments:</span><select aria-label="Comments" value={value.printComments ?? "none"} onChange={(event) => set("printComments", event.target.value as PrintComments)} className={`${field} w-full min-w-0`}>{PRINT_COMMENTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+              <label className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] items-center gap-1"><span>Cell <u>e</u>rrors as:</span><select aria-label="Cell errors as" value={value.cellErrorsAs ?? "displayed"} onChange={(event) => set("cellErrorsAs", event.target.value as CellErrorsAs)} className={`${field} w-full min-w-0`}>{CELL_ERRORS_AS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            </div>
+          </div>
+          <p className="mt-3 text-[#1e5aa8]">Page order</p>
+          <div className="mt-1 flex items-center gap-6">
+            <div>
+              <label className="flex items-center gap-1.5 py-0.5"><input type="radio" checked={value.pageOrder !== "overThenDown"} onChange={() => set("pageOrder", "downThenOver")} /> <span><u>D</u>own, then over</span></label>
+              <label className="flex items-center gap-1.5 py-0.5"><input type="radio" checked={value.pageOrder === "overThenDown"} onChange={() => set("pageOrder", "overThenDown")} /> <span>O<u>v</u>er, then down</span></label>
+            </div>
+            <svg aria-hidden viewBox="0 0 60 44" width="72" height="52"><rect x="2" y="2" width="56" height="40" fill="#fff" stroke="#555" />{[[6, 6], [32, 6], [6, 24], [32, 24]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width="22" height="15" fill="#f4f4f4" stroke="#999" />)}
+              <path d={value.pageOrder === "overThenDown" ? "M14 13h30L14 31h30" : "M17 10v22L43 10v22"} fill="none" stroke="#217346" strokeWidth="2.2" /></svg>
+          </div>
         </>}
         {error && <p role="alert" className="mt-3 text-[#c00000]">{error}</p>}
+      </div>
+      {custom && <CustomHeaderFooterDialog part={custom} value={value[custom]} onCancel={() => setCustom(null)} onOk={(next) => { set(custom, next); setCustom(null); }} />}
+    </DialogShell>
+  );
+}
+
+// Page Setup > Header/Footer > Custom Header... / Custom Footer...: Excel 2013's own dialog, three sections and the
+// row of element buttons (page number, pages, date, time, file path, file name, sheet name).
+export function CustomHeaderFooterDialog({ part, value, onOk, onCancel }: { part: "header" | "footer"; value: HeaderFooter; onOk: (value: HeaderFooter) => void; onCancel: () => void }) {
+  const title = part === "header" ? "Header" : "Footer";
+  const [text, setText] = useState<HeaderFooter>({ ...value });
+  const [side, setSide] = useState<(typeof HF_SIDES)[number]>("left");
+  const boxes = useMemo(() => ({} as Record<string, HTMLTextAreaElement | null>), []);
+  const insert = (code: string) => {
+    const box = boxes[side], current = text[side] ?? "";
+    const at = box?.selectionStart ?? current.length, end = box?.selectionEnd ?? at;
+    setText((now) => ({ ...now, [side]: `${current.slice(0, at)}${code}${current.slice(end)}`.slice(0, 255) }));
+    requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(at + code.length, at + code.length); });
+  };
+  const keep = (next: HeaderFooter) => Object.fromEntries(HF_SIDES.flatMap((key) => (next[key] ?? "").length ? [[key, next[key]]] : [])) as HeaderFooter;
+  return (
+    <DialogShell title={title} onCancel={onCancel} width={640} footer={<><DialogButton primary onClick={() => onOk(keep(text))}>OK</DialogButton><DialogButton onClick={onCancel}>Cancel</DialogButton></>}>
+      <div role="tablist" className="flex border-b border-[#adadad]"><span role="tab" aria-selected className="border border-b-0 border-[#adadad] bg-white px-3 py-1">{title}</span></div>
+      <div className="border border-t-0 border-[#adadad] bg-white p-3">
+        <p>To format text: select the text, then choose the Format Text button.</p>
+        <p>To insert a page number, date, time, file path, filename, or tab name: position the insertion point in the edit box, then choose the appropriate button.</p>
+        <p>To insert picture: press the Insert Picture button. To format your picture, place the cursor in the edit box and press the Format Picture button.</p>
+        <div role="toolbar" aria-label={`${title} elements`} className="mt-3 flex justify-center gap-1.5">
+          <button type="button" disabled aria-label="Format Text" className="grid h-8 w-8 place-items-center border border-[#adadad] bg-white font-serif text-[15px] font-bold text-[#888]">A</button>
+          {HF_ELEMENTS.map((element) => <button key={element.code} type="button" aria-label={element.label} title={element.label} onMouseDown={(event) => event.preventDefault()} onClick={() => insert(element.code)} className="grid h-8 w-8 place-items-center border border-[#adadad] bg-white hover:bg-[#d5ead9] [&_svg]:h-6 [&_svg]:w-6">{HF_ICON[element.icon]}</button>)}
+          <button type="button" disabled aria-label="Insert Picture" className="grid h-8 w-8 place-items-center border border-[#adadad] bg-white opacity-50 [&_svg]:h-6 [&_svg]:w-6">{HF_ICON.picture}</button>
+          <button type="button" disabled aria-label="Format Picture" className="grid h-8 w-8 place-items-center border border-[#adadad] bg-white opacity-50 [&_svg]:h-6 [&_svg]:w-6">{HF_ICON.formatPicture}</button>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-3">
+          {HF_SIDES.map((key) => (
+            <label key={key} className="grid gap-1"><span><u>{key[0].toUpperCase()}</u>{key === "left" ? "eft" : key === "center" ? "enter" : "ight"} section:</span>
+              <textarea ref={(element) => { boxes[key] = element; }} aria-label={`${title} ${key} section`} value={text[key] ?? ""} onFocus={() => setSide(key)} onChange={(event) => { const next = event.target.value.replace(/\n/g, " ").slice(0, 255); setText((now) => ({ ...now, [key]: next })); }}
+                className={`h-24 resize-none border p-1 ${side === key ? "border-[#217346]" : "border-[#adadad]"}`} />
+            </label>
+          ))}
+        </div>
       </div>
     </DialogShell>
   );

@@ -164,7 +164,6 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   const [menu, setMenu] = useState<string | null>(null);
   const [painter, setPainter] = useState<{ style: Partial<SheetCell>; sticky: boolean } | null>(null);
   const [clip, setClip] = useState<Clip | null>(null);
-  const [headerDialog, setHeaderDialog] = useState(false);
   // Page Layout view (Insert > Header & Footer, View > Page Layout): the page's header and footer boxes shown on
   // the sheet. hfTarget is the box being typed in -- while set, the HEADER & FOOTER TOOLS > DESIGN tab shows.
   // hfDraft holds the boxes' text while typing; it is saved to the sheet when a box loses focus.
@@ -2266,8 +2265,8 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       {dialog?.kind === "sort" && <SortDialog defaultHeaders={dialog.headers} columns={Array.from({ length: dialog.rect.c2 - dialog.rect.c1 + 1 }, (_, i) => ({ index: dialog.rect.c1 + i, letter: columnLetters(dialog.rect.c1 + i), header: String(cellOf(cells, refAt(dialog.rect.r1, dialog.rect.c1 + i)).value ?? "") }))} onOk={(choice) => { closeDialog(); sortRows(dialog.rect, choice.column, choice.descending, choice.headers, "sort"); }} onCancel={closeDialog} />}
       {dialog?.kind === "conditional" && <ConditionalDialog type={dialog.type} onOk={addConditional} onCancel={closeDialog} />}
       {dialog?.kind === "find" && <FindReplaceDialog initialTab={dialog.tab} onFindNext={findNext} onReplace={replaceOne} onReplaceAll={replaceAll} onCancel={closeDialog} />}
-      {dialog?.kind === "pageSetup" && <PageSetupDialog sheet={sheet} initialTab={dialog.tab} onCustomHeader={() => { setDialog(null); setHeaderDialog(true); }} onCancel={closeDialog}
-        onOk={(result) => { const op = result.printTitleRows !== (sheet.printTitleRows ?? null) || result.printTitleCols !== (sheet.printTitleCols ?? null) ? "printTitles" : "pageSetup"; change(op, { sheet: { ...sheet, ...result } }); if (result.orientation !== sheet.orientation) record("orientation"); if (result.paperSize !== sheet.paperSize) record("paperSize"); if (result.printArea !== sheet.printArea) record(result.printArea ? "printArea" : "clearPrintArea"); closeDialog(); }} />}
+      {dialog?.kind === "pageSetup" && <PageSetupDialog sheet={sheet} initialTab={dialog.tab} onCancel={closeDialog}
+        onOk={(result) => { const op = result.printTitleRows !== (sheet.printTitleRows ?? null) || result.printTitleCols !== (sheet.printTitleCols ?? null) ? "printTitles" : "pageSetup"; change(op, { sheet: { ...sheet, ...result } }); if (result.orientation !== sheet.orientation) record("orientation"); if (result.paperSize !== sheet.paperSize) record("paperSize"); if (result.printArea !== sheet.printArea) record(result.printArea ? "printArea" : "clearPrintArea"); if (JSON.stringify([result.header, result.footer]) !== JSON.stringify([sheet.header, sheet.footer])) { const usedPage = [result.header, result.footer].some((part) => Object.values(part).some((text) => /&\[Page\]/i.test(text ?? ""))); record(usedPage ? "pageNumber" : "header"); record("header"); } closeDialog(); }} />}
       {dialog?.kind === "pasteSpecial" && <PasteSpecialDialog onOk={(choice) => pasteSpecialApply(choice)} onCancel={closeDialog} />}
       {dialog?.kind === "insertCells" && <InsertDeleteCellsDialog mode="insert" onOk={(choice) => shiftCells(choice, true)} onCancel={closeDialog} />}
       {dialog?.kind === "deleteCells" && <InsertDeleteCellsDialog mode="delete" onOk={(choice) => shiftCells(choice, false)} onCancel={closeDialog} />}
@@ -2291,7 +2290,6 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       {dialog?.kind === "input" && dialog.purpose === "protect" && <InputDialog title="Protect Sheet" label="Password to unprotect sheet (optional):" hint="Protect worksheet and contents of locked cells. Students' passwords are not stored; the sheet is simply protected." onOk={(value) => applyInput("protect", value)} onCancel={closeDialog} />}
       {dialog?.kind === "input" && dialog.purpose === "unprotect" && <InputDialog title="Unprotect Sheet" label="Password:" hint="Press OK to unprotect the sheet." onOk={(value) => applyInput("unprotect", value)} onCancel={closeDialog} />}
       {dialog?.kind === "input" && dialog.purpose === "chartTitle" && <InputDialog title="Chart Title" label="Chart title:" initial={(sheet.charts ?? []).find((chart) => chart.id === dialog.chartId)?.title ?? ""} onOk={(value) => applyInput("chartTitle", value, dialog.chartId)} onCancel={closeDialog} />}
-      {headerDialog && <HeaderFooterDialog header={sheet.header} footer={sheet.footer} onCancel={() => setHeaderDialog(false)} onOk={(header, footer) => { setHeaderDialog(false); const usedPage = [header, footer].some((part) => Object.values(part).some((text) => /&\[Page\]/i.test(text ?? ""))); change(usedPage ? "pageNumber" : "header", { sheet: { ...sheet, header, footer } }); record("header"); }} />}
     </div>
   );
 });
@@ -2772,52 +2770,6 @@ function FontSizeBox({ value, onChange, disabled }: { value: number; onChange: (
 }
 function Check({ label, checked, onChange, disabled, ariaLabel }: { label: string; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean; ariaLabel?: string }) {
   return <label className="flex items-center gap-1.5 whitespace-nowrap"><input type="checkbox" aria-label={ariaLabel ?? label} checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />{label}</label>;
-}
-
-// Insert > Header & Footer: the three header and footer sections of the printed page, with Excel's codes.
-function HeaderFooterDialog({ header, footer, onOk, onCancel }: { header: HeaderFooter; footer: HeaderFooter; onOk: (header: HeaderFooter, footer: HeaderFooter) => void; onCancel: () => void }) {
-  const drag = useDialogDrag();
-  const [h, setH] = useState<HeaderFooter>({ ...header }), [f, setF] = useState<HeaderFooter>({ ...footer });
-  const [target, setTarget] = useState<{ part: "header" | "footer"; side: "left" | "center" | "right" }>({ part: "header", side: "center" });
-  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
-  const insert = (code: string) => {
-    const key = `${target.part}-${target.side}`, input = inputs.current[key];
-    const current = (target.part === "header" ? h : f)[target.side] ?? "";
-    const at = input?.selectionStart ?? current.length, end = input?.selectionEnd ?? at;
-    const next = `${current.slice(0, at)}${code}${current.slice(end)}`.slice(0, 255);
-    (target.part === "header" ? setH : setF)((value) => ({ ...value, [target.side]: next }));
-    requestAnimationFrame(() => { input?.focus(); input?.setSelectionRange(at + code.length, at + code.length); });
-  };
-  const section = (part: "header" | "footer", values: HeaderFooter, set: (value: HeaderFooter) => void) => (
-    <fieldset className="mt-3 rounded-sm border border-slate-300 p-2">
-      <legend className="px-1 text-[12px] font-semibold">{part === "header" ? "Header" : "Footer"}</legend>
-      <div className="grid grid-cols-3 gap-2">
-        {(["left", "center", "right"] as const).map((side) => (
-          <label key={side} className="grid gap-1 text-[11px] font-semibold">{side === "left" ? "Left section" : side === "center" ? "Center section" : "Right section"}
-            <input ref={(element) => { inputs.current[`${part}-${side}`] = element; }} aria-label={`${part === "header" ? "Header" : "Footer"} ${side} section`} value={values[side] ?? ""} onFocus={() => setTarget({ part, side })} onChange={(event) => set({ ...values, [side]: event.target.value.slice(0, 255) })}
-              className={`h-16 rounded-sm border px-1 text-[12px] ${target.part === part && target.side === side ? "border-[#217346] ring-1 ring-[#217346]" : "border-slate-300"}`} />
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-  return (
-    <div role="presentation" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/40 p-4" onMouseDown={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="Header & Footer" onMouseDown={(event) => event.stopPropagation()} className="w-full max-w-2xl rounded-sm border border-slate-400 bg-[#f3f3f3] p-4 text-[12px] shadow-2xl" style={drag.style}>
-        <div onMouseDown={drag.startDrag} className="flex cursor-default select-none items-center justify-between"><h2 className="text-[13px] font-semibold">Header &amp; Footer</h2><button type="button" onClick={onCancel} aria-label="Close" className="px-2">✕</button></div>
-        <p className="mt-1 text-slate-600">Click in a section, then choose an element to insert.</p>
-        <div role="toolbar" aria-label="Header & Footer Elements" className="mt-2 flex flex-wrap gap-1">
-          {HEADER_CODES.map(([code, label]) => <button key={code} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insert(code)} className="rounded-sm border border-slate-300 bg-white px-2 py-1 hover:bg-[#d5ead9]">{label}</button>)}
-        </div>
-        {section("header", h, setH)}
-        {section("footer", f, setF)}
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={() => onOk(h, f)} className="min-w-20 rounded-sm border border-[#217346] bg-white px-4 py-1 font-semibold">OK</button>
-          <button type="button" onClick={onCancel} className="min-w-20 rounded-sm border border-slate-400 bg-white px-4 py-1">Cancel</button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 // The ₹ sign drawn, not typed: computers whose fonts lack U+20B9 (older Windows) showed an empty box on the button.

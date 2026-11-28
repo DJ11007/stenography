@@ -66,7 +66,21 @@ export type SheetSettings = {
   // Page Setup > Margins typed in (cm, as Excel 2013 shows them in India): saved with margins "Custom". The presets
   // keep only their name. Excel Test 31 Q11 "Top Margin 2.2 and Header Margin 3" needed it (28 Nov 2026).
   marginValues?: MarginValues;
+  // The rest of Excel 2013's Page Setup (28 Nov 2026): Page tab (print quality, first page number), Header/Footer tab
+  // (its four check boxes) and Sheet tab (black and white, draft quality, comments, cell errors, page order).
+  // Absent means Excel's default.
+  printQuality?: PrintQuality; firstPageNumber?: number | null;
+  differentOddEven?: boolean; differentFirstPage?: boolean; scaleWithDocument?: boolean; alignWithMargins?: boolean;
+  blackAndWhite?: boolean; draftQuality?: boolean; printComments?: PrintComments; cellErrorsAs?: CellErrorsAs; pageOrder?: PageOrder;
 };
+export type PrintQuality = "600 dpi" | "300 dpi" | "150 dpi";
+export type PrintComments = "none" | "atEnd" | "asDisplayed";
+export type CellErrorsAs = "displayed" | "blank" | "dashes" | "na";
+export type PageOrder = "downThenOver" | "overThenDown";
+export const PRINT_QUALITIES: PrintQuality[] = ["600 dpi", "300 dpi", "150 dpi"];
+export const PRINT_COMMENTS: [PrintComments, string][] = [["none", "(None)"], ["atEnd", "At end of sheet"], ["asDisplayed", "As displayed on sheet"]];
+export const CELL_ERRORS_AS: [CellErrorsAs, string][] = [["displayed", "displayed"], ["blank", "<blank>"], ["dashes", "--"], ["na", "#N/A"]];
+const PAGE_SETUP_BOOLEANS = ["differentOddEven", "differentFirstPage", "scaleWithDocument", "alignWithMargins", "blackAndWhite", "draftQuality"] as const;
 export type MarginValues = { top: number; bottom: number; left: number; right: number; header: number; footer: number };
 // Excel 2013's three presets, in cm as its Page Setup shows them (Normal: Top 1.9, Left 1.8, Header 0.8).
 export const MARGIN_PRESETS: Record<"Normal" | "Wide" | "Narrow", MarginValues> = {
@@ -104,7 +118,8 @@ const ALIGNMENTS = new Set(["left", "center", "right"]);
 const V_ALIGNMENTS = new Set(["top", "middle", "bottom"]);
 const SHEET_KEYS = new Set(["gridlines", "headings", "formulaBar", "printGridlines", "printHeadings", "printArea", "orientation", "paperSize", "margins", "header", "footer", "zoom",
   "name", "freeze", "filter", "filterHidden", "protected", "printTitleRows", "printTitleCols", "conditionalFormats", "charts", "hiddenRows", "hiddenCols", "colWidths", "rowHeights",
-  "tabColor", "rowBreaks", "scale", "fitWidth", "fitHeight", "centerHorizontally", "centerVertically", "definedNames", "validations", "autoFitRows", "autoFitCols", "marginValues"]);
+  "tabColor", "rowBreaks", "scale", "fitWidth", "fitHeight", "centerHorizontally", "centerVertically", "definedNames", "validations", "autoFitRows", "autoFitCols", "marginValues",
+  "printQuality", "firstPageNumber", "differentOddEven", "differentFirstPage", "scaleWithDocument", "alignWithMargins", "blackAndWhite", "draftQuality", "printComments", "cellErrorsAs", "pageOrder"]);
 const CONDITIONAL_TYPES = new Set(["greaterThan", "lessThan", "between", "equalTo", "textContains", "duplicate", "unique", "top", "bottom", "topPercent", "bottomPercent", "aboveAverage", "belowAverage", "dataBar", "colorScale", "iconSet"]);
 const CONDITIONAL_STYLES = new Set(["lightRedDarkRed", "yellowDarkYellow", "greenDarkGreen", "lightRed", "redText", "redBorder", "blueBar", "greenBar", "redBar", "orangeBar", "greenYellowRed", "redYellowGreen", "greenWhite", "redWhite", "arrows3", "trafficLights3"]);
 const CHART_TYPES = new Set(["column", "bar", "line", "pie"]);
@@ -165,6 +180,13 @@ function validateSheet(sheet: unknown) {
     if (!object(values) || Object.keys(values).some((key) => !(MARGIN_SIDES as readonly string[]).includes(key))
       || MARGIN_SIDES.some((side) => typeof values[side] !== "number" || !Number.isFinite(values[side]) || (values[side] as number) < 0 || (values[side] as number) > 50)) throw new Error("Invalid margins.");
   }
+  for (const key of PAGE_SETUP_BOOLEANS) if (sheet[key] != null && typeof sheet[key] !== "boolean") throw new Error("Invalid page setup.");
+  const first = sheet.firstPageNumber as unknown;
+  if (sheet.printQuality != null && !(PRINT_QUALITIES as unknown[]).includes(sheet.printQuality)) throw new Error("Invalid page setup.");
+  if (first != null && (typeof first !== "number" || !Number.isInteger(first) || first < 0 || first > 32767)) throw new Error("Invalid first page number.");
+  if (sheet.printComments != null && !PRINT_COMMENTS.some(([key]) => key === sheet.printComments)) throw new Error("Invalid page setup.");
+  if (sheet.cellErrorsAs != null && !CELL_ERRORS_AS.some(([key]) => key === sheet.cellErrorsAs)) throw new Error("Invalid page setup.");
+  if (sheet.pageOrder != null && !(["downThenOver", "overThenDown"] as unknown[]).includes(sheet.pageOrder)) throw new Error("Invalid page setup.");
   if ("zoom" in sheet && (typeof sheet.zoom !== "number" || sheet.zoom < 10 || sheet.zoom > 400)) throw new Error("Invalid zoom.");
   if ("name" in sheet && (typeof sheet.name !== "string" || sheet.name.length < 1 || sheet.name.length > 31 || /[[\]:*?/\\]/.test(sheet.name))) throw new Error("Invalid sheet name.");
   if (sheet.freeze != null && (typeof sheet.freeze !== "string" || !CELL_REF.test(sheet.freeze))) throw new Error("Invalid freeze panes.");
