@@ -27,6 +27,9 @@ export default async function ExcelEfficiencyResultPage({ params }: { params: Pr
   const { data: attemptStates } = await supabase.rpc("excel_efficiency_attempt_question_states", { p_attempt_id: attemptId });
   const states = Array.isArray(attemptStates) ? (attemptStates as QuestionAttemptState[]) : null;
   const catalogue = `/typing/excel-efficiency/${result.language.toLowerCase() === "hindi" ? "hindi" : "english"}`;
+  // "Try again": a new attempt of the same test, from its instructions page. Not for a live exam attempt (one attempt only).
+  const { data: own } = await supabase.from("excel_efficiency_attempts").select("test_id,is_live_attempt").eq("id", attemptId).maybeSingle();
+  const retryHref = own?.test_id && !own.is_live_attempt ? `${catalogue}/${own.test_id}/instructions` : null;
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10 print:bg-white print:p-0">
       <section className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl print:max-w-none print:rounded-none print:shadow-none">
@@ -36,13 +39,13 @@ export default async function ExcelEfficiencyResultPage({ params }: { params: Pr
           <h1 className="mt-2 text-3xl font-black">{result.status === "published" ? "Test result" : "Test submitted successfully"}</h1>
           <p className="mt-2 text-slate-300 print:text-slate-700">{result.title}</p>
         </header>
-        <div className="p-6 sm:p-8 print:p-0 print:pt-5"><Published result={result} catalogue={catalogue} attemptId={attemptId} solution={solution} states={states} /></div>
+        <div className="p-6 sm:p-8 print:p-0 print:pt-5"><Published result={result} catalogue={catalogue} attemptId={attemptId} solution={solution} states={states} retryHref={retryHref} /></div>
       </section>
     </main>
   );
 }
 
-function Published({ result, catalogue, attemptId, solution, states }: { result: AttemptResult; catalogue: string; attemptId: string; solution: SolutionStatus; states: QuestionAttemptState[] | null }) {
+function Published({ result, catalogue, attemptId, solution, states, retryHref }: { result: AttemptResult; catalogue: string; attemptId: string; solution: SolutionStatus; states: QuestionAttemptState[] | null; retryHref: string | null }) {
   const groups = groupBySection(result.questions);
   const sectioned = groups.length > 1 || groups[0]?.section != null;
   const grandMaxTotal = result.questions.reduce((sum, q) => sum + q.maximumMarks, 0);
@@ -64,7 +67,7 @@ function Published({ result, catalogue, attemptId, solution, states }: { result:
       <h2 className="mt-8 text-center text-xl font-black uppercase tracking-wide text-slate-500">Detailed Result</h2>
       <div className="mt-4 overflow-x-auto"><table className="w-full border-collapse text-left text-sm"><thead><tr className="bg-slate-100"><th className="p-3">S.No.</th><th className="p-3">Question instruction</th><th className="p-3">Maximum marks</th><th className="p-3">Marks obtained</th><th className="p-3">Teacher feedback</th></tr></thead><tbody>{groups.map((group, index) => <SectionRows key={index} group={group} sectioned={sectioned} />)}<tr className="border-t-2 border-slate-400 bg-slate-100 font-black"><td className="p-3" colSpan={2}>Grand Total</td><td className="p-3">{grandMaxTotal}</td><td className="p-3">{grandAwardedTotal == null ? "Not graded" : grandAwardedTotal}</td><td className="p-3" /></tr></tbody></table></div>
       <SolutionLinkBox status={solution} href={`/typing/excel-efficiency/results/${attemptId}/solution`} />
-      <div className="mt-7 flex flex-wrap gap-3"><Link href={catalogue} className="rounded-xl bg-emerald-700 px-5 py-3 font-black text-white">Return to test catalogue</Link></div>
+      <div className="mt-7 flex flex-wrap gap-3">{retryHref && <Link href={retryHref} className="print:hidden rounded-xl bg-amber-500 px-5 py-3 font-black text-white hover:bg-amber-600">↻ Try again</Link>}<Link href={catalogue} className="rounded-xl bg-emerald-700 px-5 py-3 font-black text-white">Return to test catalogue</Link></div>
     </div>
   );
 }
