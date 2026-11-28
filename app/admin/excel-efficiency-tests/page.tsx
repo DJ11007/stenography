@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { efficiencyAttemptCounts } from "@/lib/supabase/all-rows";
 import { PreviousYearPaperPanel } from "../previous-year-papers/panel";
 import Link from "next/link";
 import { SafeInstructions } from "@/app/typing/word-efficiency/_components/safe-instructions";
@@ -26,21 +27,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const params = await searchParams;
   const supabase = await createClient();
   // `sequence` (the order the admin dragged the tests into) needs migration 202611081000; without it, the list still loads.
-  let { data: tests, error } = await supabase.from("excel_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at,sequence").order("updated_at", { ascending: false });
+  // The independent queries run side by side (one after another each waited for a round trip to Supabase).
+  const [testsResult, { data: paperRows }, { data: versions }, { data: attemptCounts }] = await Promise.all([
+    supabase.from("excel_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at,sequence").order("updated_at", { ascending: false }),
+    // Which tests students can download the question paper of (no column before migration 202611081300: none).
+    supabase.from("excel_efficiency_tests").select("id,question_paper_ready"),
+    // The list needs only a few small fields of each version and the status of each attempt; the opened test's
+    // version and attempts are loaded in full (every whole sheet and result made the page slow, 29 Nov 2026).
+    supabase.from("excel_efficiency_versions").select("id,test_id,question_count,maximum_marks,delivery_pdf,delivery_onscreen"),
+    efficiencyAttemptCounts(supabase, "excel").then((data) => ({ data })),
+  ]);
+  let { data: tests, error } = testsResult;
   if (missingSequenceColumn(error)) ({ data: tests, error } = await supabase.from("excel_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at").order("updated_at", { ascending: false }) as unknown as { data: typeof tests; error: typeof error });
-  // Which tests students can download the question paper of (no column before migration 202611081300: none).
-  const { data: paperRows } = await supabase.from("excel_efficiency_tests").select("id,question_paper_ready");
   const paperReady = new Set((paperRows ?? []).filter((row) => row.question_paper_ready === true).map((row) => row.id as string));
-  const { data: versions } = await supabase.from("excel_efficiency_versions").select("*");
-  const { data: attempts } = await supabase.from("excel_efficiency_attempts").select("id,test_id,status,result,prepared_at,submitted_at,student_id");
-  const map = new Map((versions ?? []).map((version) => [version.id, version as ExcelVersion]));
+  const map = new Map((versions ?? []).map((version) => [version.id, version]));
   const editing = (tests ?? []).find((test) => test.id === params.edit);
-  const current = editing ? map.get(editing.current_version_id) : undefined;
+  const [{ data: currentRow }, { data: editingAttempts }] = await Promise.all([
+    editing?.current_version_id ? supabase.from("excel_efficiency_versions").select("*").eq("id", editing.current_version_id).maybeSingle() : Promise.resolve({ data: null }),
+    editing ? supabase.from("excel_efficiency_attempts").select("id,test_id,status,result,prepared_at,submitted_at,student_id").eq("test_id", editing.id) : Promise.resolve({ data: [] }),
+  ]);
+  const current = currentRow ? (currentRow as ExcelVersion) : undefined;
   const { data: questions } = current ? await supabase.from("excel_efficiency_questions").select("id,question_number,instruction,marks,section,display_order,is_visible,solution,solution_image").eq("version_id", current.id).order("display_order") : { data: [] };
   const { data: gradingRules } = current ? await supabase.from("excel_efficiency_grading_rules").select("question_id,exact_target,expected_operation,expected_value,allocated_marks,partial_marks").eq("version_id", current.id) : { data: [] };
   const gradingRuleMap = new Map((gradingRules ?? []).map((rule) => [rule.question_id, rule]));
   const initialQuestions: ExcelQuestion[] = (questions ?? []).map((question) => { const rule = gradingRuleMap.get(question.id); return { id: question.id, version_id: current?.id ?? "", question_number: question.question_number, instruction: question.instruction, marks: Number(question.marks), section: question.section, display_order: question.display_order, is_visible: question.is_visible, solution: question.solution ?? null, solution_image: question.solution_image ?? null, gradingRule: rule ? { target: rule.exact_target, expectedOperation: rule.expected_operation, expectedValue: JSON.stringify(rule.expected_value), allocatedMarks: Number(rule.allocated_marks), partialMarks: rule.partial_marks == null ? null : Number(rule.partial_marks) } : null }; });
-  const selectedAttempts = editing ? (attempts ?? []).filter((attempt) => attempt.test_id === editing.id) : [];
+  const selectedAttempts = editing ? (editingAttempts ?? []) : [];
   // As on the Word page: the list of tests ("Managed tests", English and Hindi apart) and, from Edit or
   // + Create English / Hindi Test, the test's own form.
   const view = editing || params.new ? "design" : "manage";
@@ -149,7 +160,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       </div>
                       <SearchableList onReorder={saveExcelTestOrder} placeholder={`Search ${language} tests`} emptyLabel={`No ${language} Excel Efficiency tests yet.`} maxHeightClassName="max-h-[460px]" items={languageTests.map((test) => {
                         const version = map.get(test.current_version_id);
-                        const count = (attempts ?? []).filter((attempt) => attempt.test_id === test.id).length;
+                        const count = attemptCounts.get(test.id)?.attempts ?? 0;
                         const hasAttempts = count > 0;
                         return { key: test.id, searchText: `${test.title} ${test.language} ${test.status}`, node: (
                           <article className="rounded-xl bg-white px-4 py-3 shadow-sm">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { efficiencyAttemptCounts } from "@/lib/supabase/all-rows";
 import { SafeInstructions } from "@/app/typing/word-efficiency/_components/safe-instructions";
 import { BackButton } from "@/app/_components/back-button";
 import { requireAdmin } from "@/lib/auth";
@@ -45,23 +46,30 @@ export async function WordEfficiencyTestsPage({
   const params = await searchParams;
   const supabase = await createClient();
   // `sequence` (the order the admin dragged the tests into) needs migration 202611081000; without it, the list still loads.
-  let { data: tests, error } = await supabase.from("word_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at,sequence").order("updated_at", { ascending: false });
+  // The independent queries run side by side (one after another each waited for a round trip to Supabase).
+  const [testsResult, { data: paperRows }, { data: versions }, { data: attemptCounts }, { data: cleanupRows }] = await Promise.all([
+    supabase.from("word_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at,sequence").order("updated_at", { ascending: false }),
+    // Which tests students can download the question paper of (no column before migration 202611081300: none).
+    supabase.from("word_efficiency_tests").select("id,question_paper_ready"),
+    // The list needs only a few small fields of each version and the status of each attempt. Loading every version
+    // whole (each practice document and Model Answer) and every attempt's result made this page take ~3 s (owner:
+    // slow admin, 29 Nov 2026); the opened test's version and attempts are loaded in full below.
+    supabase.from("word_efficiency_versions").select("id,test_id,question_count,maximum_marks,pdf_path,delivery_onscreen,delivery_pdf,storage_path:working_matter_snapshot->source->>storagePath"),
+    efficiencyAttemptCounts(supabase, "word").then((data) => ({ data })),
+    supabase.from("word_efficiency_storage_cleanup").select("audit_id,status,bucket_id,object_path,last_error,attempt_count").in("status",["pending","failed"]),
+  ]);
+  let { data: tests, error } = testsResult;
   if (missingSequenceColumn(error)) ({ data: tests, error } = await supabase.from("word_efficiency_tests").select("id,slug,title,language,status,current_version_id,current_version_number,updated_at,is_live,live_starts_at,live_ends_at,results_publish_at").order("updated_at", { ascending: false }) as unknown as { data: typeof tests; error: typeof error });
-  // Which tests students can download the question paper of (no column before migration 202611081300: none).
-  const { data: paperRows } = await supabase.from("word_efficiency_tests").select("id,question_paper_ready");
   const paperReady = new Set((paperRows ?? []).filter((row) => row.question_paper_ready === true).map((row) => row.id as string));
-  const { data: versions } = await supabase.from("word_efficiency_versions").select("*");
-  const { data: attempts } = await supabase
-    .from("word_efficiency_attempts")
-    .select("id,test_id,status,result,prepared_at,submitted_at,student_id");
-  const{data:cleanupRows}=await supabase.from("word_efficiency_storage_cleanup").select("audit_id,status,bucket_id,object_path,last_error,attempt_count").in("status",["pending","failed"]);
   const cleanupAudits=[...new Set((cleanupRows??[]).map(row=>row.audit_id))];
   const cleanupKeyMissing=!process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const map = new Map(
-    (versions ?? []).map((version) => [version.id, version as WordVersion]),
-  );
+  const map = new Map((versions ?? []).map((version) => [version.id, version]));
   const editing = (tests ?? []).find((test) => test.id === params.edit);
-  const current = editing ? map.get(editing.current_version_id) : undefined;
+  const [{ data: currentRow }, { data: editingAttempts }] = await Promise.all([
+    editing?.current_version_id ? supabase.from("word_efficiency_versions").select("*").eq("id", editing.current_version_id).maybeSingle() : Promise.resolve({ data: null }),
+    editing ? supabase.from("word_efficiency_attempts").select("id,test_id,status,result,prepared_at,submitted_at,student_id").eq("test_id", editing.id) : Promise.resolve({ data: [] }),
+  ]);
+  const current = currentRow ? (currentRow as WordVersion) : undefined;
   const { data: questions } = current
     ? await supabase
         .from("word_efficiency_questions")
@@ -90,7 +98,7 @@ export async function WordEfficiencyTestsPage({
     })},
   );
   const selectedAttempts = editing
-    ? (attempts ?? []).filter((attempt) => attempt.test_id === editing.id)
+    ? (editingAttempts ?? [])
     : [];
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-8">
@@ -291,14 +299,11 @@ export async function WordEfficiencyTestsPage({
                       </div>
                       <SearchableList onReorder={saveWordTestOrder} placeholder={`Search ${language} tests`} emptyLabel={`No ${language} Word Efficiency tests yet.`} maxHeightClassName="max-h-[460px]" items={languageTests.map((test) => {
                   const version = map.get(test.current_version_id);
-                  const count = (attempts ?? []).filter(
-                    (attempt) => attempt.test_id === test.id,
-                  ).length;
+                  const counted = attemptCounts.get(test.id), count = counted?.attempts ?? 0;
                   const testVersions=(versions??[]).filter(item=>item.test_id===test.id);
-                  const testAttempts=(attempts??[]).filter(item=>item.test_id===test.id);
-                  const activeAttemptCount=testAttempts.filter(item=>["prepared","active","paused"].includes(item.status)).length;
-                  const resultCount=testAttempts.filter(item=>["submitted","completed"].includes(item.status)).length;
-                  const fileCount=new Set(testVersions.flatMap(item=>[item.pdf_path,item.working_matter_snapshot?.source?.storagePath].filter(Boolean))).size;
+                  const activeAttemptCount=counted?.inProgress??0;
+                  const resultCount=counted?.results??0;
+                  const fileCount=new Set(testVersions.flatMap(item=>[item.pdf_path,item.storage_path].filter(Boolean))).size;
                   return { key: test.id, searchText: `${test.title} ${test.language} ${test.status}`, node: (
                     <article className="rounded-xl bg-white px-4 py-3 shadow-sm">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -356,7 +361,7 @@ export async function WordEfficiencyTestsPage({
                               status="archived"
                               label="Archive"
                             />
-                            <PermanentDeleteDangerZone impact={{testId:test.id,title:test.title,status:test.status,versionCount:testVersions.length,attemptCount:testAttempts.length,activeAttemptCount,resultCount,fileCount,requestId:crypto.randomUUID()}}/>
+                            <PermanentDeleteDangerZone impact={{testId:test.id,title:test.title,status:test.status,versionCount:testVersions.length,attemptCount:count,activeAttemptCount,resultCount,fileCount,requestId:crypto.randomUUID()}}/>
                           </div>
                         </div>
                       </details>
