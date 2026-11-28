@@ -417,3 +417,44 @@ export function stripUnderline(root: HTMLElement, range: Range): boolean {
   }
   return touched;
 }
+
+// Character Scale (Font dialog > Advanced > Scale), drawn as Word draws it. A scaled run is an inline-block stretched
+// with scaleX, which cannot break across lines: a whole paragraph at 150% wrapped at its normal width and then ran
+// half a page past the right margin (Hindi Word Test 12 Q2, 29 Nov 2026). When every letter of a paragraph has the
+// same scale, the paragraph itself now wraps at (its width / scale) and is stretched, so it fills exactly its width and
+// wraps line by line; the runs inside are drawn plain. A scale on part of a paragraph keeps the stretched run.
+// Only the drawing changes: the scale is saved from data-char-scale on the runs, as before.
+const SCALE_BLOCKS = "p,li";
+function wholeBlockScale(block: HTMLElement): number | null {
+  const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let scale: number | null = null;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!(node.textContent ?? "").trim()) continue;
+    const owner = (node.parentElement?.closest("[data-char-scale]") ?? null) as HTMLElement | null;
+    const value = owner && block.contains(owner) ? Number(owner.dataset.charScale) : 100;
+    if (!Number.isFinite(value) || value === 100) return null;
+    if (scale === null) scale = value; else if (scale !== value) return null;
+  }
+  return scale;
+}
+export function layoutCharScale(root: HTMLElement) {
+  const blocks = new Set<HTMLElement>();
+  root.querySelectorAll<HTMLElement>("[data-char-scale]").forEach((span) => { const block = span.closest(SCALE_BLOCKS) as HTMLElement | null; if (block && root.contains(block)) blocks.add(block); });
+  root.querySelectorAll<HTMLElement>("[data-whole-char-scale]").forEach((block) => blocks.add(block));
+  for (const block of blocks) {
+    const scale = wholeBlockScale(block);
+    const spans = block.querySelectorAll<HTMLElement>("[data-char-scale]");
+    if (scale) {
+      const factor = scale / 100, left = block.style.marginLeft || "0px", right = block.style.marginRight || "0px";
+      block.dataset.wholeCharScale = String(scale);
+      const width = `calc((100% - ${left} - ${right}) / ${factor})`;
+      if (block.style.width !== width) block.style.width = width;
+      block.style.transform = `scaleX(${factor})`;
+      block.style.transformOrigin = "left top";
+      spans.forEach((span) => { span.style.display = "inline"; span.style.transform = "none"; });
+    } else {
+      if (block.dataset.wholeCharScale) { delete block.dataset.wholeCharScale; block.style.width = ""; block.style.transform = ""; block.style.transformOrigin = ""; }
+      spans.forEach((span) => { const value = Number(span.dataset.charScale) || 100; span.style.display = "inline-block"; span.style.transform = `scaleX(${value / 100})`; span.style.transformOrigin = "left"; });
+    }
+  }
+}

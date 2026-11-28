@@ -2,7 +2,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components/efficiency/exam-chrome";
-import { selectionFullyUnderlined, stripUnderline } from "@/lib/word-editor-dom";
+import { layoutCharScale, selectionFullyUnderlined, stripUnderline } from "@/lib/word-editor-dom";
 import { generateRandomParagraphs, parseRandCommand } from "@/lib/word-random-text";
 import { WordRuler, WordStatusBar, WordTitleBar, WordVerticalRuler, PX_PER_INCH, type RulerIndent, type RulerMetrics } from "@/components/word-efficiency/word-window-chrome";
 import { useRouter } from "next/navigation";
@@ -156,6 +156,8 @@ function RichDocumentEditorImpl({attemptId,original,initialDocument,capabilities
  useEffect(()=>{const root=editor.current;if(!root)return;syncPatternUnderlines(root);const observer=new MutationObserver(()=>syncPatternUnderlines(root));observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:["style","data-underline-style","data-underline-color"]});return()=>observer.disconnect()},[]);
  // Lets a host (the admin document designer) read the editor's CURRENT document at any moment,
  // e.g. when its form is submitted, instead of waiting for the next autosave.
+ // Character Scale is laid out per paragraph (see layoutCharScale); re-laid out after any change, once per frame.
+ useEffect(()=>{const root=editor.current;if(!root)return;let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(editor.current)layoutCharScale(editor.current)})};schedule();const observer=new MutationObserver(schedule);observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["data-char-scale"]});return()=>observer.disconnect()},[]);
  useEffect(()=>{if(!snapshotRef)return;snapshotRef.current=()=>editor.current?toSnapshot(editor.current):null;return()=>{snapshotRef.current=null}},[snapshotRef]);
  useEffect(()=>{if(mode==="authoring")return;const flush=()=>{if(dirtyRef.current&&!submittedRef.current)void saveNowRef.current()};const onVisibility=()=>{if(document.visibilityState==="hidden")flush()};document.addEventListener("visibilitychange",onVisibility);window.addEventListener("pagehide",flush);return()=>{document.removeEventListener("visibilitychange",onVisibility);window.removeEventListener("pagehide",flush)}},[mode]);
  const[submitSlot,setSubmitSlot]=useState<HTMLElement|null>(null);
