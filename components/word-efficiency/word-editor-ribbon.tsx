@@ -30,6 +30,8 @@ type Props = {
   onUnderlineChange?: (style: string, color?: string) => void;
   onValueCommand?: (id: string, value: string) => void;
   currentFontFamily?: string;
+  // The size of the selected text, as the Font Size box shows it (points).
+  currentFontSize?: number;
   // A contextual tab (e.g. Word's "Header & Footer Tools > Design") that
   // isn't part of the fixed, capability-gated WORD_EDITOR_RIBBON set --
   // it appears/disappears based on live editing state (cursor inside a
@@ -64,7 +66,7 @@ const PAGE_WIDTH_OPTION: RibbonOption = { id: "pageWidth", label: "Page Width", 
 const GROUP_LAUNCHER_OPTION_IDS: Record<string, string> = { font: "fontDialog", paragraph: "paragraphDialog" };
 function GroupLauncherIcon() { return <svg viewBox="0 0 11 11" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 1.5v3M1.5 1.5h3M1.5 1.5 9.5 9.5"/><path d="M9.5 5.5v4h-4"/></svg>; }
 
-export function WordEditorRibbon({ capabilities, showUnavailable = false, activeTab, onTabChange, preview = false, activeOption, onCommand, onFontChange, onFontSizeChange, onColorChange, onUnderlineChange, onValueCommand, currentFontFamily, extraTabs = [], activeExtraTab = null, onExtraTabSelect, customPanels }: Props) {
+export function WordEditorRibbon({ capabilities, showUnavailable = false, activeTab, onTabChange, preview = false, activeOption, onCommand, onFontChange, onFontSizeChange, onColorChange, onUnderlineChange, onValueCommand, currentFontFamily, currentFontSize, extraTabs = [], activeExtraTab = null, onExtraTabSelect, customPanels }: Props) {
   const activeExtra = extraTabs.find(tab => tab.id === activeExtraTab) ?? null;
   const extraTabActive = Boolean(activeExtra);
   const visibleTabs = WORD_EDITOR_RIBBON.filter(tab => capabilities.tabs[tab.id].enabled);
@@ -144,7 +146,7 @@ export function WordEditorRibbon({ capabilities, showUnavailable = false, active
       <div ref={groupsRef} className="word-ribbon-groups">
         {groups.map(group => <section key={group.id} data-ribbon-group={group.id} className="word-ribbon-group">
           <div className="word-ribbon-options">
-            {group.options.map(option => <div key={option.id} data-ribbon-option={option.id} className="word-ribbon-option-slot"><RibbonControl option={option} capabilities={capabilities} preview={preview} active={activeOption?.(option.id) ?? false} onCommand={onCommand} onFontChange={onFontChange} onFontSizeChange={onFontSizeChange} onColorChange={onColorChange} onUnderlineChange={onUnderlineChange} onValueCommand={onValueCommand} currentFontFamily={currentFontFamily}/></div>) }
+            {group.options.map(option => <div key={option.id} data-ribbon-option={option.id} className="word-ribbon-option-slot"><RibbonControl option={option} capabilities={capabilities} preview={preview} active={activeOption?.(option.id) ?? false} onCommand={onCommand} onFontChange={onFontChange} onFontSizeChange={onFontSizeChange} onColorChange={onColorChange} onUnderlineChange={onUnderlineChange} onValueCommand={onValueCommand} currentFontFamily={currentFontFamily} currentFontSize={currentFontSize}/></div>) }
           </div>
           <span className="word-ribbon-group-name">{group.label}</span>
           {group.launcher && <button type="button" data-ribbon-option={group.launcher.id} className="word-ribbon-group-launcher" aria-label={group.launcher.label} title={group.launcher.label} disabled={preview} onMouseDown={event => event.preventDefault()} onClick={() => onCommand?.(group.launcher!.id)}><GroupLauncherIcon/></button>}
@@ -154,12 +156,12 @@ export function WordEditorRibbon({ capabilities, showUnavailable = false, active
   </div>;
 }
 
-function RibbonControl({ option, capabilities, preview, active, onCommand, onFontChange, onFontSizeChange, onColorChange,onUnderlineChange,onValueCommand,currentFontFamily }: { option: RibbonOption; capabilities: HierarchicalEditorCapabilities; preview: boolean; active: boolean; onCommand?: (id: string) => void; onFontChange?: (font: string) => void; onFontSizeChange?: (size: number) => void; onColorChange?: (id: string, color: string) => void;onUnderlineChange?:(style:string,color?:string)=>void;onValueCommand?:(id:string,value:string)=>void;currentFontFamily?:string }) {
+function RibbonControl({ option, capabilities, preview, active, onCommand, onFontChange, onFontSizeChange, onColorChange,onUnderlineChange,onValueCommand,currentFontFamily,currentFontSize }: { option: RibbonOption; capabilities: HierarchicalEditorCapabilities; preview: boolean; active: boolean; onCommand?: (id: string) => void; onFontChange?: (font: string) => void; onFontSizeChange?: (size: number) => void; onColorChange?: (id: string, color: string) => void;onUnderlineChange?:(style:string,color?:string)=>void;onValueCommand?:(id:string,value:string)=>void;currentFontFamily?:string;currentFontSize?:number }) {
   const[swatch,setSwatch]=useState(()=>defaultSwatch(option.id));
   // A greyed-out tool (showUnavailable): drawn like Word's disabled buttons, whatever kind of control it is.
   if(option.unsupported==="Not available while designing the working document")return <button type="button" className="word-ribbon-tool" aria-label={option.label} aria-description={option.unsupported} disabled title={option.unsupported}><RibbonIcon id={option.id}/><span>{option.label}{option.menu&&<i aria-hidden>▾</i>}</span></button>;
   if (option.id === "fontName") return <FontGallery fonts={capabilities.fonts} preview={preview} onChange={onFontChange} currentFontFamily={currentFontFamily}/>;
-  if (option.id === "fontSize") return <FontSizeBox label={option.label} preview={preview} min={capabilities.fontSizeMin} max={capabilities.fontSizeMax} onChange={size => { if (!preview) window.dispatchEvent(new CustomEvent("word-editor-font-size", { detail: size })); else onFontSizeChange?.(size); }}/>;
+  if (option.id === "fontSize") return <FontSizeBox label={option.label} preview={preview} current={currentFontSize} min={capabilities.fontSizeMin} max={capabilities.fontSizeMax} onChange={size => { if (!preview) window.dispatchEvent(new CustomEvent("word-editor-font-size", { detail: size })); else onFontSizeChange?.(size); }}/>;
   if (["highlightColor", "fontColor", "shading"].includes(option.id)) return <ColorSplitButton option={option} preview={preview} swatch={swatch} setSwatch={setSwatch} onChange={onColorChange}/>;
   if (option.id === "pageColor") return <PageColorMenu option={option} preview={preview} swatch={swatch} setSwatch={setSwatch} onChange={onColorChange}/>;
   if(option.id==="underline")return <UnderlineSplitButton preview={preview} active={active} onChange={onUnderlineChange}/>;
@@ -194,9 +196,12 @@ function RibbonControl({ option, capabilities, preview, active, onCommand, onFon
 // Typed values are rounded to the nearest half point (2.5, 18.5, 75.5, ...)
 // per the admin's own examples, then clamped to [min,max].
 const FONT_SIZE_PRESETS = WORD_FONT_SIZE_LIST;
-function FontSizeBox({ label, preview, min, max, onChange }: { label: string; preview: boolean; min: number; max: number; onChange: (size: number) => void }) {
-  const [text, setText] = useState("11");
+function FontSizeBox({ label, preview, min, max, onChange, current }: { label: string; preview: boolean; min: number; max: number; onChange: (size: number) => void; current?: number }) {
+  const [text, setText] = useState(current ? String(current) : "11");
   const [open, setOpen] = useState(false);
+  // As in Word, the box shows the size of the text the cursor is in (it kept the last size typed, so a 14 pt
+  // paragraph showed 15 after another one was set to 15 -- Hindi Word Test 21 Q8, 28 Nov 2026). Not while typing in it.
+  useEffect(() => { if (current && !open && !edited.current) setText(String(current)); }, [current, open]);
   const [position, setPosition] = useState<CSSProperties>({});
   const inputRef = useRef<HTMLInputElement>(null);
   // Commit once: Enter committed, then its blur() committed the same size again -- the second run put
