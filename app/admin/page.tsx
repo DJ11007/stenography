@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 import { requireAdmin } from "@/lib/auth";
+import { AdminHome } from "./admin-home";
 
 const groups = [
   {
@@ -100,21 +100,7 @@ const groups = [
 
 export default async function AdminPage() {
   const { user, profile } = await requireAdmin();
-  return <main className="min-h-screen bg-slate-100 p-6"><div className="mx-auto max-w-6xl"><header className="flex items-center justify-between rounded-2xl bg-slate-900 p-6 text-white shadow"><div><p className="text-sm font-semibold text-blue-300">SAMRADHI CLASSES</p><h1 className="text-2xl font-bold">Admin panel</h1><p className="mt-1 text-slate-300">{profile?.full_name || user.email}</p></div><form action={signOut}><button className="rounded-lg bg-white px-4 py-2 font-semibold text-slate-800">Sign out</button></form></header>
-    {groups.map((group) => (
-      <section key={group.heading} className="mt-8">
-        <h2 className="text-lg font-black uppercase tracking-wide text-slate-500">{group.heading}</h2>
-        <p className="mt-1 text-sm text-slate-500">{group.description}</p>
-        <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {group.items.map(([href, title, text, cta]) => (
-            <Link key={href} href={href} className="rounded-2xl bg-white p-6 shadow transition hover:-translate-y-1 hover:shadow-lg">
-              <h3 className="text-lg font-bold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-              <span className="mt-5 inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">{cta}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-    ))}
+  return <main className="min-h-screen bg-slate-100 px-4 py-5 sm:px-6"><div className="mx-auto max-w-6xl"><header className="flex items-center justify-between rounded-2xl bg-slate-900 px-5 py-4 text-white shadow"><div><p className="text-xs font-semibold text-blue-300">SAMRADHI CLASSES</p><h1 className="text-xl font-bold">Admin panel</h1><p className="text-sm text-slate-300">{profile?.full_name || user.email}</p></div><form action={signOut}><button className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-800">Sign out</button></form></header>
+    <AdminHome groups={groups} />
   </div></main>;
 }
