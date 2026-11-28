@@ -401,14 +401,14 @@
    "solution": "1. तीसरा पैराग्राफ सेलेक्ट करें → HOME → **Font Color ▾** → Standard Colors में **Green**।\n2. चौथा पैराग्राफ सेलेक्ट करें → **Font Color ▾** → **Dark Red**।\n\nजाँच: तीसरा हरा, चौथा गहरा लाल।"
   },
   {
-   "instruction": "पृष्ठ (Page) के हेडर (Header) में पेज नम्बर डालें एवं पेज नम्बर 3 से स्टार्ट करें।",
+   "instruction": "पृष्ठ (Page) के हेडर (Header) में बीच में (Center) पेज नम्बर डालें एवं पेज नम्बर 3 से स्टार्ट करें।",
    "criteria": [
     {
      "rule": "run",
      "kind": "header",
      "props": {
       "field": {
-       "regex": "^page-number\\|top\\|"
+       "regex": "^page-number\\|top\\|center$"
       },
       "text": {
        "regex": "^\\s*3\\s*$"
@@ -416,7 +416,7 @@
      }
     }
    ],
-   "solution": "1. INSERT → **Page Number ▾** → **Top of Page** → **Plain Number 1** (कोई भी)।\n2. INSERT → **Page Number ▾** → **Format Page Numbers…** → **Start at: 3** → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: हेडर में पेज नंबर 3।"
+   "solution": "1. INSERT → **Page Number ▾** → **Top of Page** → **Plain Number 2** (बीच में / Center)।\n2. INSERT → **Page Number ▾** → **Format Page Numbers…** → **Start at: 3** → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: हेडर के बीच में पेज नंबर 3।"
   },
   {
    "instruction": "पहले पैराग्राफ के शब्द \"झंडे\" को सबस्क्रिप्ट इफेक्ट (Subscript effect) दें।",
