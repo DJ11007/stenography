@@ -1824,7 +1824,8 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
           <Group label="Themes"><Big label="Themes" icon="Aa" disabled title={off} /></Group>
           <Group label="Page Setup" launcher={() => openDialog({ kind: "pageSetup", tab: "Page" })} launcherLabel="Page Setup">
             <MenuButton id="margins" menu={menu} setMenu={setMenu} label="Margins" icon={<Icon name="margins" big />} big disabled={submitted}>
-              {(["Normal", "Wide", "Narrow"] as const).map((value) => <MenuItem key={value} checked={sheet.margins === value} onClick={() => { setSheetOption("margins", value, "margins"); setMenu(null); }}>{value}</MenuItem>)}
+              {sheet.margins === "Custom" && <MenuItem checked onClick={() => { setMenu(null); openDialog({ kind: "pageSetup", tab: "Margins" }); }}>Last Custom Setting</MenuItem>}
+              {(["Normal", "Wide", "Narrow"] as const).map((value) => <MenuItem key={value} checked={sheet.margins === value} onClick={() => { change("margins", { sheet: { ...sheet, margins: value, marginValues: undefined } }); setMenu(null); }}>{value}</MenuItem>)}
               <MenuSeparator /><MenuItem onClick={() => openDialog({ kind: "pageSetup", tab: "Margins" })}>Custom Margins...</MenuItem>
             </MenuButton>
             <MenuButton id="orientation" menu={menu} setMenu={setMenu} label="Orientation" icon={<Icon name="orientation" big />} big disabled={submitted}>

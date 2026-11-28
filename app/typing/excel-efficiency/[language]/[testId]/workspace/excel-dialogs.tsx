@@ -2,7 +2,7 @@
 import { useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { PercentSpinBox } from "./excel-percent-box";
 import { FUNCTION_LIBRARY, type FunctionCategory } from "@/lib/excel-formula";
-import { PAPER_SIZES, type ConditionalStyle, type ConditionalType, type HeaderFooter, type PaperSize, type SheetSettings } from "@/lib/excel-document";
+import { MARGIN_PRESETS, MARGIN_SIDES, PAPER_SIZES, sheetMarginValues, type MarginValues, type ConditionalStyle, type ConditionalType, type HeaderFooter, type PaperSize, type SheetSettings } from "@/lib/excel-document";
 import { CONDITIONAL_STYLES, HIGHLIGHT_STYLES } from "@/lib/excel-sheet-model";
 
 // Excel 2013's dialog boxes for the workspace: grey body, white title bar with ? and ✕, OK / Cancel at the
@@ -186,12 +186,28 @@ export function FindReplaceDialog({ initialTab, onFindNext, onReplace, onReplace
   );
 }
 
+type MarginSide = (typeof MARGIN_SIDES)[number];
+// One number box of the Margins tab (cm), with Excel's small up/down arrows (0.1 cm a click).
+function MarginBox({ label, side, text, setText }: { label: string; side: MarginSide; text: Record<MarginSide, string>; setText: (update: (current: Record<MarginSide, string>) => Record<MarginSide, string>) => void }) {
+  const step = (delta: number) => setText((current) => { const now = Number(current[side].replace(",", ".")); const next = Math.min(50, Math.max(0, Math.round(((Number.isFinite(now) ? now : 0) + delta) * 10) / 10)); return { ...current, [side]: String(next) }; });
+  return (
+    <label className="flex flex-col items-start gap-0.5"><span><u>{label[0]}</u>{label.slice(1)}:</span>
+      <span className="flex items-stretch">
+        <input aria-label={`${label} margin (cm)`} inputMode="decimal" value={text[side]} onChange={(event) => { const next = event.target.value; setText((current) => ({ ...current, [side]: next })); }} className="w-16 border border-[#adadad] px-1 py-0.5" />
+        <span className="flex flex-col"><button type="button" aria-label={`Increase ${label}`} onClick={() => step(0.1)} className="h-3 w-4 border border-l-0 border-[#adadad] text-[8px] leading-none">▲</button><button type="button" aria-label={`Decrease ${label}`} onClick={() => step(-0.1)} className="h-3 w-4 border border-l-0 border-t-0 border-[#adadad] text-[8px] leading-none">▼</button></span>
+      </span>
+    </label>
+  );
+}
+
 // ---------- Page Setup (Page, Margins, Header/Footer, Sheet) ----------
-export type PageSetupResult = Pick<SheetSettings, "orientation" | "paperSize" | "margins" | "printArea" | "printTitleRows" | "printTitleCols" | "printGridlines" | "printHeadings" | "scale" | "fitWidth" | "fitHeight" | "centerHorizontally" | "centerVertically"> & { header: HeaderFooter; footer: HeaderFooter };
+export type PageSetupResult = Pick<SheetSettings, "orientation" | "paperSize" | "margins" | "printArea" | "printTitleRows" | "printTitleCols" | "printGridlines" | "printHeadings" | "scale" | "fitWidth" | "fitHeight" | "centerHorizontally" | "centerVertically" | "marginValues"> & { header: HeaderFooter; footer: HeaderFooter };
 export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, onCustomHeader }: { sheet: SheetSettings; initialTab?: "Page" | "Margins" | "Header/Footer" | "Sheet"; onOk: (result: PageSetupResult) => void; onCancel: () => void; onCustomHeader: () => void }) {
   const [tab, setTab] = useState(initialTab);
   const [value, setValue] = useState<PageSetupResult>({ orientation: sheet.orientation, paperSize: sheet.paperSize, margins: sheet.margins, printArea: sheet.printArea, printTitleRows: sheet.printTitleRows ?? null, printTitleCols: sheet.printTitleCols ?? null, printGridlines: sheet.printGridlines, printHeadings: sheet.printHeadings, header: sheet.header, footer: sheet.footer, scale: sheet.scale ?? null, fitWidth: sheet.fitWidth ?? null, fitHeight: sheet.fitHeight ?? null, centerHorizontally: Boolean(sheet.centerHorizontally), centerVertically: Boolean(sheet.centerVertically) });
   const [error, setError] = useState("");
+  // Margins typed in cm, as in Excel 2013's Margins tab (kept as text while typing).
+  const [marginText, setMarginText] = useState<Record<MarginSide, string>>(() => { const start = sheetMarginValues(sheet); return Object.fromEntries(MARGIN_SIDES.map((side) => [side, String(start[side])])) as Record<MarginSide, string>; });
   const set = <K extends keyof PageSetupResult>(key: K, v: PageSetupResult[K]) => setValue((current) => ({ ...current, [key]: v }));
   const submit = () => {
     // Students typed "&1:&1" ("&" is Shift+7, "$" is Shift+4) and were refused: "&" is read as "$". Small letters and
@@ -201,7 +217,15 @@ export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, on
     if (area && !/^[A-Z]{1,2}[0-9]{1,3}(:[A-Z]{1,2}[0-9]{1,3})?$/.test(area)) return setError("Print area must be a range such as A1:L31.");
     if (rows && !/^\$?[0-9]{1,3}:\$?[0-9]{1,3}$/.test(rows)) return setError("Rows to repeat at top must look like $1:$1 (the $ sign is Shift+4).");
     if (cols && !/^\$?[A-Z]{1,2}:\$?[A-Z]{1,2}$/.test(cols)) return setError("Columns to repeat at left must look like $A:$A (the $ sign is Shift+4).");
-    onOk({ ...value, printArea: area, printTitleRows: rows, printTitleCols: cols });
+    const typed = {} as MarginValues;
+    for (const side of MARGIN_SIDES) {
+      const number = Number(marginText[side].trim().replace(",", "."));
+      if (!marginText[side].trim() || !Number.isFinite(number) || number < 0 || number > 50) { setTab("Margins"); return setError("Margins must be numbers from 0 to 50 (cm)."); }
+      typed[side] = Math.round(number * 100) / 100;
+    }
+    // A preset typed back exactly keeps its name (Normal / Wide / Narrow); anything else is a custom margin.
+    const preset = (Object.keys(MARGIN_PRESETS) as (keyof typeof MARGIN_PRESETS)[]).find((name) => MARGIN_SIDES.every((side) => MARGIN_PRESETS[name][side] === typed[side]));
+    onOk({ ...value, printArea: area, printTitleRows: rows, printTitleCols: cols, margins: preset ?? "Custom", marginValues: preset ? undefined : typed });
   };
   const preview = (part: HeaderFooter) => [part.left, part.center, part.right].filter(Boolean).join("   ") || "(none)";
   return (
@@ -220,7 +244,13 @@ export function PageSetupDialog({ sheet, initialTab = "Page", onOk, onCancel, on
           </fieldset>
           <label className="mt-4 flex items-center gap-2"><span>Paper si<u>z</u>e:</span><select value={value.paperSize} onChange={(event) => set("paperSize", event.target.value as PaperSize)} className={`${field} flex-1`}>{PAPER_SIZES.map((size) => <option key={size}>{size}</option>)}</select></label>
         </>}
-        {tab === "Margins" && <label className="flex items-center gap-2">Margins:<select value={value.margins} onChange={(event) => set("margins", event.target.value as PageSetupResult["margins"])} className={field}><option value="Normal">Normal (Top 0.75&quot;, Left 0.7&quot;)</option><option value="Wide">Wide (Top 1&quot;, Left 1&quot;)</option><option value="Narrow">Narrow (Top 0.75&quot;, Left 0.25&quot;)</option></select></label>}
+        {tab === "Margins" && <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 gap-y-2">
+          <span /><MarginBox label="Top" side="top" text={marginText} setText={setMarginText} /><MarginBox label="Header" side="header" text={marginText} setText={setMarginText} />
+          <MarginBox label="Left" side="left" text={marginText} setText={setMarginText} />
+          <div aria-hidden="true" className="mx-auto h-28 w-20 border border-[#7a7a7a] bg-white shadow-[2px_2px_0_#bbb]"><div className="m-2 h-[calc(100%-1rem)] border border-dashed border-[#9a9a9a] bg-[repeating-linear-gradient(#fff_0_6px,#ddd_6px_7px)]" /></div>
+          <MarginBox label="Right" side="right" text={marginText} setText={setMarginText} />
+          <span /><MarginBox label="Bottom" side="bottom" text={marginText} setText={setMarginText} /><MarginBox label="Footer" side="footer" text={marginText} setText={setMarginText} />
+        </div>}
         {tab === "Margins" && <fieldset className="mt-4"><legend className="text-[#1e5aa8]">Center on page</legend>
           <label className="flex items-center gap-1.5 py-0.5"><input type="checkbox" checked={Boolean(value.centerHorizontally)} onChange={(event) => set("centerHorizontally", event.target.checked)} /> <span>Hori<u>z</u>ontally</span></label>
           <label className="flex items-center gap-1.5 py-0.5"><input type="checkbox" checked={Boolean(value.centerVertically)} onChange={(event) => set("centerVertically", event.target.checked)} /> <span><u>V</u>ertically</span></label>

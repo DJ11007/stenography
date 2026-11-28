@@ -52,7 +52,7 @@ export type HeaderFooter = { left?: string; center?: string; right?: string };
 export type PaperSize = "Letter" | "Legal" | "A4" | "A5" | "A3" | "Executive" | "Tabloid" | "B5";
 export type SheetSettings = {
   gridlines: boolean; headings: boolean; formulaBar: boolean; printGridlines: boolean; printHeadings: boolean;
-  printArea: string | null; orientation: "portrait" | "landscape"; paperSize: PaperSize; margins: "Normal" | "Wide" | "Narrow";
+  printArea: string | null; orientation: "portrait" | "landscape"; paperSize: PaperSize; margins: "Normal" | "Wide" | "Narrow" | "Custom";
   header: HeaderFooter; footer: HeaderFooter; zoom: number;
   // Optional: absent means Excel's default.
   name?: string; freeze?: string | null; filter?: string | null; filterHidden?: Record<string, (string | number)[]>; protected?: boolean;
@@ -63,7 +63,22 @@ export type SheetSettings = {
   // Rows / columns given AutoFit (HOME > Format > AutoFit Row Height / Column Width) and not resized by hand since,
   // so a question that asks for AutoFit can be marked even when the size it gives equals the default.
   autoFitRows?: number[]; autoFitCols?: string[];
+  // Page Setup > Margins typed in (cm, as Excel 2013 shows them in India): saved with margins "Custom". The presets
+  // keep only their name. Excel Test 31 Q11 "Top Margin 2.2 and Header Margin 3" needed it (28 Nov 2026).
+  marginValues?: MarginValues;
 };
+export type MarginValues = { top: number; bottom: number; left: number; right: number; header: number; footer: number };
+// Excel 2013's three presets, in cm as its Page Setup shows them (Normal: Top 1.9, Left 1.8, Header 0.8).
+export const MARGIN_PRESETS: Record<"Normal" | "Wide" | "Narrow", MarginValues> = {
+  Normal: { top: 1.9, bottom: 1.9, left: 1.8, right: 1.8, header: 0.8, footer: 0.8 },
+  Wide: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5, header: 1.3, footer: 1.3 },
+  Narrow: { top: 1.9, bottom: 1.9, left: 0.6, right: 0.6, header: 0.8, footer: 0.8 },
+};
+export const MARGIN_SIDES = ["top", "bottom", "left", "right", "header", "footer"] as const;
+/** The margins in cm, whichever way they were set. */
+export function sheetMarginValues(sheet: Pick<SheetSettings, "margins" | "marginValues">): MarginValues {
+  return sheet.margins === "Custom" && sheet.marginValues ? sheet.marginValues : MARGIN_PRESETS[sheet.margins === "Custom" ? "Normal" : sheet.margins];
+}
 export type ExcelDocumentV2 = { schemaVersion: "2"; rows: number; cols: number; cells: Record<string, SheetCell>; operations: string[]; savedAt: string };
 export type ExcelDocument = { schemaVersion: "3"; rows: number; cols: number; cells: Record<string, SheetCell>; merges: string[]; sheet: SheetSettings; operations: string[]; savedAt: string };
 
@@ -89,7 +104,7 @@ const ALIGNMENTS = new Set(["left", "center", "right"]);
 const V_ALIGNMENTS = new Set(["top", "middle", "bottom"]);
 const SHEET_KEYS = new Set(["gridlines", "headings", "formulaBar", "printGridlines", "printHeadings", "printArea", "orientation", "paperSize", "margins", "header", "footer", "zoom",
   "name", "freeze", "filter", "filterHidden", "protected", "printTitleRows", "printTitleCols", "conditionalFormats", "charts", "hiddenRows", "hiddenCols", "colWidths", "rowHeights",
-  "tabColor", "rowBreaks", "scale", "fitWidth", "fitHeight", "centerHorizontally", "centerVertically", "definedNames", "validations", "autoFitRows", "autoFitCols"]);
+  "tabColor", "rowBreaks", "scale", "fitWidth", "fitHeight", "centerHorizontally", "centerVertically", "definedNames", "validations", "autoFitRows", "autoFitCols", "marginValues"]);
 const CONDITIONAL_TYPES = new Set(["greaterThan", "lessThan", "between", "equalTo", "textContains", "duplicate", "unique", "top", "bottom", "topPercent", "bottomPercent", "aboveAverage", "belowAverage", "dataBar", "colorScale", "iconSet"]);
 const CONDITIONAL_STYLES = new Set(["lightRedDarkRed", "yellowDarkYellow", "greenDarkGreen", "lightRed", "redText", "redBorder", "blueBar", "greenBar", "redBar", "orangeBar", "greenYellowRed", "redYellowGreen", "greenWhite", "redWhite", "arrows3", "trafficLights3"]);
 const CHART_TYPES = new Set(["column", "bar", "line", "pie"]);
@@ -144,7 +159,12 @@ function validateSheet(sheet: unknown) {
   if (sheet.printArea != null && (typeof sheet.printArea !== "string" || !PRINT_AREA.test(sheet.printArea))) throw new Error("Invalid print area.");
   if ("orientation" in sheet && !["portrait", "landscape"].includes(String(sheet.orientation))) throw new Error("Invalid orientation.");
   if ("paperSize" in sheet && !PAPER_SIZES.includes(sheet.paperSize as PaperSize)) throw new Error("Invalid paper size.");
-  if ("margins" in sheet && !["Normal", "Wide", "Narrow"].includes(String(sheet.margins))) throw new Error("Invalid margins.");
+  if ("margins" in sheet && !["Normal", "Wide", "Narrow", "Custom"].includes(String(sheet.margins))) throw new Error("Invalid margins.");
+  if (sheet.marginValues != null) {
+    const values = sheet.marginValues as unknown;
+    if (!object(values) || Object.keys(values).some((key) => !(MARGIN_SIDES as readonly string[]).includes(key))
+      || MARGIN_SIDES.some((side) => typeof values[side] !== "number" || !Number.isFinite(values[side]) || (values[side] as number) < 0 || (values[side] as number) > 50)) throw new Error("Invalid margins.");
+  }
   if ("zoom" in sheet && (typeof sheet.zoom !== "number" || sheet.zoom < 10 || sheet.zoom > 400)) throw new Error("Invalid zoom.");
   if ("name" in sheet && (typeof sheet.name !== "string" || sheet.name.length < 1 || sheet.name.length > 31 || /[[\]:*?/\\]/.test(sheet.name))) throw new Error("Invalid sheet name.");
   if (sheet.freeze != null && (typeof sheet.freeze !== "string" || !CELL_REF.test(sheet.freeze))) throw new Error("Invalid freeze panes.");
