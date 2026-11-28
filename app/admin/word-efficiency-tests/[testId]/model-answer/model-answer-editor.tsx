@@ -6,6 +6,7 @@ import { checkWordEfficiencyDocument, generateWordEfficiencyGradingRulesFromMode
 import { CheckMarks } from "@/components/efficiency/check-marks";
 import type { WorkingMatterSnapshot } from "@/lib/word-docx";
 import { resetWordQuestion } from "@/lib/model-answer-reset";
+import { useConfirmBox } from "@/app/_components/use-confirm-box";
 
 type KeptRule = { exactTarget: string; expectedOperation: string; expectedValue: string; allocatedMarks: number; partialMarks: number | null; partLabel: string | null; additionalCriteria: unknown[] };
 type Question = { id: string; number: number; instruction: string; marks: number; graded: boolean; keptRules: KeptRule[]; existingCriteria: ModelAnswerCriterion[] };
@@ -69,6 +70,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   // saved answer is drawn over it (see handleReady).
   const pristine = useRef<unknown>(null);
   const [resettingQuestion, setResettingQuestion] = useState(false);
+  const [ask, confirmBox] = useConfirmBox();
 
   const ready = latestDocument !== null;
   const active = questions.find((question) => question.number === activeNumber) ?? null;
@@ -80,7 +82,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   // paper had never been touched. Never affects an already-submitted
   // student attempt's score -- see resetWordEfficiencyModelAnswer's own comment.
   const handleReset = async () => {
-    if (!confirm(`Reset the model answer for this test? This clears every question's saved answer and auto-grading rule here — it does not change any student's already-graded result. This can't be undone.`)) return;
+    if (!(await ask(`Reset the model answer for this test? This clears every question's saved answer and auto-grading rule here — it does not change any student's already-graded result. This can't be undone.`, "Reset all"))) return;
     setResetting(true);
     setMessage(null);
     const result = await resetWordEfficiencyModelAnswer(versionId);
@@ -130,7 +132,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   const handleResetQuestion = async () => {
     if (!active || pristine.current === null || latestDocument === null) return;
     const handWritten = active.keptRules.length > 0;
-    if (!confirm(`Reset Q${active.number} only? Its answer is undone in the paper and ${handWritten ? "you can solve it again (its marking was written by hand and is kept)" : "its marking rule is cleared, so you can solve it again"}. Other questions are not changed. Changes in the paper that were not saved yet are lost.`)) return;
+    if (!(await ask(`Reset Q${active.number} only? Its answer is undone in the paper and ${handWritten ? "you can solve it again (its marking was written by hand and is kept)" : "its marking rule is cleared, so you can solve it again"}. Other questions are not changed. Changes in the paper that were not saved yet are lost.`, `Reset Q${active.number}`))) return;
     const criteria = handWritten
       ? active.keptRules.flatMap((rule) => [...(rule.expectedOperation === "model-answer-match-v2" ? [] : [{ target: rule.exactTarget }]), ...rule.additionalCriteria])
       : (assignments[active.number] ?? []).map((criterion) => ({ target: criterion.target }));
@@ -211,6 +213,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   // Only a failed save shows a message line.
   return (
     <div className="mt-2">
+      {confirmBox}
       <div className="rounded-2xl bg-white px-3 py-2 shadow">
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin]">

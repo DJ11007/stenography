@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useConfirmBox } from "@/app/_components/use-confirm-box";
 import { useState } from "react";
 import { resetExcelQuestion } from "@/lib/model-answer-reset";
 import { isStaleServerActionError } from "@/lib/pending-attempts";
@@ -24,13 +25,15 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   const [showQuestion, setShowQuestion] = useState(true);
   const [resetting, setResetting] = useState(false);
   const [resettingQuestion, setResettingQuestion] = useState(false);
+  // An on-page "Are you sure?" box instead of the browser's confirm() (see useConfirmBox).
+  const [ask, confirmBox] = useConfirmBox();
 
   const ready = latest !== null;
   const active = questions.find((question) => question.number === activeNumber) ?? null;
   const hasProgress = graded.size > 0 || Boolean(initialDocument);
 
   const handleReset = async () => {
-    if (!confirm("Reset the model answer for this test? This clears every question's saved answer and auto-grading rule here — it does not change any student's already-graded result. This can't be undone.")) return;
+    if (!(await ask("Reset the model answer for this test? This clears every question's saved answer and auto-grading rule here — it does not change any student's already-graded result. This can't be undone.", "Reset all"))) return;
     setResetting(true); setMessage(null);
     const result = await resetExcelEfficiencyModelAnswer(versionId).catch((error: unknown) => ({ ok: false, error: isStaleServerActionError(error) ? "This page was updated on the server. Refresh the page, then press Reset again." : "Could not reset. Check your internet connection and try again." }));
     if (!result.ok) { setResetting(false); setMessage({ text: result.error, ok: false }); return; }
@@ -43,7 +46,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
   const handleResetQuestion = async () => {
     if (!active || latest === null) return;
     const handWritten = Boolean(active.handWritten);
-    if (!confirm(`Reset Q${active.number} only? Its answer is undone in the sheet and ${handWritten ? "you can solve it again (its marking was written by hand and is kept)" : "its marking rules are cleared, so you can solve it again"}. Other questions are not changed. Changes in the sheet that were not saved yet are lost.`)) return;
+    if (!(await ask(`Reset Q${active.number} only? Its answer is undone in the sheet and ${handWritten ? "you can solve it again (its marking was written by hand and is kept)" : "its marking rules are cleared, so you can solve it again"}. Other questions are not changed. Changes in the sheet that were not saved yet are lost.`, `Reset Q${active.number}`))) return;
     const { document, undone } = resetExcelQuestion(latest, original, active.criteria ?? []);
     if (!undone) {
       setMessage({ text: `Q${active.number} has no saved answer to undo. Undo it by hand in the sheet, then press "Save answer for Q${active.number}".`, ok: false });
@@ -115,6 +118,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
 
   return (
     <div className="mt-2">
+      {confirmBox}
       <div className="rounded-2xl bg-white px-3 py-2 shadow">
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin]">

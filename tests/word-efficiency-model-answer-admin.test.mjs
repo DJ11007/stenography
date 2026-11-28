@@ -98,7 +98,7 @@ test("saving an answer diffs against that question's checkpoint and regenerates 
 test("the Model Answer editor has a confirmed Reset button that clears saved answers via resetWordEfficiencyModelAnswer and reloads", async () => {
   const editor = await read("app/admin/word-efficiency-tests/[testId]/model-answer/model-answer-editor.tsx");
   assert.match(editor, /const handleReset = async \(\) => \{/);
-  assert.match(editor, /if \(!confirm\(`Reset the model answer for this test\?/);
+  assert.match(editor, /if \(!\(await ask\(`Reset the model answer for this test\?/, "an on-page box, not the browser's confirm()");
   assert.match(editor, /const result = await resetWordEfficiencyModelAnswer\(versionId\);/);
   assert.match(editor, /window\.location\.reload\(\);/);
   assert.match(editor, /disabled=\{resetting \|\| !hasProgress\}/);
