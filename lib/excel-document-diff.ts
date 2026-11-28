@@ -218,3 +218,18 @@ export function excelQuestionRules(marks: number, groups: ExcelRuleGroup[], inst
   const shares = splitMarks(marks, merged.length);
   return merged.map((group, index) => ({ allocatedMarks: shares[index], partLabel: merged.length === 1 ? null : String.fromCharCode(97 + index), additionalCriteria: group.criteria }));
 }
+
+/** A question that says "formula" or "function" is answered with one: each value check of such a question whose cell
+ *  holds a formula in the Model Answer also needs a formula in the student's cell (typed numbers do not count).
+ *  The marking honours it since migration 202611290050 (29 Nov 2026, owner's decision). */
+export function requireFormulas(rules: ExcelQuestionRule[], document: { cells?: Record<string, { formula?: string | null }> }, instruction?: string): ExcelQuestionRule[] {
+  if (!instruction || !/formula|function/i.test(instruction)) return rules;
+  const mark = (criterion: unknown): unknown => {
+    if (!criterion || typeof criterion !== "object") return criterion;
+    const c = criterion as Record<string, unknown>;
+    if (Array.isArray(c.criteria)) return { ...c, criteria: c.criteria.map(mark) };
+    const cell = typeof c.cell === "string" ? c.cell.toUpperCase() : null;
+    return c.rule === "value" && cell && document.cells?.[cell]?.formula ? { ...c, formula: true } : c;
+  };
+  return rules.map((rule) => ({ ...rule, additionalCriteria: rule.additionalCriteria.map(mark) as typeof rule.additionalCriteria }));
+}

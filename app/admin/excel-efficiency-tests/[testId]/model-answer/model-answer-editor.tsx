@@ -5,7 +5,7 @@ import { useState } from "react";
 import { resetExcelQuestion } from "@/lib/model-answer-reset";
 import { isStaleServerActionError } from "@/lib/pending-attempts";
 import { RichSheetEditor, type ExcelDocument } from "@/app/typing/excel-efficiency/[language]/[testId]/workspace/rich-sheet-editor";
-import { diffExcelDocuments, excelQuestionRules, excelRuleGroups } from "@/lib/excel-document-diff";
+import { diffExcelDocuments, excelQuestionRules, excelRuleGroups, requireFormulas } from "@/lib/excel-document-diff";
 import { checkExcelEfficiencySheet, resetExcelEfficiencyModelAnswer, saveExcelEfficiencyModelAnswer, saveExcelEfficiencyQuestionRules } from "../../actions";
 import { CheckMarks } from "@/components/efficiency/check-marks";
 
@@ -85,7 +85,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
     const before = activeNumber !== null ? checkpoints[activeNumber] ?? document : document;
     const { changes, unsupported } = diffExcelDocuments(before, document);
     // A question marked by hand-written rules keeps them: only the sheet is saved.
-    const rules = active && !active.handWritten ? excelQuestionRules(active.marks, excelRuleGroups(document, changes), active.instruction) : [];
+    const rules = active && !active.handWritten ? requireFormulas(excelQuestionRules(active.marks, excelRuleGroups(document, changes), active.instruction), document as ExcelDocument, active.instruction) : [];
     const [saved, result] = await Promise.all([
       saveExcelEfficiencyModelAnswer(versionId, document),
       activeNumber !== null && rules.length ? saveExcelEfficiencyQuestionRules(versionId, activeNumber, rules) : Promise.resolve({ ok: true, error: "" }),
