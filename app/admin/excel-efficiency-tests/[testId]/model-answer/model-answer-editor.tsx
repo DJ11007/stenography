@@ -147,7 +147,7 @@ export function ModelAnswerEditor({ versionId, original, initialDocument, questi
         </div>
         {!ready && <p className="mt-1 text-xs text-slate-500">Loading the sheet…</p>}
         {active && showQuestion && <p className="mt-1.5 text-sm text-slate-900"><span className="font-black text-emerald-800">Q{active.number}.</span> {active.instruction} <span className="whitespace-nowrap text-[11px] font-bold text-slate-500">({active.marks} marks)</span></p>}
-        {!active && ready && <p className="mt-1.5 rounded-md bg-green-50 px-2 py-1 text-xs font-bold text-green-900">Every question has rules. Click a question to redo it, or open Auto-grading to check them and turn on automatic publishing.</p>}
+        {!active && ready && <p className="mt-1.5 rounded-md bg-green-50 px-2 py-1 text-xs font-bold text-green-900">✓ Model Answer saved: all {questions.length} questions are auto-graded. Click a question to redo it, or open Auto-grading to check them and turn on automatic publishing.</p>}
         {message && <p role={message.ok ? "status" : "alert"} className={`mt-1.5 rounded-md px-2 py-1 text-xs font-bold ${message.ok ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>{message.text}</p>}
       </div>
       <section className="mt-2 h-[calc(100dvh-8.5rem)] min-h-[520px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow">
