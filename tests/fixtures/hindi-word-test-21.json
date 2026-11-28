@@ -462,7 +462,7 @@
    "solution": "1. दूसरा और तीसरा पैराग्राफ सेलेक्ट करें।\n2. HOME → **Font Size** बॉक्स में **15** टाइप करके Enter।\n\nजाँच: दोनों पैराग्राफ का साइज 15।"
   },
   {
-   "instruction": "पृष्ठ में \"DO NOT COPY\" वॉटर मार्क अंकित करें।",
+   "instruction": "पृष्ठ में \"DO NOT COPY 1\" (तिरछा / Diagonal) वॉटर मार्क अंकित करें।",
    "criteria": [
     {
      "rule": "value",
@@ -470,9 +470,17 @@
      "spec": {
       "regex": "^\\s*do not copy\\s*$"
      }
+    },
+    {
+     "rule": "value",
+     "target": "pageLayout.watermarkLayout",
+     "spec": [
+      "diagonal",
+      null
+     ]
     }
    ],
-   "solution": "1. DESIGN → **Watermark ▾** → **DO NOT COPY** (Disclaimers में)।\n\nजाँच: पेज पर तिरछा \"DO NOT COPY\"।"
+   "solution": "1. DESIGN → **Watermark ▾** → **DO NOT COPY 1** (Disclaimers में; तिरछा / Diagonal)।\n\nजाँच: पेज पर तिरछा \"DO NOT COPY\"।"
   },
   {
    "instruction": "पाँचवें पैराग्राफ की डबल स्ट्राइकथ्रू इफेक्ट (Double Strikethrough effect) दूर करें।",
