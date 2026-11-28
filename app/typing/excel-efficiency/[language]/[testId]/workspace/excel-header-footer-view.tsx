@@ -93,3 +93,19 @@ export function HeaderFooterBand({ part, values, target, disabled, onFocus, onCh
     </div>
   );
 }
+
+// Page Layout view, as Excel 2013 shows it (owner's screenshot, 28 Nov 2026): the sheet's pages lie on a grey
+// background; page 1 holds the sheet, the pages after it are faded and say "Click to add header / data / footer".
+// Clicking their header or footer edits the header or footer (the same on every page).
+export function PlaceholderPage({ width, height, onHeader, onFooter, disabled }: { width: number; height: number; onHeader: () => void; onFooter: () => void; disabled?: boolean }) {
+  const band = Math.max(18, Math.round(height * 0.06));
+  return (
+    <div aria-hidden={disabled} className="flex flex-none flex-col bg-[#f4f4f4] shadow-[0_1px_4px_rgba(0,0,0,.25)]" style={{ width, height }}>
+      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={onHeader} className="flex flex-none items-end justify-center pb-0.5 text-[11px] text-[#9a9a9a] hover:text-[#217346]" style={{ height: band }}>Click to add header</button>
+      <div className="relative mx-[8%] flex-1 border border-[#dcdcdc] bg-[repeating-linear-gradient(#f4f4f4_0_19px,#e3e3e3_19px_20px),repeating-linear-gradient(90deg,transparent_0_63px,#e3e3e3_63px_64px)] bg-blend-multiply">
+        <span className="absolute left-2 top-2 text-[24px] font-light text-[#c4c4c4]">Click to add data</span>
+      </div>
+      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={onFooter} className="flex flex-none items-start justify-center pt-0.5 text-[11px] text-[#9a9a9a] hover:text-[#217346]" style={{ height: band }}>Click to add footer</button>
+    </div>
+  );
+}

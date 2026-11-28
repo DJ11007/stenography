@@ -19,7 +19,7 @@ import {
 import { ConditionalDialog, FilterMenu, FindReplaceDialog, HIGHLIGHT_RULES, InputDialog, useDialogDrag, InsertFunctionDialog, PageSetupDialog, SortDialog, SymbolDialog, ZoomDialog, type FindOptions } from "./excel-dialogs";
 import { ChartView } from "./excel-chart";
 import { PercentSpinBox } from "./excel-percent-box";
-import { HF_ELEMENTS, HF_ICON, HF_PRESETS, HeaderFooterBand, type HfPart, type HfTarget } from "./excel-header-footer-view";
+import { HF_ELEMENTS, HF_ICON, HF_PRESETS, HeaderFooterBand, PlaceholderPage, type HfPart, type HfTarget } from "./excel-header-footer-view";
 import { STANDARD_COLORS, THEME_COLORS } from "./excel-colors";
 import { THEME_GRID } from "@/lib/word-colors";
 import { DataValidationDialog, DefineNameDialog, GoToSpecialDialog, HyperlinkDialog, InsertDeleteCellsDialog, ManageRulesDialog, MoreColorsDialog, NameManagerDialog, PasteSpecialDialog, SeriesDialog, TextToColumnsDialog, type GoToSpecialChoice, type PasteSpecialChoice, type SeriesChoice, type ShiftChoice } from "./excel-dialogs-more";
@@ -1518,6 +1518,12 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   }, [tab]);
   // The header / footer bands span one printed page's width (8.5" portrait, 11" landscape, at 96 px an inch and the
   // sheet's zoom), as the page does in Excel's Page Layout view -- never wider than the sheet itself.
+  // One printed page as paper in Page Layout view (Letter: 8.5" x 11" at 96 px an inch; landscape turns it).
+  const paperWidthPx = (sheet.orientation === "landscape" ? 1056 : 816) * zoom / 100, paperHeightPx = (sheet.orientation === "landscape" ? 816 : 1056) * zoom / 100;
+  // Page 1 shows the columns that fit on the paper, or up to the last column that holds something if that is wider;
+  // the empty columns after it are not drawn on the page (they pushed the next pages off the screen).
+  const lastUsedCol = pageLayout ? Object.keys(cells).reduce((last, ref) => { const letters = /^[A-Z]+/.exec(ref)?.[0]; return letters ? Math.max(last, columnIndex(letters)) : last; }, 0) : 0;
+  const page1WidthPx = pageLayout ? Math.max(paperWidthPx, (headerColPx + Array.from({ length: Math.min(displayCols, lastUsedCol + 2) }, (_, col) => colPx(col)).reduce((a, b) => a + b, 0)) * zoom / 100) : 0;
   const pageWidthPx = pageLayout ? Math.min((sheet.orientation === "landscape" ? 1056 : 816), headerColPx + Array.from({ length: displayCols }, (_, col) => colPx(col)).reduce((a, b) => a + b, 0)) * zoom / 100 : 0;
   const ribbon = (
     <div className="select-none border-b border-[#d4d4d4] bg-[#f3f3f3] text-[12px] text-[#262626]">
@@ -2015,6 +2021,10 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
           onChange={(event) => { const text = event.target.value; event.target.value = ""; if (text && !submitted && !editing) beginEdit(text); }}
           onPaste={(event) => { event.preventDefault(); if (!submitted) pasteText(event.clipboardData.getData("text/plain")); }}
           className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0" />
+        {/* Page Layout view: page 1 (header, sheet, footer) as a sheet of paper, with the next pages beside it and below. */}
+        <div className={pageLayout ? "flex min-w-max flex-col gap-5 bg-[#e3e3e3] p-6" : "contents"}>
+        <div className={pageLayout ? "flex items-start gap-5" : "contents"}>
+        <div className={pageLayout ? "flex flex-none flex-col bg-white shadow-[0_1px_4px_rgba(0,0,0,.3)]" : "contents"} style={pageLayout ? { width: page1WidthPx, minHeight: paperHeightPx, overflow: "hidden" } : undefined}>
         {pageLayout && <div style={{ width: pageWidthPx }} className="border-b border-dashed border-[#c6c6c6]">
           <HeaderFooterBand part="header" values={hfValues.header} target={hfTarget} disabled={submitted} pages={1} sheetName={sheetName} inputs={hfInputs}
             onFocus={focusHeaderFooter} onChange={(side, text) => setHfDraft({ ...hfValues, header: { ...hfValues.header, [side]: text } })} onCommit={() => saveHeaderFooter(hfValues.header, hfValues.footer)} />
@@ -2175,10 +2185,15 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
             );
           })}
         </div>
-        {pageLayout && <div style={{ width: pageWidthPx }} className="border-t border-dashed border-[#c6c6c6]">
+        {pageLayout && <div style={{ width: pageWidthPx }} className="mt-auto border-t border-dashed border-[#c6c6c6]">
           <HeaderFooterBand part="footer" values={hfValues.footer} target={hfTarget} disabled={submitted} pages={1} sheetName={sheetName} inputs={hfInputs}
             onFocus={focusHeaderFooter} onChange={(side, text) => setHfDraft({ ...hfValues, footer: { ...hfValues.footer, [side]: text } })} onCommit={() => saveHeaderFooter(hfValues.header, hfValues.footer)} />
         </div>}
+        </div>
+        {pageLayout && [1, 2, 3].map((page) => <PlaceholderPage key={page} width={paperWidthPx} height={paperHeightPx} disabled={submitted} onHeader={() => openHeaderFooter("header")} onFooter={() => openHeaderFooter("footer")} />)}
+        </div>
+        {pageLayout && <div className="flex items-start gap-5">{[1, 2, 3, 4].map((page) => <PlaceholderPage key={page} width={paperWidthPx} height={paperHeightPx} disabled={submitted} onHeader={() => openHeaderFooter("header")} onFooter={() => openHeaderFooter("footer")} />)}</div>}
+        </div>
       </div>
       <div className="flex items-stretch border-t border-slate-300 bg-[#f3f3f3] text-[11px] text-slate-600">
         <div className="flex items-center gap-0.5 px-1 text-[#999]" aria-hidden><span className="px-1">◀</span><span className="px-1">▶</span></div>
