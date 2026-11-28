@@ -39,7 +39,7 @@ const RUN_V1 = new Set(["text", "bold", "italic", "underline", "strike", "supers
 const RUN_V2 = new Set([...RUN_V1, "underlineStyle", "underlineColor", "underlineThickness", "underlineWordsOnly", "doubleStrike", "href", "bookmark", "field", "smallCaps", "allCaps", "hidden", "charScale", "charSpacing", "charPosition", "kerningEnabled", "kerningMin", "outline", "emboss"]);
 const UNDERLINE_STYLES=new Set(["single","double","thick","dotted","dashed","dot-dash","dot-dot-dash","wavy","words-only"]);
 const PAGE_LAYOUT_KEYS = new Set(["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark"]);
-const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"]]);
+const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"], "view"]);
 const COMMON_BLOCK_ATTRS = new Set(["marginLeft", "marginRight", "lineHeight", "marginTop", "marginBottom", "border", "backgroundColor", "hyphens"]);
 export const WORD_LIST_STYLES = new Set(["bullet", "bullet-disc", "bullet-circle", "bullet-square", "bullet-diamond", "bullet-arrow", "bullet-check", "decimal", "decimal-paren", "upper-roman", "upper-alpha", "lower-alpha-paren", "lower-alpha", "lower-roman", "multilevel-decimal", "multilevel-paren", "multilevel-outline", "multilevel-bullet"]);
 const ATTRS: Record<string, Set<string>> = {
@@ -120,6 +120,14 @@ function validatePageLayout(value: unknown) {
   if (value.watermarkColor != null && !/^[0-9A-F]{6}$/.test(String(value.watermarkColor))) throw new Error("Invalid watermark color.");
   if (value.watermarkSemitransparent != null && !/^(?:true|false)$/.test(String(value.watermarkSemitransparent))) throw new Error("Invalid watermark transparency.");
   if (value.watermarkLayout != null && !/^(?:diagonal|horizontal)$/.test(String(value.watermarkLayout))) throw new Error("Invalid watermark layout.");
+  // VIEW tab settings (migration 202611290070 checks the same).
+  if (value.view != null) {
+    const view = value.view as Record<string, unknown>;
+    if (typeof view !== "object" || Array.isArray(view) || Object.keys(view).some((key) => !["mode", "ruler", "gridlines", "navigationPane", "zoom"].includes(key))) throw new Error("Invalid view settings.");
+    if (view.mode != null && !["print", "reading", "web", "outline", "draft"].includes(String(view.mode))) throw new Error("Invalid view mode.");
+    if (["ruler", "gridlines", "navigationPane"].some((key) => view[key] != null && typeof view[key] !== "boolean")) throw new Error("Invalid view settings.");
+    if (view.zoom != null && (typeof view.zoom !== "number" || view.zoom < 10 || view.zoom > 500)) throw new Error("Invalid zoom.");
+  }
 }
 function validateRunLinkFields(run: JsonObject) {
   if (!nullableString(run.href, 2048) || !nullableString(run.bookmark, 50) || !nullableString(run.field, 30)) throw new Error("Invalid link or field metadata.");
