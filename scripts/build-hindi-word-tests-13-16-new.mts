@@ -105,6 +105,58 @@ function test13() {
   return { title: "EFFICIENCY TEST 13", topic: "डिजिटल इंडिया", matter: matterOf(paragraphs), questions };
 }
 
-const tests = [test13()];
+// ---------------------------------------------------------------- Test 14: जल संरक्षण (RSMSSB LDC 03-09-2019 pattern)
+// The real exam paper: many questions REMOVE formatting that the paper already has (watermark, header, footer
+// engrave, strikethrough, page colour, page border), and others format two paragraphs / two table columns at once.
+// So this paper's practice document is a full editor document (schema 2) that starts with that formatting.
+// Rules: DRAFT -- written after solving the paper in the editor (what each option saves).
+function test14() {
+  const r = (text: string, extra: Record<string, unknown> = {}) => ({ text, bold: false, italic: false, underline: false, strike: false, doubleStrike: false, superscript: false, subscript: false, fontFamily: "Mangal", fontSize: 14, color: null, highlight: null, href: null, bookmark: null, field: null, ...extra });
+  let id = 0;
+  const para = (runs: unknown[], alignment = "justify", attrs: Record<string, unknown> = {}) => ({ id: `block-${id++}`, type: "paragraph", alignment, runs, attrs: { marginLeft: "0in", marginRight: "0in", lineHeight: "1.15", marginTop: "0pt", marginBottom: "8pt", lineNumbers: false, dropCap: false, ...attrs } });
+  const rows = [["योजना", "शुरुआत", "विभाग", "उद्देश्य"], ["जल जीवन मिशन", "2019", "जल शक्ति मंत्रालय", "हर घर नल से जल"], ["अटल भूजल योजना", "2019", "जल शक्ति मंत्रालय", "भूजल प्रबंधन"], ["अमृत सरोवर", "2022", "ग्रामीण विकास मंत्रालय", "तालाबों का निर्माण"], ["मुख्यमंत्री जल स्वावलंबन", "2016", "राजस्थान सरकार", "गाँवों को जल आत्मनिर्भर बनाना"]];
+  const matter = {
+    schemaVersion: "2",
+    blocks: [
+      { id: `block-${id++}`, type: "header", alignment: "center", runs: [r("जल संरक्षण अभियान – राजस्थान", { fontSize: 12 })], attrs: {} },
+      // 0 Q4 remove strikethrough; Q12 left/right indent 0.5".
+      para([r("जल संरक्षण का अर्थ है जल का सही उपयोग करना और उसे व्यर्थ बहने से रोकना। बढ़ती जनसंख्या और घटते भूजल स्तर के कारण आज जल संरक्षण हर नागरिक का कर्तव्य बन गया है।", { strike: true })]),
+      // 1 Q5 bullets (with 3); Q8 shading (with 3).
+      para([r("राजस्थान में वर्षा कम होती है, इसलिए यहाँ के लोगों ने सदियों पहले ही बावड़ी, जोहड़, टांका और कुंड जैसी जल संरचनाएँ बना ली थीं।")]),
+      // 2 Q9 font colour.
+      para([r("वर्षा जल संचयन द्वारा छतों पर गिरने वाले जल को टांकों में एकत्र करके पूरे वर्ष पीने के लिए सुरक्षित रखा जा सकता है।")]),
+      // 3 Q5 bullets; Q8 shading.
+      para([r("खेती में ड्रिप एवं फव्वारा सिंचाई अपनाकर जल की बचत की जा सकती है। इससे फसल को आवश्यकतानुसार ही जल मिलता है।")]),
+      // 4 Q7 find "जल" -- also in the table and the paragraphs above.
+      para([r("हमें नल खुला नहीं छोड़ना चाहिए और जल को व्यर्थ नहीं बहाना चाहिए, क्योंकि जल है तो कल है।")]),
+      { id: `block-${id++}`, type: "table", alignment: "left", runs: [r(rows.flat().join(" "), { fontSize: 12 })], attrs: { rows, cellFormats: rows.map((row) => row.map(() => ({ fontSize: 12, fontFamily: "Mangal" }))) } },
+      para([r("", { fontFamily: null, fontSize: null })], "left"),
+      { id: `block-${id++}`, type: "footer", alignment: "center", runs: [r("जल बचाओ – जीवन बचाओ", { fontSize: 12, emboss: false, engrave: true })], attrs: {} },
+    ],
+    pageLayout: { padding: null, maxWidth: null, aspectRatio: null, columnCount: null, backgroundColor: "FFF2CC", border: "TODO", watermark: "CONFIDENTIAL", watermarkFont: "Calibri", watermarkSize: "auto", watermarkColor: "C0C0C0", watermarkSemitransparent: "true", watermarkLayout: "diagonal" },
+    operations: [], savedAt: "1970-01-01T00:00:00.000Z",
+  };
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("डॉक्यूमेंट में दिया गया Watermark (CONFIDENTIAL) हटाइए।", "1. DESIGN → **Watermark ▾** → **Remove Watermark**।\n\nजाँच: पेज पर CONFIDENTIAL न दिखे।"),
+    q("डॉक्यूमेंट का Header हटाइए।", "1. INSERT → **Header ▾** → **Remove Header**।\n\nजाँच: पेज के ऊपर का टेक्स्ट हट जाए।"),
+    q("Footer के टेक्स्ट से Engrave इफ़ेक्ट हटाइए (टेक्स्ट वही रहे)।", "1. फुटर पर डबल क्लिक करें, फुटर का टेक्स्ट सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** → Effects में **Engrave** ☐ (टिक हटाएँ) → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: फुटर का टेक्स्ट सामान्य दिखे।"),
+    q("प्रथम पैराग्राफ से Strikethrough हटाइए।", "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Strikethrough (abc)** बटन पर क्लिक करें।\n\nजाँच: शब्दों के बीच की लाइन हट जाए।"),
+    q("द्वितीय एवं चतुर्थ पैराग्राफ पर एक साथ Bullets (●) लगाइए।", "1. द्वितीय पैराग्राफ सेलेक्ट करें, फिर **Ctrl** दबाकर चतुर्थ पैराग्राफ सेलेक्ट करें।\n2. HOME → **Bullets ▾** → **●**।\n\nजाँच: केवल इन दो पैराग्राफ पर बुलेट।"),
+    q("टेबल के प्रथम कॉलम (योजना) पर Small Caps लगाइए।", "1. टेबल का प्रथम कॉलम सेलेक्ट करें (कॉलम के ऊपर क्लिक)।\n2. HOME → Font ग्रुप **↘** → Effects में **Small caps** ✔ → **OK**।\n\nजाँच: अंग्रेज़ी अक्षर हों तो छोटे कैपिटल में दिखें।"),
+    q("पूरे डॉक्यूमेंट में शब्द \"जल\" को Find करके सभी को Yellow Highlight कीजिए।", "1. HOME → **Replace** (Ctrl+H) → Find what: **जल**, Replace with: **जल**।\n2. **More >>** → **Format ▾** → **Highlight** (पहले Text Highlight Color पीला चुना हो) → **Replace All**।\n\nजाँच: हर \"जल\" पीला।"),
+    q("द्वितीय एवं चतुर्थ पैराग्राफ में Shading (Background Colour) दीजिए – Black व White के अलावा कोई भी रंग।", "1. द्वितीय पैराग्राफ सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ पैराग्राफ भी।\n2. HOME → **Shading ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: दोनों पैराग्राफ के पीछे रंग।"),
+    q("तृतीय पैराग्राफ का Font Colour बदलिए – Black व White के अलावा कोई भी रंग।", "1. तृतीय पैराग्राफ सेलेक्ट करें।\n2. HOME → **Font Color ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: अक्षर रंगीन।"),
+    q("डॉक्यूमेंट का Page Colour हटाइए।", "1. DESIGN → **Page Color ▾** → **No Color**।\n\nजाँच: पेज सफ़ेद।"),
+    q("टेबल की Header Row (प्रथम पंक्ति) के टेक्स्ट को Align Center (बीच में) कीजिए।", "1. टेबल की प्रथम पंक्ति सेलेक्ट करें।\n2. TABLE TOOLS → **LAYOUT** → Alignment → **Align Center** (बीच वाला बटन)।\n\nजाँच: शीर्षक सेल के बीचों-बीच।"),
+    q("प्रथम पैराग्राफ में Left एवं Right इंडेंट 0.5\" दीजिए।", "1. प्रथम पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Indentation: **Left 0.5\"**, **Right 0.5\"** → **OK**।\n\nजाँच: पैराग्राफ दोनों ओर से अंदर।"),
+    q("डॉक्यूमेंट का Page Border हटाइए।", "1. DESIGN → **Page Borders** → Setting: **None** → **OK**।\n\nजाँच: पेज के चारों ओर की लाइन हट जाए।"),
+    q("टेबल के द्वितीय (शुरुआत) एवं चतुर्थ (उद्देश्य) कॉलम को Bold कीजिए।", "1. टेबल का द्वितीय कॉलम सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ कॉलम भी।\n2. HOME → **Bold** (Ctrl+B)।\n\nजाँच: केवल ये दो कॉलम बोल्ड।"),
+    q("पेज का Size A5, Orientation Landscape तथा Bottom मार्जिन 0.96\" एवं Right मार्जिन 0.98\" कीजिए।", "1. PAGE LAYOUT → **Size ▾** → **A5**।\n2. **Orientation ▾** → **Landscape**।\n3. **Margins ▾** → **Custom Margins…** → Bottom: **0.96\"**, Right: **0.98\"** → **OK**।\n\nजाँच: पेज छोटा व आड़ा।"),
+  ];
+  return { title: "EFFICIENCY TEST 14", topic: "जल संरक्षण", matter, questions };
+}
+
+const tests = [test13(), test14()];
 writeFileSync("tests/fixtures/hindi-word-tests-13-16-new.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions`).join("\n"));

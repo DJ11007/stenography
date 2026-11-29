@@ -628,6 +628,508 @@
           "solution": "1. VIEW → Views ग्रुप → **Web Layout**।\n\nजाँच: पेज वेब पेज की तरह पूरी चौड़ाई में।"
         }
       ]
+    },
+    {
+      "title": "EFFICIENCY TEST 14",
+      "topic": "जल संरक्षण",
+      "matter": {
+        "schemaVersion": "2",
+        "blocks": [
+          {
+            "id": "block-0",
+            "type": "header",
+            "alignment": "center",
+            "runs": [
+              {
+                "text": "जल संरक्षण अभियान – राजस्थान",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 12,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {}
+          },
+          {
+            "id": "block-1",
+            "type": "paragraph",
+            "alignment": "justify",
+            "runs": [
+              {
+                "text": "जल संरक्षण का अर्थ है जल का सही उपयोग करना और उसे व्यर्थ बहने से रोकना। बढ़ती जनसंख्या और घटते भूजल स्तर के कारण आज जल संरक्षण हर नागरिक का कर्तव्य बन गया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": true,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 14,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-2",
+            "type": "paragraph",
+            "alignment": "justify",
+            "runs": [
+              {
+                "text": "राजस्थान में वर्षा कम होती है, इसलिए यहाँ के लोगों ने सदियों पहले ही बावड़ी, जोहड़, टांका और कुंड जैसी जल संरचनाएँ बना ली थीं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 14,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-3",
+            "type": "paragraph",
+            "alignment": "justify",
+            "runs": [
+              {
+                "text": "वर्षा जल संचयन द्वारा छतों पर गिरने वाले जल को टांकों में एकत्र करके पूरे वर्ष पीने के लिए सुरक्षित रखा जा सकता है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 14,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-4",
+            "type": "paragraph",
+            "alignment": "justify",
+            "runs": [
+              {
+                "text": "खेती में ड्रिप एवं फव्वारा सिंचाई अपनाकर जल की बचत की जा सकती है। इससे फसल को आवश्यकतानुसार ही जल मिलता है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 14,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-5",
+            "type": "paragraph",
+            "alignment": "justify",
+            "runs": [
+              {
+                "text": "हमें नल खुला नहीं छोड़ना चाहिए और जल को व्यर्थ नहीं बहाना चाहिए, क्योंकि जल है तो कल है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 14,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-6",
+            "type": "table",
+            "alignment": "left",
+            "runs": [
+              {
+                "text": "योजना शुरुआत विभाग उद्देश्य जल जीवन मिशन 2019 जल शक्ति मंत्रालय हर घर नल से जल अटल भूजल योजना 2019 जल शक्ति मंत्रालय भूजल प्रबंधन अमृत सरोवर 2022 ग्रामीण विकास मंत्रालय तालाबों का निर्माण मुख्यमंत्री जल स्वावलंबन 2016 राजस्थान सरकार गाँवों को जल आत्मनिर्भर बनाना",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 12,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "rows": [
+                [
+                  "योजना",
+                  "शुरुआत",
+                  "विभाग",
+                  "उद्देश्य"
+                ],
+                [
+                  "जल जीवन मिशन",
+                  "2019",
+                  "जल शक्ति मंत्रालय",
+                  "हर घर नल से जल"
+                ],
+                [
+                  "अटल भूजल योजना",
+                  "2019",
+                  "जल शक्ति मंत्रालय",
+                  "भूजल प्रबंधन"
+                ],
+                [
+                  "अमृत सरोवर",
+                  "2022",
+                  "ग्रामीण विकास मंत्रालय",
+                  "तालाबों का निर्माण"
+                ],
+                [
+                  "मुख्यमंत्री जल स्वावलंबन",
+                  "2016",
+                  "राजस्थान सरकार",
+                  "गाँवों को जल आत्मनिर्भर बनाना"
+                ]
+              ],
+              "cellFormats": [
+                [
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  }
+                ],
+                [
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  }
+                ],
+                [
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  }
+                ],
+                [
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  }
+                ],
+                [
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  },
+                  {
+                    "fontSize": 12,
+                    "fontFamily": "Mangal"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "id": "block-7",
+            "type": "paragraph",
+            "alignment": "left",
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": null,
+                "fontSize": null,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null
+              }
+            ],
+            "attrs": {
+              "marginLeft": "0in",
+              "marginRight": "0in",
+              "lineHeight": "1.15",
+              "marginTop": "0pt",
+              "marginBottom": "8pt",
+              "lineNumbers": false,
+              "dropCap": false
+            }
+          },
+          {
+            "id": "block-8",
+            "type": "footer",
+            "alignment": "center",
+            "runs": [
+              {
+                "text": "जल बचाओ – जीवन बचाओ",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "doubleStrike": false,
+                "superscript": false,
+                "subscript": false,
+                "fontFamily": "Mangal",
+                "fontSize": 12,
+                "color": null,
+                "highlight": null,
+                "href": null,
+                "bookmark": null,
+                "field": null,
+                "emboss": false,
+                "engrave": true
+              }
+            ],
+            "attrs": {}
+          }
+        ],
+        "pageLayout": {
+          "padding": null,
+          "maxWidth": null,
+          "aspectRatio": null,
+          "columnCount": null,
+          "backgroundColor": "FFF2CC",
+          "border": "TODO",
+          "watermark": "CONFIDENTIAL",
+          "watermarkFont": "Calibri",
+          "watermarkSize": "auto",
+          "watermarkColor": "C0C0C0",
+          "watermarkSemitransparent": "true",
+          "watermarkLayout": "diagonal"
+        },
+        "operations": [],
+        "savedAt": "1970-01-01T00:00:00.000Z"
+      },
+      "questions": [
+        {
+          "instruction": "डॉक्यूमेंट में दिया गया Watermark (CONFIDENTIAL) हटाइए।",
+          "criteria": [],
+          "solution": "1. DESIGN → **Watermark ▾** → **Remove Watermark**।\n\nजाँच: पेज पर CONFIDENTIAL न दिखे।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट का Header हटाइए।",
+          "criteria": [],
+          "solution": "1. INSERT → **Header ▾** → **Remove Header**।\n\nजाँच: पेज के ऊपर का टेक्स्ट हट जाए।"
+        },
+        {
+          "instruction": "Footer के टेक्स्ट से Engrave इफ़ेक्ट हटाइए (टेक्स्ट वही रहे)।",
+          "criteria": [],
+          "solution": "1. फुटर पर डबल क्लिक करें, फुटर का टेक्स्ट सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** → Effects में **Engrave** ☐ (टिक हटाएँ) → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: फुटर का टेक्स्ट सामान्य दिखे।"
+        },
+        {
+          "instruction": "प्रथम पैराग्राफ से Strikethrough हटाइए।",
+          "criteria": [],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Strikethrough (abc)** बटन पर क्लिक करें।\n\nजाँच: शब्दों के बीच की लाइन हट जाए।"
+        },
+        {
+          "instruction": "द्वितीय एवं चतुर्थ पैराग्राफ पर एक साथ Bullets (●) लगाइए।",
+          "criteria": [],
+          "solution": "1. द्वितीय पैराग्राफ सेलेक्ट करें, फिर **Ctrl** दबाकर चतुर्थ पैराग्राफ सेलेक्ट करें।\n2. HOME → **Bullets ▾** → **●**।\n\nजाँच: केवल इन दो पैराग्राफ पर बुलेट।"
+        },
+        {
+          "instruction": "टेबल के प्रथम कॉलम (योजना) पर Small Caps लगाइए।",
+          "criteria": [],
+          "solution": "1. टेबल का प्रथम कॉलम सेलेक्ट करें (कॉलम के ऊपर क्लिक)।\n2. HOME → Font ग्रुप **↘** → Effects में **Small caps** ✔ → **OK**।\n\nजाँच: अंग्रेज़ी अक्षर हों तो छोटे कैपिटल में दिखें।"
+        },
+        {
+          "instruction": "पूरे डॉक्यूमेंट में शब्द \"जल\" को Find करके सभी को Yellow Highlight कीजिए।",
+          "criteria": [],
+          "solution": "1. HOME → **Replace** (Ctrl+H) → Find what: **जल**, Replace with: **जल**।\n2. **More >>** → **Format ▾** → **Highlight** (पहले Text Highlight Color पीला चुना हो) → **Replace All**।\n\nजाँच: हर \"जल\" पीला।"
+        },
+        {
+          "instruction": "द्वितीय एवं चतुर्थ पैराग्राफ में Shading (Background Colour) दीजिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [],
+          "solution": "1. द्वितीय पैराग्राफ सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ पैराग्राफ भी।\n2. HOME → **Shading ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: दोनों पैराग्राफ के पीछे रंग।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ का Font Colour बदलिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [],
+          "solution": "1. तृतीय पैराग्राफ सेलेक्ट करें।\n2. HOME → **Font Color ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: अक्षर रंगीन।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट का Page Colour हटाइए।",
+          "criteria": [],
+          "solution": "1. DESIGN → **Page Color ▾** → **No Color**।\n\nजाँच: पेज सफ़ेद।"
+        },
+        {
+          "instruction": "टेबल की Header Row (प्रथम पंक्ति) के टेक्स्ट को Align Center (बीच में) कीजिए।",
+          "criteria": [],
+          "solution": "1. टेबल की प्रथम पंक्ति सेलेक्ट करें।\n2. TABLE TOOLS → **LAYOUT** → Alignment → **Align Center** (बीच वाला बटन)।\n\nजाँच: शीर्षक सेल के बीचों-बीच।"
+        },
+        {
+          "instruction": "प्रथम पैराग्राफ में Left एवं Right इंडेंट 0.5\" दीजिए।",
+          "criteria": [],
+          "solution": "1. प्रथम पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Indentation: **Left 0.5\"**, **Right 0.5\"** → **OK**।\n\nजाँच: पैराग्राफ दोनों ओर से अंदर।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट का Page Border हटाइए।",
+          "criteria": [],
+          "solution": "1. DESIGN → **Page Borders** → Setting: **None** → **OK**।\n\nजाँच: पेज के चारों ओर की लाइन हट जाए।"
+        },
+        {
+          "instruction": "टेबल के द्वितीय (शुरुआत) एवं चतुर्थ (उद्देश्य) कॉलम को Bold कीजिए।",
+          "criteria": [],
+          "solution": "1. टेबल का द्वितीय कॉलम सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ कॉलम भी।\n2. HOME → **Bold** (Ctrl+B)।\n\nजाँच: केवल ये दो कॉलम बोल्ड।"
+        },
+        {
+          "instruction": "पेज का Size A5, Orientation Landscape तथा Bottom मार्जिन 0.96\" एवं Right मार्जिन 0.98\" कीजिए।",
+          "criteria": [],
+          "solution": "1. PAGE LAYOUT → **Size ▾** → **A5**।\n2. **Orientation ▾** → **Landscape**।\n3. **Margins ▾** → **Custom Margins…** → Bottom: **0.96\"**, Right: **0.98\"** → **OK**।\n\nजाँच: पेज छोटा व आड़ा।"
+        }
+      ]
     }
   ]
 }
