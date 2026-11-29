@@ -175,6 +175,53 @@ export function clearInnerStrike(span:HTMLElement){
   outer.replaceWith(...[before,middle,after].filter(part=>part===middle||part.textContent!==""));
  }
 }
+// Font dialog > Underline style "(none)" (or a new underline style): an underline already on the text
+// inside the new span -- or on a run around it -- has to go, because CSS draws an element's underline
+// through every descendant and a child's "text-decoration: none" cannot cancel it. Real report (Live
+// Exam 14, Hindi Word Test 21 Q13): students removed the table column's underline with the Font dialog,
+// the column stayed underlined and the answer was marked wrong.
+const UNDERLINE_TAGS=/^(U|INS)$/;
+function hasUnderline(element:HTMLElement){
+ return UNDERLINE_TAGS.test(element.tagName)||(element.style?.textDecorationLine||"").includes("underline")||(element.style?.textDecoration||"").includes("underline");
+}
+function stripRunUnderline(element:HTMLElement){
+ for(const key of ["underlineStyle","underlineColor","underlineThickness","underlineWordsOnly"])delete element.dataset?.[key];
+ const line=element.style?.textDecorationLine||"",shorthand=element.style?.textDecoration||"";
+ if(line.includes("underline")||shorthand.includes("underline")){
+  const keep=(line||shorthand).split(/\s+/).filter(token=>token==="line-through"||token==="overline");
+  const style=element.style.textDecorationStyle,color=element.style.textDecorationColor;
+  element.style.removeProperty("text-decoration");element.style.removeProperty("text-decoration-thickness");element.style.removeProperty("text-underline-offset");
+  // A strikethrough kept here keeps its own look (double strike is the strike's "double").
+  if(keep.length){element.style.textDecorationLine=keep.join(" ");if(style&&element.dataset?.doubleStrike==="true")element.style.textDecorationStyle=style;if(color&&!/^currentcolor$/i.test(color)&&element.dataset?.doubleStrike==="true")element.style.textDecorationColor=color}
+ }
+ if(element.getAttribute("style")==="")element.removeAttribute("style");
+}
+export function clearInnerUnderline(span:HTMLElement){
+ for(const element of [...span.querySelectorAll("*")]as HTMLElement[]){
+  if(UNDERLINE_TAGS.test(element.tagName)){element.replaceWith(...element.childNodes);continue}
+  stripRunUnderline(element);
+ }
+ for(let guard=0;guard<20;guard++){
+  let outer:HTMLElement|null=null;
+  for(let at=span.parentElement;at&&!STRIKE_STOP.test(at.tagName)&&at.getAttribute("contenteditable")!=="true";at=at.parentElement)if(hasUnderline(at)){outer=at;break}
+  if(!outer)return;
+  // Split every level from the span up to the underlined run, so only the span's own text leaves it
+  // (the run may hold the span inside another run, e.g. the font span around a whole paragraph).
+  let child:Node=span;
+  for(let at=span.parentElement!;;){
+   const before=at.cloneNode(false)as HTMLElement,middle=at.cloneNode(false)as HTMLElement,after=at.cloneNode(false)as HTMLElement;
+   let seen=false;
+   for(const node of [...at.childNodes]){if(node===child){middle.append(node);seen=true}else(seen?after:before).append(node)}
+   const done=at===outer;
+   let kept:HTMLElement=middle;
+   if(done){if(UNDERLINE_TAGS.test(middle.tagName)){kept=document.createElement("span");kept.append(...middle.childNodes)}else stripRunUnderline(middle)}
+   const parent=at.parentElement!;
+   at.replaceWith(...[before,kept,after].filter(part=>part===kept||part.textContent!==""));
+   if(done)break;
+   child=kept;at=parent;
+  }
+ }
+}
 // A selection that runs across table cells (a whole row, say) must never be
 // wrapped in ONE span: surroundContents/extractContents would pull the cells'
 // text out of the table and into the first cell, destroying it. Each cell's
