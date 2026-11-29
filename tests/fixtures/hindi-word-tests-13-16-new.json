@@ -1,0 +1,633 @@
+{
+  "tests": [
+    {
+      "title": "EFFICIENCY TEST 13",
+      "topic": "डिजिटल इंडिया",
+      "matter": {
+        "schemaVersion": "1",
+        "language": "Hindi",
+        "paragraphs": [
+          {
+            "id": "matter-p-1",
+            "type": "paragraph",
+            "paragraphNumber": 1,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "digital india is a campaign of the government of india to make public services available to every citizen through the internet.",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-2",
+            "type": "paragraph",
+            "paragraphNumber": 2,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डिजिटल इंडिया कार्यक्रम की शुरुआत 1 जुलाई 2015 को हुई थी। इसका उद्देश्य भारत को डिजिटल रूप से सशक्त समाज और ज्ञान आधारित अर्थव्यवस्था में बदलना है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-3",
+            "type": "paragraph",
+            "paragraphNumber": 3,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "आज गाँव-गाँव तक इंटरनेट पहुँच रहा है। लोग मोबाइल फोन से बैंकिंग, बिल भुगतान और सरकारी योजनाओं की जानकारी आसानी से प्राप्त कर रहे हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-4",
+            "type": "paragraph",
+            "paragraphNumber": 4,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "DigiLocker में नागरिक अपने महत्वपूर्ण दस्तावेज, जैसे अंकतालिका और ड्राइविंग लाइसेंस, सुरक्षित रूप से ऑनलाइन रख सकते हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-5",
+            "type": "list-item",
+            "paragraphNumber": 5,
+            "listGroup": "list-1",
+            "runs": [
+              {
+                "text": "ई-गवर्नेंस",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-6",
+            "type": "list-item",
+            "paragraphNumber": 6,
+            "listGroup": "list-1",
+            "runs": [
+              {
+                "text": "डिजिटल भुगतान",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-7",
+            "type": "list-item",
+            "paragraphNumber": 7,
+            "listGroup": "list-1",
+            "runs": [
+              {
+                "text": "UPI",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-8",
+            "type": "list-item",
+            "paragraphNumber": 8,
+            "listGroup": "list-1",
+            "runs": [
+              {
+                "text": "डिजिटल साक्षरता",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-9",
+            "type": "table",
+            "rows": [
+              [
+                "सेवा",
+                "शुरुआत",
+                "उपयोग"
+              ],
+              [
+                "DigiLocker",
+                "2015",
+                "दस्तावेज"
+              ],
+              [
+                "BHIM",
+                "2016",
+                "भुगतान"
+              ],
+              [
+                "UMANG",
+                "2017",
+                "सरकारी सेवाएँ"
+              ]
+            ],
+            "cellFonts": [
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ]
+            ],
+            "cellSizes": [
+              [
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "matter-p-10",
+            "type": "paragraph",
+            "paragraphNumber": 10,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 12,
+                "fontFamily": "Segoe UI"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          }
+        ],
+        "warnings": [],
+        "formattingSummary": {
+          "paragraphs": 10,
+          "runs": 10,
+          "italicParagraphs": 0,
+          "justifiedParagraphs": 0,
+          "listItems": 4,
+          "tables": 1,
+          "fonts": [
+            "Mangal",
+            "Segoe UI"
+          ]
+        }
+      },
+      "questions": [
+        {
+          "instruction": "प्रथम पैराग्राफ (digital india is…) को Change Case से Capitalize Each Word कीजिए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 0,
+              "find": "Digital India Is A Campaign Of The Government Of India To Make Public Services Available To Every Citizen Through The Internet.",
+              "caseSensitive": true
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Change Case (Aa ▾)** → **Capitalize Each Word**।\n\nजाँच: हर शब्द का पहला अक्षर बड़ा (Digital India Is A …)।"
+        },
+        {
+          "instruction": "द्वितीय पैराग्राफ को Character Spacing Condensed 1 pt दीजिए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 1,
+              "props": {
+                "charSpacing": [
+                  -1
+                ]
+              }
+            }
+          ],
+          "solution": "1. द्वितीय पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → **Advanced** टैब → Spacing: **Condensed**, By: **1 pt** → **OK**।\n\nजाँच: अक्षर पास-पास आ जाएँ।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ में Spacing Before 12 pt एवं Spacing After 6 pt दीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.marginTop",
+              "spec": {
+                "regex": "^12(\\.0*)?pt$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.marginBottom",
+              "spec": {
+                "regex": "^6(\\.0*)?pt$"
+              }
+            }
+          ],
+          "solution": "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Spacing में **Before: 12 pt**, **After: 6 pt** → **OK**।\n\nजाँच: पैराग्राफ के ऊपर ज़्यादा और नीचे कम जगह।"
+        },
+        {
+          "instruction": "दी गई सूची (ई-गवर्नेंस…) को Multilevel List 1) a) i) में बदलिए एवं \"UPI\" को दूसरे स्तर (Level 2) पर कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 4,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "multilevel-paren"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 5,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "multilevel-paren"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 6,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "multilevel-paren"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 7,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "multilevel-paren"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 6,
+              "target": "blocks.0.attrs.listLevel",
+              "spec": [
+                "2",
+                2
+              ]
+            }
+          ],
+          "solution": "1. पूरी सूची सेलेक्ट करें → HOME → **Multilevel List ▾** → **1) a) i)** वाला चुनें।\n2. \"UPI\" वाली लाइन में क्लिक करें → **Increase Indent** (या Tab)।\n\nजाँच: UPI के आगे \"a)\" आए।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट में Insert टैब से Cover Page जोड़िए।",
+          "criteria": [
+            {
+              "rule": "run",
+              "kind": "cover-page",
+              "props": {}
+            }
+          ],
+          "solution": "1. INSERT → **Cover Page ▾** → कोई भी कवर पेज चुनें।\n\nजाँच: डॉक्यूमेंट के शुरू में नया कवर पेज।"
+        },
+        {
+          "instruction": "चतुर्थ पैराग्राफ के शब्द \"DigiLocker\" पर https://www.digilocker.gov.in का Hyperlink लगाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 3,
+              "find": "DigiLocker",
+              "props": {
+                "href": {
+                  "regex": "^(https?://)?(www\\.)?digilocker\\.gov\\.in/?$"
+                }
+              }
+            }
+          ],
+          "solution": "1. चतुर्थ पैराग्राफ में \"DigiLocker\" शब्द सेलेक्ट करें।\n2. INSERT → **Hyperlink** (Ctrl+K) → Address: **https://www.digilocker.gov.in** → **OK**।\n\nजाँच: शब्द नीला व अंडरलाइन।"
+        },
+        {
+          "instruction": "हेडर में Date & Time को yyyy-MM-dd (उदा. 2026-11-29) फॉर्मेट में इन्सर्ट कीजिए।",
+          "criteria": [
+            {
+              "rule": "run",
+              "kind": "header",
+              "props": {
+                "field": [
+                  "date-time"
+                ],
+                "text": {
+                  "regex": "^\\s*\\d{4}-\\d{2}-\\d{2}\\s*$"
+                }
+              }
+            }
+          ],
+          "solution": "1. INSERT → **Header ▾** → **Blank** (या हेडर पर डबल क्लिक)।\n2. INSERT → **Date & Time** → **yyyy-MM-dd** वाला फॉर्मेट (जैसे 2026-11-29) → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: हेडर में आज की तारीख।"
+        },
+        {
+          "instruction": "Custom Watermark से \"SAMPLE\" टेक्स्ट वाटरमार्क लगाइए जिसका रंग Red एवं लेआउट Horizontal हो।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.watermark",
+              "spec": {
+                "regex": "^\\s*sample\\s*$"
+              }
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.watermarkColor",
+              "spec": [
+                "FF0000"
+              ]
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.watermarkLayout",
+              "spec": [
+                "horizontal"
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Watermark ▾** → **Custom Watermark…**।\n2. **Text watermark** → Text: **SAMPLE**, Color: **Red**, Layout: **Horizontal** → **OK**।\n\nजाँच: पेज पर सीधा लाल \"SAMPLE\"।"
+        },
+        {
+          "instruction": "पेज को दो कॉलम (Two Columns) में कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.columnCount",
+              "spec": [
+                "2",
+                2
+              ]
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Columns ▾** → **Two**।\n\nजाँच: टेक्स्ट दो कॉलम में।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट में Line Numbers (Continuous) लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 0,
+              "target": "blocks.0.attrs.lineNumbers",
+              "spec": [
+                true
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 1,
+              "target": "blocks.0.attrs.lineNumbers",
+              "spec": [
+                true
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.lineNumbers",
+              "spec": [
+                true
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 3,
+              "target": "blocks.0.attrs.lineNumbers",
+              "spec": [
+                true
+              ]
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Line Numbers ▾** → **Continuous**।\n\nजाँच: हर लाइन के बाईं ओर क्रमांक।"
+        },
+        {
+          "instruction": "टेबल के Table Style Options में Last Column एवं Banded Columns को चालू (Tick) कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "attrs": {
+                "lastColumn": [
+                  true
+                ],
+                "bandedColumns": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → Table Style Options में **Last Column** ✔ और **Banded Columns** ✔।\n\nजाँच: अंतिम कॉलम और बारी-बारी कॉलम अलग दिखें।"
+        },
+        {
+          "instruction": "टेबल पर Table Style \"Grid Table 4 - Accent 1\" लगाइए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "attrs": {
+                "tableStyle": [
+                  "grid-4-accent-1"
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → Table Styles में **Grid Table 4 - Accent 1** चुनें।\n\nजाँच: टेबल नीली ग्रिड स्टाइल में।"
+        },
+        {
+          "instruction": "टेबल के अंतिम कॉलम के दाईं ओर एक नया कॉलम (Insert Right) जोड़िए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "columns": 4
+            }
+          ],
+          "solution": "1. टेबल के अंतिम कॉलम (उपयोग) की किसी सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Insert Right**।\n\nजाँच: टेबल में 4 कॉलम।"
+        },
+        {
+          "instruction": "टेबल की प्रथम पंक्ति (Row) की सभी सेल को Merge कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyRow": 0,
+              "onlyColumn": 0,
+              "cellProps": {
+                "colspan": [
+                  3,
+                  4
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल की पूरी पहली पंक्ति सेलेक्ट करें।\n2. TABLE TOOLS → **LAYOUT** → **Merge Cells**।\n\nजाँच: पहली पंक्ति एक ही सेल।"
+        },
+        {
+          "instruction": "VIEW टैब से डॉक्यूमेंट को Web Layout व्यू में कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.view.mode",
+              "spec": [
+                "web"
+              ]
+            }
+          ],
+          "solution": "1. VIEW → Views ग्रुप → **Web Layout**।\n\nजाँच: पेज वेब पेज की तरह पूरी चौड़ाई में।"
+        }
+      ]
+    }
+  ]
+}

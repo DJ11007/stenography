@@ -1544,3 +1544,51 @@ function LineNumbersDialog2013({ value, onSubmit }: { value: boolean; onSubmit: 
     </Window13>
   );
 }
+
+// INSERT > Hyperlink (Ctrl+K), as Word 2013's "Insert Hyperlink": Text to display and Address. It replaced a browser
+// prompt box, which some browsers (and the app's own browser pane) block, so the link could not be added (29 Nov 2026).
+export function InsertHyperlinkDialog2013({ text: initialText, onSubmit }: { text: string; onSubmit: (address: string, text: string) => void }) {
+  const chrome = useContext(Word13Chrome);
+  const [text, setText] = useState(initialText), [address, setAddress] = useState(""), [error, setError] = useState("");
+  const submit = () => {
+    const href = address.trim();
+    const full = /^www\./i.test(href) ? `http://${href}` : href;
+    if (!/^(?:https?:\/\/|mailto:|#)[^\s]+$/i.test(full)) { setError("Type a web address, such as https://www.example.gov.in"); return; }
+    onSubmit(full, text.trim() || full);
+  };
+  return (
+    <Window13 title="Insert Hyperlink" width={520}>
+      <div style={{ display: "grid", gridTemplateColumns: "96px 1fr", gap: 10, marginTop: 6 }}>
+        <div className="w13-label" style={{ display: "grid", gap: 6, alignContent: "start" }}>
+          <div>Link to:</div>
+          <div style={{ border: "1px solid #abadb3", background: "#fff", padding: 6, display: "grid", gap: 8, fontSize: 11 }}>
+            <div style={{ background: "#cde8ff", padding: 4 }}>E<u>x</u>isting File or Web Page</div><div style={{ color: "#888", padding: 4 }}>Pla<u>c</u>e in This Document</div><div style={{ color: "#888", padding: 4 }}>E-<u>m</u>ail Address</div>
+          </div>
+        </div>
+        <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
+          <label className="w13-row" style={{ display: "grid", gridTemplateColumns: "100px 1fr", alignItems: "center" }}><span><u>T</u>ext to display:</span><input className="w13-field" aria-label="Text to display" value={text} onChange={(event) => setText(event.target.value)} /></label>
+          <label className="w13-row" style={{ display: "grid", gridTemplateColumns: "100px 1fr", alignItems: "center" }}><span>Addr<u>e</u>ss:</span><input className="w13-field" aria-label="Address" autoFocus value={address} onChange={(event) => { setAddress(event.target.value); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } }} /></label>
+          {error && <div role="alert" style={{ color: "#c00000" }}>{error}</div>}
+        </div>
+      </div>
+      <div className="w13-footer"><div className="w13-footer-right"><Button13 isDefault onClick={submit}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
+    </Window13>
+  );
+}
+
+// INSERT > Bookmark, as Word 2013: a name (a letter first, then letters, digits or _, no spaces, up to 40), the
+// bookmarks already in the document, and Add. Replaced a browser prompt box (29 Nov 2026).
+export function BookmarkDialog2013({ names, onAdd }: { names: string[]; onAdd: (name: string) => void }) {
+  const chrome = useContext(Word13Chrome);
+  const [name, setName] = useState(""), [error, setError] = useState("");
+  const valid = /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name.trim());
+  const add = () => { if (!valid) { setError("A bookmark name starts with a letter and has only letters, numbers and _ (no spaces)."); return; } onAdd(name.trim()); };
+  return (
+    <Window13 title="Bookmark" width={360}>
+      <label className="w13-row" style={{ display: "grid", gap: 2, marginTop: 6 }}><span><u>B</u>ookmark name:</span><input className="w13-field" aria-label="Bookmark name" autoFocus value={name} onChange={(event) => { setName(event.target.value); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} /></label>
+      <div role="listbox" aria-label="Bookmarks" style={{ height: 110, overflow: "auto", border: "1px solid #abadb3", background: "#fff", marginTop: 4, padding: 2 }}>{names.map((item) => <div key={item} role="option" aria-selected={item === name} onClick={() => setName(item)} style={{ padding: "1px 4px", background: item === name ? "#cde8ff" : undefined, cursor: "default" }}>{item}</div>)}</div>
+      {error && <div role="alert" style={{ color: "#c00000", marginTop: 4 }}>{error}</div>}
+      <div className="w13-footer"><div className="w13-footer-right"><Button13 isDefault onClick={add}><u>A</u>dd</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
+    </Window13>
+  );
+}

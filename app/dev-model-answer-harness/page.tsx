@@ -43,6 +43,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     const list = paper.questions.map((question, index) => ({ id: `q${index + 1}`, question_version_id: `q${index + 1}`, number: index + 1, display_order: index + 1, instruction: question.instruction, marks, section: null, is_visible: true }));
     return <Harness original={paper.matter} capabilities={test4.editor_capabilities} questions={list as never} />;
   }
+  // ?test=13n ... 16n: the new Hindi Test 13-16 papers from tests/fixtures/hindi-word-tests-13-16-new.json, with every
+  // tab of the editor on (Table Tools and View included).
+  if (which && /^1[3-6]n$/.test(which)) {
+    const spec = JSON.parse(await (await import("node:fs/promises")).readFile(`${process.cwd()}/tests/fixtures/hindi-word-tests-13-16-new.json`, "utf8")) as { tests: { title: string; matter: never; questions: { instruction: string }[] }[] };
+    const paper = spec.tests.find((item) => item.title === `EFFICIENCY TEST ${which.slice(0, 2)}`);
+    if (!paper) notFound();
+    const marks = Math.floor((25 / paper.questions.length) * 100) / 100;
+    const list = paper.questions.map((question, index) => ({ id: `q${index + 1}`, question_version_id: `q${index + 1}`, number: index + 1, display_order: index + 1, instruction: question.instruction, marks, section: null, is_visible: true }));
+    const { recommendedWordEditorCapabilities } = await import("@/lib/word-editor-capabilities");
+    return <Harness original={paper.matter} capabilities={recommendedWordEditorCapabilities()} questions={list as never} />;
+  }
   if (which === "8v2" || which === "9v2" || which === "10v2") {
     const spec = JSON.parse(await (await import("node:fs/promises")).readFile(`${process.cwd()}/tests/fixtures/hindi-word-tests-8-10-v2.json`, "utf8")) as { tests: { matter: never; questions: { instruction: string }[] }[] };
     const paper = spec.tests[which === "8v2" ? 0 : which === "9v2" ? 1 : 2];
