@@ -1817,7 +1817,15 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
           <Group label="Tables"><Big label="PivotTable" icon={<Icon name="table" big />} disabled title={off} /><Big label="Recommended PivotTables" icon={<Icon name="table" big />} disabled title={off} /><Big label="Table" icon={<Icon name="table" big />} disabled title={off} /></Group>
           <Group label="Illustrations"><Big label="Pictures" icon="🖼" disabled title={off} /><Big label="Online Pictures" icon="🌐" disabled title={off} /><div className="flex flex-col gap-0.5"><Small label="Shapes" icon="◇" showLabel onClick={() => undefined} disabled /><Small label="SmartArt" icon="▣" showLabel onClick={() => undefined} disabled /><Small label="Screenshot" icon="📷" showLabel onClick={() => undefined} disabled /></div></Group>
           <Group label="Charts">
-            <Big label="Recommended Charts" icon={<ChartIcon type="column" />} onClick={() => insertChart("column")} disabled={submitted} />
+            {/* As in Excel 2013, Recommended Charts lets the student pick the chart type. It used to insert a Clustered
+                Column at once, and in Live Exam 15 (30 Nov 2026) 8 students asked for a Clustered Bar got a column chart. */}
+            <MenuButton id="chart-recommended" big menu={menu} setMenu={setMenu} label="Recommended Charts" icon={<ChartIcon type="column" />} disabled={submitted}>
+              <MenuHeading>Recommended Charts</MenuHeading>
+              <MenuItem onClick={() => { insertChart("column"); setMenu(null); }}>Clustered Column</MenuItem>
+              <MenuItem onClick={() => { insertChart("bar"); setMenu(null); }}>Clustered Bar</MenuItem>
+              <MenuItem onClick={() => { insertChart("line"); setMenu(null); }}>Line with Markers</MenuItem>
+              <MenuItem onClick={() => { insertChart("pie"); setMenu(null); }}>Pie</MenuItem>
+            </MenuButton>
             <div className="grid grid-cols-2 gap-0.5">
               <MenuButton id="chart-column" menu={menu} setMenu={setMenu} label="Insert Column Chart" icon={<ChartIcon type="column" small />} disabled={submitted}>
                 <MenuHeading>2-D Column</MenuHeading><MenuItem onClick={() => { insertChart("column"); setMenu(null); }}>Clustered Column</MenuItem>
