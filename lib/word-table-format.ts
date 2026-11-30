@@ -47,9 +47,13 @@ export type CellFormat = {
   padRight?: number;
   noWrap?: boolean;
   fitText?: boolean;
+  // Font effects (30 Nov 2026): kept per cell, or a column made Small caps / Embossed lost it when reopened.
+  smallCaps?: boolean;
+  allCaps?: boolean;
+  emboss?: boolean;
 };
 
-export const CELL_FORMAT_KEYS = ["fontSize", "fontFamily", "bold", "italic", "underline", "strike", "doubleStrike", "color", "highlight", "align", "valign", "rowspan", "colspan", "merged", "shading", "borderTop", "borderRight", "borderBottom", "borderLeft", "borderDiagonal", "textDirection", "padTop", "padBottom", "padLeft", "padRight", "noWrap", "fitText"] as const;
+export const CELL_FORMAT_KEYS = ["fontSize", "fontFamily", "bold", "italic", "underline", "strike", "doubleStrike", "color", "highlight", "align", "valign", "rowspan", "colspan", "merged", "shading", "borderTop", "borderRight", "borderBottom", "borderLeft", "borderDiagonal", "textDirection", "padTop", "padBottom", "padLeft", "padRight", "noWrap", "fitText", "smallCaps", "allCaps", "emboss"] as const;
 export const BORDER_VALUE = /^(none|(solid|double|dotted|dashed) (0\.25|0\.5|0\.75|1|1\.5|2\.25|3|4\.5|6) [0-9A-F]{6})$/i;
 export const DIAGONAL_VALUE = /^(down|up) (solid|double|dotted|dashed) (0\.25|0\.5|0\.75|1|1\.5|2\.25|3|4\.5|6) [0-9A-F]{6}$/i;
 const ALIGNS = new Set(["left", "center", "right", "justify"]);
@@ -91,6 +95,16 @@ export function readCellFormat(cell: HTMLTableCellElement): CellFormat {
   const color = hexColor(style.color);
   if (color) format.color = color;
   let underline = false, strike = false, doubleStrike = false, highlight: string | null = null;
+  // Font effects: the nearest layer that sets one decides (the Font dialog marks an unticked effect "false").
+  let smallCaps: boolean | undefined, allCaps: boolean | undefined, emboss: boolean | undefined;
+  for (let element: HTMLElement | null = parent; element && element !== cell; element = element.parentElement) {
+    if (smallCaps === undefined && element.dataset.smallCaps !== undefined) smallCaps = element.dataset.smallCaps === "true";
+    if (allCaps === undefined && element.dataset.allCaps !== undefined) allCaps = element.dataset.allCaps === "true";
+    if (emboss === undefined && element.dataset.emboss !== undefined) emboss = element.dataset.emboss === "true";
+  }
+  if (smallCaps) format.smallCaps = true;
+  if (allCaps) format.allCaps = true;
+  if (emboss) { format.emboss = true; delete format.color; }
   for (let element: HTMLElement | null = parent; element && element !== cell; element = element.parentElement) {
     const tag = element.tagName;
     if (tag === "U" || tag === "INS") underline = true;
@@ -126,6 +140,10 @@ export function applyCellFormat(cell: HTMLTableCellElement, format: CellFormat |
   if (format.color) span.style.color = `#${format.color}`;
   if (format.highlight) span.style.backgroundColor = `#${format.highlight}`;
   if (format.underline) { span.style.textDecorationLine = "underline"; span.dataset.underlineStyle = "single"; }
+  if (format.smallCaps) { span.dataset.smallCaps = "true"; span.style.fontVariant = "small-caps"; }
+  if (format.allCaps) { span.dataset.allCaps = "true"; span.style.textTransform = "uppercase"; }
+  // Emboss as the Font dialog draws it: grey fill and a light / dark shadow pair.
+  if (format.emboss) { span.dataset.emboss = "true"; span.style.color = "#808080"; span.style.textShadow = "1px 1px 0 rgba(255,255,255,.85),-1px -1px 0 rgba(0,0,0,.55)"; }
   let inner: HTMLElement = span;
   if (format.strike || format.doubleStrike) {
     inner = document.createElement("span");

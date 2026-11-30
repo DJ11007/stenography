@@ -1652,6 +1652,1667 @@
           "solution": "1. PAGE LAYOUT → **Size ▾** → **Legal** (21.59 cm × 35.56 cm)।\n\nजाँच: पेज लंबा।"
         }
       ]
+    },
+    {
+      "title": "EFFICIENCY TEST 22",
+      "topic": "शिक्षा",
+      "pattern": "RSMSSB LDC 3 Sept 2019",
+      "matter": {
+        "schemaVersion": "1",
+        "language": "Hindi",
+        "paragraphs": [
+          {
+            "id": "matter-p-1",
+            "type": "paragraph",
+            "paragraphNumber": 1,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "शिक्षा किसी भी देश के विकास की नींव होती है। अच्छी शिक्षा से ही नागरिक अपने अधिकारों और कर्तव्यों को समझ पाते हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": true,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-2",
+            "type": "paragraph",
+            "paragraphNumber": 2,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "भारत सरकार ने 6 से 14 वर्ष तक के सभी बच्चों के लिए निःशुल्क और अनिवार्य शिक्षा का अधिकार दिया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-3",
+            "type": "paragraph",
+            "paragraphNumber": 3,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "नई राष्ट्रीय शिक्षा नीति 2020 में मातृभाषा में पढ़ाई, कौशल विकास और डिजिटल साधनों के उपयोग पर विशेष बल दिया गया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-4",
+            "type": "paragraph",
+            "paragraphNumber": 4,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "राजस्थान में बालिका शिक्षा को बढ़ावा देने के लिए छात्राओं को साइकिल, छात्रवृत्ति और निःशुल्क पाठ्य-पुस्तकें दी जाती हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-5",
+            "type": "table",
+            "rows": [
+              [
+                "Scheme",
+                "वर्ष",
+                "मंत्रालय",
+                "उद्देश्य"
+              ],
+              [
+                "Samagra Shiksha",
+                "2018",
+                "शिक्षा मंत्रालय",
+                "विद्यालयी शिक्षा में सुधार"
+              ],
+              [
+                "Mid Day Meal",
+                "1995",
+                "शिक्षा मंत्रालय",
+                "बच्चों को पोषण"
+              ],
+              [
+                "Beti Bachao Beti Padhao",
+                "2015",
+                "महिला एवं बाल विकास",
+                "बालिका शिक्षा"
+              ],
+              [
+                "PM Shri Schools",
+                "2022",
+                "शिक्षा मंत्रालय",
+                "आदर्श विद्यालय"
+              ]
+            ],
+            "cellFonts": [
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ]
+            ],
+            "cellSizes": [
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "matter-p-6",
+            "type": "paragraph",
+            "paragraphNumber": 6,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 12,
+                "fontFamily": "Segoe UI"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          }
+        ],
+        "warnings": [],
+        "formattingSummary": {
+          "paragraphs": 6,
+          "runs": 6,
+          "italicParagraphs": 0,
+          "justifiedParagraphs": 0,
+          "listItems": 0,
+          "tables": 1,
+          "fonts": [
+            "Mangal",
+            "Segoe UI"
+          ]
+        },
+        "startDocument": {
+          "schemaVersion": "2",
+          "blocks": [
+            {
+              "id": "block-0",
+              "type": "header",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "शिक्षा विभाग – राजस्थान",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "id": "block-1",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "शिक्षा किसी भी देश के विकास की नींव होती है। अच्छी शिक्षा से ही नागरिक अपने अधिकारों और कर्तव्यों को समझ पाते हैं।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": true,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "भारत सरकार ने 6 से 14 वर्ष तक के सभी बच्चों के लिए निःशुल्क और अनिवार्य शिक्षा का अधिकार दिया है।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-3",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "नई राष्ट्रीय शिक्षा नीति 2020 में मातृभाषा में पढ़ाई, कौशल विकास और डिजिटल साधनों के उपयोग पर विशेष बल दिया गया है।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-4",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "राजस्थान में बालिका शिक्षा को बढ़ावा देने के लिए छात्राओं को साइकिल, छात्रवृत्ति और निःशुल्क पाठ्य-पुस्तकें दी जाती हैं।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-5",
+              "type": "table",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "Scheme",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "वर्ष",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "उद्देश्य",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "Samagra Shiksha",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2018",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "शिक्षा मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "विद्यालयी शिक्षा में सुधार",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "Mid Day Meal",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "1995",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "शिक्षा मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "बच्चों को पोषण",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "Beti Bachao Beti Padhao",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2015",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "महिला एवं बाल विकास",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "बालिका शिक्षा",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "PM Shri Schools",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2022",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "शिक्षा मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "आदर्श विद्यालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "rows": [
+                  [
+                    "Scheme",
+                    "वर्ष",
+                    "मंत्रालय",
+                    "उद्देश्य"
+                  ],
+                  [
+                    "Samagra Shiksha",
+                    "2018",
+                    "शिक्षा मंत्रालय",
+                    "विद्यालयी शिक्षा में सुधार"
+                  ],
+                  [
+                    "Mid Day Meal",
+                    "1995",
+                    "शिक्षा मंत्रालय",
+                    "बच्चों को पोषण"
+                  ],
+                  [
+                    "Beti Bachao Beti Padhao",
+                    "2015",
+                    "महिला एवं बाल विकास",
+                    "बालिका शिक्षा"
+                  ],
+                  [
+                    "PM Shri Schools",
+                    "2022",
+                    "शिक्षा मंत्रालय",
+                    "आदर्श विद्यालय"
+                  ]
+                ],
+                "cellFormats": [
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "block-6",
+              "type": "paragraph",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": null,
+                  "fontSize": null,
+                  "color": null,
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "doubleStrike": false,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-7",
+              "type": "footer",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "सब पढ़ें, सब बढ़ें",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": true,
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "color": "808080",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "pageLayout": {
+            "padding": null,
+            "gutter": null,
+            "gutterPosition": null,
+            "maxWidth": null,
+            "aspectRatio": null,
+            "columnCount": null,
+            "backgroundColor": "DEEBF7",
+            "border": "1px solid rgb(0, 0, 0)",
+            "watermark": "SAMPLE",
+            "watermarkFont": "Calibri",
+            "watermarkSize": "auto",
+            "watermarkColor": "C0C0C0",
+            "watermarkSemitransparent": "true",
+            "watermarkLayout": "diagonal"
+          },
+          "operations": [],
+          "savedAt": "1970-01-01T00:00:00.000Z"
+        }
+      },
+      "questions": [
+        {
+          "instruction": "टेबल के द्वितीय (वर्ष) एवं चतुर्थ (उद्देश्य) स्तंभ को बोल्ड (Bold) कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 1,
+              "cellProps": {
+                "bold": [
+                  true
+                ]
+              }
+            },
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 3,
+              "cellProps": {
+                "bold": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल का द्वितीय स्तंभ सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ स्तंभ भी (या एक-एक करके)।\n2. HOME → **Bold** (Ctrl+B)।\n\nजाँच: केवल ये दो स्तंभ बोल्ड।"
+        },
+        {
+          "instruction": "पृष्ठ का साइज A5 कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.aspectRatio",
+              "spec": {
+                "regex": "^(14\\.8 ?/ ?21|21 ?/ ?14\\.8)$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Size ▾** → **A5** (14.8 cm × 21 cm)।\n\nजाँच: पेज छोटा।"
+        },
+        {
+          "instruction": "पृष्ठ का ओरिएंटेशन लैंडस्केप (Landscape) कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.aspectRatio",
+              "spec": {
+                "regex": "^(21 ?/ ?14\\.8|29\\.7 ?/ ?21|1\\.414 ?/ ?1|27\\.94 ?/ ?21\\.59|35\\.56 ?/ ?21\\.59|26\\.67 ?/ ?18\\.41|25\\.7 ?/ ?18\\.2|42 ?/ ?29\\.7|21\\.59 ?/ ?13\\.97)$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Orientation ▾** → **Landscape**।\n\nजाँच: पेज आड़ा।"
+        },
+        {
+          "instruction": "पृष्ठ का Bottom मार्जिन 0.96\" एवं Right मार्जिन 0.98\" कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.padding",
+              "spec": {
+                "regex": "^\\S+ 24\\.(89|9)mm 24\\.(38|4)mm \\S+$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Margins ▾** → **Custom Margins…**।\n2. Bottom: **0.96\"**, Right: **0.98\"** → **OK**।\n\nजाँच: नीचे व दाईं ओर का मार्जिन बदल जाए।"
+        },
+        {
+          "instruction": "पृष्ठ पर दिया गया वॉटरमार्क हटाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.watermark",
+              "spec": [
+                null,
+                ""
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Watermark ▾** → **Remove Watermark**।\n\nजाँच: पेज पर वॉटरमार्क न दिखे।"
+        },
+        {
+          "instruction": "पृष्ठ का हेडर (Header) हटाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "header",
+              "find": "शिक्षा",
+              "minCount": 0,
+              "maxCount": 0
+            }
+          ],
+          "solution": "1. INSERT → **Header ▾** → **Remove Header**।\n\nजाँच: पेज के ऊपर का टेक्स्ट हट जाए।"
+        },
+        {
+          "instruction": "फुटर (Footer) के टेक्स्ट से एम्बॉस (Emboss) इफेक्ट हटाइए (टेक्स्ट वही रहे)।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "footer",
+              "props": {
+                "emboss": [
+                  false,
+                  null
+                ]
+              }
+            },
+            {
+              "rule": "text",
+              "kind": "footer",
+              "find": "पढ़ें"
+            }
+          ],
+          "solution": "1. फुटर पर डबल क्लिक करें, फुटर का टेक्स्ट सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** → **Text Effects…** → **Emboss** ☐ (टिक हटाएँ) → **OK** → **OK**।\n3. **Close Header and Footer**।\n\nजाँच: फुटर का टेक्स्ट सामान्य दिखे।"
+        },
+        {
+          "instruction": "प्रथम पैराग्राफ से स्ट्राइकथ्रू (Strikethrough) इफेक्ट हटाइए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 0,
+              "props": {
+                "strike": [
+                  false,
+                  null
+                ],
+                "doubleStrike": [
+                  false,
+                  null
+                ]
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Strikethrough (abc)** बटन पर क्लिक करें।\n\nजाँच: शब्दों के बीच की लाइन हट जाए।"
+        },
+        {
+          "instruction": "द्वितीय व चतुर्थ पैराग्राफ पर बुलेट (Bullets) लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 1,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": {
+                "regex": "^bullet"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 3,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": {
+                "regex": "^bullet"
+              }
+            }
+          ],
+          "solution": "1. द्वितीय पैराग्राफ में क्लिक करें → HOME → **Bullets** (●)।\n2. चतुर्थ पैराग्राफ में क्लिक करें → **Bullets**।\n\nजाँच: केवल इन दो पैराग्राफ के आगे बुलेट।"
+        },
+        {
+          "instruction": "टेबल के प्रथम स्तंभ (Scheme) को स्मॉल कैप्स (Small Caps) कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 0,
+              "cellProps": {
+                "smallCaps": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल का प्रथम स्तंभ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Effects में **Small caps** ✔ → **OK**।\n\nजाँच: अंग्रेज़ी के छोटे अक्षर छोटे कैपिटल में दिखें।"
+        },
+        {
+          "instruction": "पूरे डॉक्यूमेंट में शब्द \"शिक्षा\" को Find करके सभी को हाईलाइट (Highlight) कीजिए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "find": "शिक्षा",
+              "minCount": 5,
+              "props": {
+                "highlight": {
+                  "regex": "^[0-9A-Fa-f]{6}$"
+                }
+              }
+            }
+          ],
+          "solution": "1. HOME → **Find** (Ctrl+F) से \"शिक्षा\" खोजें।\n2. हर \"शिक्षा\" को सेलेक्ट करके HOME → **Text Highlight Color** (कोई भी रंग)।\n   (या Replace → Find what: शिक्षा, Replace with: शिक्षा, More → Format → Highlight → Replace All)\n\nजाँच: पैराग्राफ में हर \"शिक्षा\" हाईलाइट।"
+        },
+        {
+          "instruction": "द्वितीय व चतुर्थ पैराग्राफ में बैकग्राउंड कलर (Shading) दीजिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 1,
+              "target": "blocks.0.attrs.backgroundColor",
+              "spec": {
+                "regex": "^(rgb\\((?!(0, ?0, ?0|255, ?255, ?255)\\))[0-9]{1,3}, ?[0-9]{1,3}, ?[0-9]{1,3}\\)|(?!(000000|FFFFFF)$)[0-9A-Fa-f]{6})$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 3,
+              "target": "blocks.0.attrs.backgroundColor",
+              "spec": {
+                "regex": "^(rgb\\((?!(0, ?0, ?0|255, ?255, ?255)\\))[0-9]{1,3}, ?[0-9]{1,3}, ?[0-9]{1,3}\\)|(?!(000000|FFFFFF)$)[0-9A-Fa-f]{6})$"
+              }
+            }
+          ],
+          "solution": "1. द्वितीय पैराग्राफ में क्लिक करें → HOME → **Shading ▾** → कोई भी रंग।\n2. चतुर्थ पैराग्राफ में भी यही करें।\n\nजाँच: दोनों पैराग्राफ के पीछे रंग।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ का फॉन्ट कलर बदलिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 2,
+              "props": {
+                "color": {
+                  "regex": "^(?!(000000|FFFFFF|020618)$)[0-9A-Fa-f]{6}$"
+                }
+              }
+            }
+          ],
+          "solution": "1. तृतीय पैराग्राफ सेलेक्ट करें।\n2. HOME → **Font Color ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: अक्षर रंगीन।"
+        },
+        {
+          "instruction": "पृष्ठ का पेज कलर (Page Color) हटाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.backgroundColor",
+              "spec": [
+                null,
+                "",
+                "FFFFFF"
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Page Color ▾** → **No Color**।\n\nजाँच: पेज सफ़ेद।"
+        },
+        {
+          "instruction": "टेबल की हेडर रो (प्रथम पंक्ति) को Center अलाइन कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyRow": 0,
+              "cellProps": {
+                "align": [
+                  "center"
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल की प्रथम पंक्ति सेलेक्ट करें।\n2. HOME → **Center** (Ctrl+E) या TABLE TOOLS → LAYOUT → **Align Center**।\n\nजाँच: पहली पंक्ति का टेक्स्ट बीच में।"
+        },
+        {
+          "instruction": "प्रथम पैराग्राफ में Left एवं Right इंडेंट 0.5\" दीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 0,
+              "target": "blocks.0.attrs.marginLeft",
+              "spec": {
+                "regex": "^(0\\.5\\d*in|0\\.49\\d*in|36pt|0\\.5\")$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 0,
+              "target": "blocks.0.attrs.marginRight",
+              "spec": {
+                "regex": "^(0\\.5\\d*in|0\\.49\\d*in|36pt|0\\.5\")$"
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Indentation: **Left 0.5\"**, **Right 0.5\"** → **OK**।\n\nजाँच: पैराग्राफ दोनों ओर से अंदर।"
+        },
+        {
+          "instruction": "पृष्ठ का पेज बॉर्डर (Page Border) हटाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.border",
+              "spec": [
+                null,
+                "",
+                "none"
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Page Borders** → Setting: **None** → **OK**।\n\nजाँच: पेज के चारों ओर की लाइन हट जाए।"
+        }
+      ]
     }
   ]
 }

@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   }
   // ?test=13e / 14e: the real-exam-style papers (tests/fixtures/hindi-word-tests-exam-style.json) -- opened from their
   // starting document (watermark, header ... to remove); &raw=1 opens the plain text, to build that starting document.
-  if (which && /^1[3-6]e$/.test(which)) {
+  if (which && /^(1[3-6]|2[2-9])e$/.test(which)) {
     const spec = JSON.parse(await (await import("node:fs/promises")).readFile(`${process.cwd()}/tests/fixtures/hindi-word-tests-exam-style.json`, "utf8")) as { tests: { title: string; matter: { startDocument?: unknown }; questions: { instruction: string }[] }[] };
     const paper = spec.tests.find((item) => item.title === `EFFICIENCY TEST ${which.slice(0, 2)}`);
     if (!paper) notFound();
