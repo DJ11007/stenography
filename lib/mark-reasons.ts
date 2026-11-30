@@ -230,5 +230,18 @@ export function reasonLines(kind: "word" | "excel", question: QuestionReasons): 
       out.push({ ok, text: line.text });
     }
   }
+  return shorten(out);
+}
+
+// A whole column of checked cells (Excel Test 27 Q2 checks H2:H101 one by one) would list 100 lines: keep the first
+// few wrong ones and the first few right ones, then say how many more there are.
+const MAX_WRONG = 4, MAX_RIGHT = 3;
+function shorten(lines: ReasonLine[]): ReasonLine[] {
+  const wrong = lines.filter((line) => line.ok === false), right = lines.filter((line) => line.ok !== false);
+  if (wrong.length <= MAX_WRONG + 1 && right.length <= MAX_RIGHT + 1) return lines;
+  const keep = new Set([...wrong.slice(0, MAX_WRONG), ...right.slice(0, MAX_RIGHT)]);
+  const out = lines.filter((line) => keep.has(line));
+  if (wrong.length > MAX_WRONG) out.push({ ok: false, text: `… and ${wrong.length - MAX_WRONG} more wrong in the same way` });
+  if (right.length > MAX_RIGHT) out.push({ ok: true, text: `… and ${right.length - MAX_RIGHT} more right` });
   return out;
 }
