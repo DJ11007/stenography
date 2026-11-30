@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { StructuredSheetViewer, sheetSummary } from "@/components/excel-efficiency/structured-sheet-viewer";
 import { QuestionContent } from "@/components/efficiency/question-content";
 import { GradingForm } from "./grading-form";
+import { MarkReasons } from "@/components/efficiency/mark-reasons";
+import type { QuestionReasons } from "@/lib/mark-reasons";
 
 export default async function AttemptGradingPage({ params, searchParams }: { params: Promise<{ attemptId: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
@@ -23,6 +25,8 @@ export default async function AttemptGradingPage({ params, searchParams }: { par
   const questionMap = new Map((questions ?? []).map((question) => [question.id, question]));
   const rows = (scores ?? []).map((score) => ({ questionId: score.question_id, number: score.question_number, instruction: questionMap.get(score.question_id)?.instruction ?? null, maximum: Number(score.maximum_marks), awarded: score.awarded_marks == null ? null : Number(score.awarded_marks), feedback: score.teacher_comment, autoGraded: score.awarded_marks != null && score.graded_by == null }));
   const published = attempt.evaluation_status === "published" || Boolean(attempt.result);
+  const { data: reasonData } = published ? await supabase.rpc("excel_efficiency_mark_reasons", { p_attempt_id: attemptId }) : { data: null };
+  const reasons = Array.isArray(reasonData) ? new Map((reasonData as QuestionReasons[]).map((item) => [item.number, item])) : null;
   const beforeSummary = sheetSummary(attempt.original_document_snapshot), afterSummary = sheetSummary(attempt.final_document_snapshot);
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-8">
@@ -47,7 +51,7 @@ export default async function AttemptGradingPage({ params, searchParams }: { par
         <section className="mt-7">
           <h2 className="text-2xl font-black">Question grading</h2>
           {published ? (
-            <Published rows={rows} result={attempt.result} />
+            <Published rows={rows} result={attempt.result} reasons={reasons} />
           ) : attempt.status !== "submitted" ? (
             <p className="mt-3 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">This attempt has not been submitted and cannot be graded.</p>
           ) : (
@@ -58,11 +62,11 @@ export default async function AttemptGradingPage({ params, searchParams }: { par
     </main>
   );
 }
-function Published({ rows, result }: { rows: Array<{ number: number; instruction: string | null; maximum: number; awarded: number | null; feedback: string | null }>; result: unknown }) {
+function Published({ rows, result, reasons }: { reasons: Map<number, QuestionReasons> | null; rows: Array<{ number: number; instruction: string | null; maximum: number; awarded: number | null; feedback: string | null }>; result: unknown }) {
   return (
     <div className="mt-4 space-y-3">
       <p className="rounded-xl bg-green-50 p-4 font-bold text-green-900">Published results are locked. No silent revision is available.</p>
-      {rows.map((row) => <article key={row.number} className="rounded-xl border bg-white p-4"><p className="font-black">Q{row.number}.</p><QuestionContent className="mt-1" text={row.instruction} /><p className="mt-2 text-sm">{row.awarded == null ? "Not graded" : `${row.awarded} / ${row.maximum}`} {row.feedback && `· ${row.feedback}`}</p></article>)}
+      {rows.map((row) => <article key={row.number} className="rounded-xl border bg-white p-4"><p className="font-black">Q{row.number}.</p><QuestionContent className="mt-1" text={row.instruction} /><MarkReasons kind="excel" reasons={reasons?.get(row.number)} /><p className="mt-2 text-sm">{row.awarded == null ? "Not graded" : `${row.awarded} / ${row.maximum}`} {row.feedback && `· ${row.feedback}`}</p></article>)}
       <pre className="overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-white">{JSON.stringify(result, null, 2)}</pre>
     </div>
   );
