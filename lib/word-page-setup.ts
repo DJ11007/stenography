@@ -81,7 +81,14 @@ export function paperFromWidth(px: number | null): PaperSize | null {
  */
 export function paperForPage(px: number | null, landscape: boolean, ratio?: number | null): PaperSize | null {
   if (!px) return null;
-  if (!landscape) return paperFromWidth(px);
+  // Portrait: Letter and Legal are both 21.59 cm wide, so the width alone always read Legal as Letter, and pressing
+  // OK in Page Setup (e.g. for the gutter) turned a Legal page into Letter (found building Hindi Word Test 13,
+  // 30 Nov 2026). The page's width / height ratio picks between papers of the same width.
+  if (!landscape) {
+    const sameWidth = PAPER_SIZES.filter(size => Math.abs((PAPER_WIDTH_PX[size.id] ?? size.width * PX_PER_CM) - px) < 1);
+    if (sameWidth.length < 2 || !ratio) return sameWidth[0] ?? paperFromWidth(px);
+    return sameWidth.reduce((best, size) => (Math.abs(size.width / size.height - ratio) < Math.abs(best.width / best.height - ratio) ? size : best));
+  }
   const sameHeight = PAPER_SIZES.filter(size => Math.abs(size.height * PX_PER_CM - px) < 1.5);
   if (sameHeight.length < 2 || !ratio) return sameHeight[0] ?? null;
   return sameHeight.reduce((best, size) => (Math.abs(size.height / size.width - ratio) < Math.abs(best.height / best.width - ratio) ? size : best));

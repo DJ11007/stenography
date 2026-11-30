@@ -43,6 +43,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     const list = paper.questions.map((question, index) => ({ id: `q${index + 1}`, question_version_id: `q${index + 1}`, number: index + 1, display_order: index + 1, instruction: question.instruction, marks, section: null, is_visible: true }));
     return <Harness original={paper.matter} capabilities={test4.editor_capabilities} questions={list as never} />;
   }
+  // ?test=13e / 14e: the real-exam-style papers (tests/fixtures/hindi-word-tests-exam-style.json) -- opened from their
+  // starting document (watermark, header ... to remove); &raw=1 opens the plain text, to build that starting document.
+  if (which && /^1[3-6]e$/.test(which)) {
+    const spec = JSON.parse(await (await import("node:fs/promises")).readFile(`${process.cwd()}/tests/fixtures/hindi-word-tests-exam-style.json`, "utf8")) as { tests: { title: string; matter: { startDocument?: unknown }; questions: { instruction: string }[] }[] };
+    const paper = spec.tests.find((item) => item.title === `EFFICIENCY TEST ${which.slice(0, 2)}`);
+    if (!paper) notFound();
+    const marks = Math.floor((25 / paper.questions.length) * 100) / 100;
+    const list = paper.questions.map((question, index) => ({ id: `q${index + 1}`, question_version_id: `q${index + 1}`, number: index + 1, display_order: index + 1, instruction: question.instruction, marks, section: null, is_visible: true }));
+    const { recommendedWordEditorCapabilities } = await import("@/lib/word-editor-capabilities");
+    const raw = (await searchParams as { raw?: string }).raw === "1";
+    return <Harness original={paper.matter as never} initial={raw ? null : paper.matter.startDocument ?? null} capabilities={recommendedWordEditorCapabilities()} questions={list as never} />;
+  }
   // ?test=13n ... 16n: the new Hindi Test 13-16 papers from tests/fixtures/hindi-word-tests-13-16-new.json, with every
   // tab of the editor on (Table Tools and View included).
   if (which && /^1[3-6]n$/.test(which)) {

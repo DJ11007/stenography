@@ -1,0 +1,1657 @@
+{
+  "tests": [
+    {
+      "title": "EFFICIENCY TEST 13",
+      "topic": "डिजिटल इंडिया",
+      "pattern": "RSMSSB LDC 4 Sept 2019",
+      "matter": {
+        "schemaVersion": "1",
+        "language": "Hindi",
+        "paragraphs": [
+          {
+            "id": "matter-p-1",
+            "type": "paragraph",
+            "paragraphNumber": 1,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डिजिटल इंडिया भारत सरकार का एक प्रमुख कार्यक्रम है, जिसकी शुरुआत 1 जुलाई 2015 को हुई थी। इसका उद्देश्य देश को डिजिटल रूप से सशक्त समाज और ज्ञान आधारित अर्थव्यवस्था में बदलना है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-2",
+            "type": "paragraph",
+            "paragraphNumber": 2,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "इस कार्यक्रम के अंतर्गत गाँव-गाँव तक ब्रॉडबैंड इंटरनेट पहुँचाने का कार्य किया जा रहा है। भारतनेट परियोजना के द्वारा हजारों ग्राम पंचायतों को ऑप्टिकल फाइबर से जोड़ा गया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-3",
+            "type": "paragraph",
+            "paragraphNumber": 3,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "आज नागरिक मोबाइल फोन से बैंकिंग, बिल भुगतान, टिकट बुकिंग और सरकारी योजनाओं की जानकारी आसानी से प्राप्त कर रहे हैं। UPI ने डिजिटल भुगतान को सरल और सुरक्षित बना दिया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-4",
+            "type": "paragraph",
+            "paragraphNumber": 4,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डिजिटल साक्षरता अभियान के माध्यम से लोगों को कंप्यूटर और इंटरनेट का उपयोग सिखाया जा रहा है, ताकि हर नागरिक इस डिजिटल क्रांति का लाभ उठा सके।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-5",
+            "type": "table",
+            "rows": [
+              [
+                "सेवा",
+                "शुरुआत",
+                "विभाग",
+                "उपयोग"
+              ],
+              [
+                "DigiLocker",
+                "2015",
+                "इलेक्ट्रॉनिकी मंत्रालय",
+                "दस्तावेज सुरक्षित रखना"
+              ],
+              [
+                "BHIM",
+                "2016",
+                "NPCI",
+                "डिजिटल भुगतान"
+              ],
+              [
+                "UMANG",
+                "2017",
+                "इलेक्ट्रॉनिकी मंत्रालय",
+                "सरकारी सेवाएँ"
+              ],
+              [
+                "CoWIN",
+                "2021",
+                "स्वास्थ्य मंत्रालय",
+                "टीकाकरण पंजीकरण"
+              ]
+            ],
+            "cellFonts": [
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ]
+            ],
+            "cellSizes": [
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "matter-p-6",
+            "type": "paragraph",
+            "paragraphNumber": 6,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 12,
+                "fontFamily": "Segoe UI"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          }
+        ],
+        "warnings": [],
+        "formattingSummary": {
+          "paragraphs": 6,
+          "runs": 6,
+          "italicParagraphs": 0,
+          "justifiedParagraphs": 0,
+          "listItems": 0,
+          "tables": 1,
+          "fonts": [
+            "Mangal",
+            "Segoe UI"
+          ]
+        },
+        "startDocument": {
+          "schemaVersion": "2",
+          "blocks": [
+            {
+              "id": "block-0",
+              "type": "header",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "डिजिटल इंडिया – सशक्त भारत",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "id": "block-1",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "डिजिटल इंडिया भारत सरकार का एक प्रमुख कार्यक्रम है, जिसकी शुरुआत 1 जुलाई 2015 को हुई थी। इसका उद्देश्य देश को डिजिटल रूप से सशक्त समाज और ज्ञान आधारित अर्थव्यवस्था में बदलना है।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "इस कार्यक्रम के अंतर्गत गाँव-गाँव तक ब्रॉडबैंड इंटरनेट पहुँचाने का कार्य किया जा रहा है। भारतनेट परियोजना के द्वारा हजारों ग्राम पंचायतों को ऑप्टिकल फाइबर से जोड़ा गया है।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-3",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "आज नागरिक मोबाइल फोन से बैंकिंग, बिल भुगतान, टिकट बुकिंग और सरकारी योजनाओं की जानकारी आसानी से प्राप्त कर रहे हैं। UPI ने डिजिटल भुगतान को सरल और सुरक्षित बना दिया है।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": true,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-4",
+              "type": "paragraph",
+              "alignment": "justify",
+              "runs": [
+                {
+                  "text": "डिजिटल साक्षरता अभियान के माध्यम से लोगों को कंप्यूटर और इंटरनेट का उपयोग सिखाया जा रहा है, ताकि हर नागरिक इस डिजिटल क्रांति का लाभ उठा सके।",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 14,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-5",
+              "type": "table",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "सेवा",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "शुरुआत",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "विभाग",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "उपयोग",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "DigiLocker",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2015",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "इलेक्ट्रॉनिकी मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "दस्तावेज सुरक्षित रखना",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "BHIM",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2016",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "NPCI",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "डिजिटल भुगतान",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "UMANG",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2017",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "इलेक्ट्रॉनिकी मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "सरकारी सेवाएँ",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "CoWIN",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "2021",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "स्वास्थ्य मंत्रालय",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                },
+                {
+                  "text": "टीकाकरण पंजीकरण",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Mangal",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "rows": [
+                  [
+                    "सेवा",
+                    "शुरुआत",
+                    "विभाग",
+                    "उपयोग"
+                  ],
+                  [
+                    "DigiLocker",
+                    "2015",
+                    "इलेक्ट्रॉनिकी मंत्रालय",
+                    "दस्तावेज सुरक्षित रखना"
+                  ],
+                  [
+                    "BHIM",
+                    "2016",
+                    "NPCI",
+                    "डिजिटल भुगतान"
+                  ],
+                  [
+                    "UMANG",
+                    "2017",
+                    "इलेक्ट्रॉनिकी मंत्रालय",
+                    "सरकारी सेवाएँ"
+                  ],
+                  [
+                    "CoWIN",
+                    "2021",
+                    "स्वास्थ्य मंत्रालय",
+                    "टीकाकरण पंजीकरण"
+                  ]
+                ],
+                "cellFormats": [
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ],
+                  [
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    },
+                    {
+                      "fontSize": 12,
+                      "fontFamily": "Mangal",
+                      "color": "020618"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "block-6",
+              "type": "paragraph",
+              "alignment": "left",
+              "runs": [
+                {
+                  "text": "",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": null,
+                  "fontSize": null,
+                  "color": null,
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "doubleStrike": false,
+                  "href": null,
+                  "bookmark": null,
+                  "field": null
+                }
+              ],
+              "attrs": {
+                "marginLeft": "0pt",
+                "marginRight": "0pt",
+                "lineHeight": "1.15",
+                "marginTop": "0pt",
+                "marginBottom": "8pt",
+                "lineNumbers": false,
+                "dropCap": false
+              }
+            },
+            {
+              "id": "block-7",
+              "type": "footer",
+              "alignment": "center",
+              "runs": [
+                {
+                  "text": "1",
+                  "bold": false,
+                  "italic": false,
+                  "underline": false,
+                  "underlineStyle": null,
+                  "underlineColor": null,
+                  "underlineThickness": null,
+                  "underlineWordsOnly": false,
+                  "strike": false,
+                  "doubleStrike": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "smallCaps": false,
+                  "allCaps": false,
+                  "hidden": false,
+                  "outline": false,
+                  "emboss": false,
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "color": "020618",
+                  "highlight": null,
+                  "charScale": null,
+                  "charSpacing": null,
+                  "charPosition": null,
+                  "kerningEnabled": false,
+                  "kerningMin": null,
+                  "href": null,
+                  "bookmark": null,
+                  "field": "page-number|bottom|center"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "pageLayout": {
+            "padding": null,
+            "gutter": null,
+            "gutterPosition": null,
+            "maxWidth": null,
+            "aspectRatio": null,
+            "columnCount": null,
+            "backgroundColor": "FFF2CC",
+            "border": null,
+            "watermark": "CONFIDENTIAL",
+            "watermarkFont": "Calibri",
+            "watermarkSize": "auto",
+            "watermarkColor": "C0C0C0",
+            "watermarkSemitransparent": "true",
+            "watermarkLayout": "diagonal"
+          },
+          "operations": [],
+          "savedAt": "1970-01-01T00:00:00.000Z"
+        }
+      },
+      "questions": [
+        {
+          "instruction": "पृष्ठ पर दिया गया वॉटरमार्क (CONFIDENTIAL) हटाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.watermark",
+              "spec": [
+                null,
+                ""
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Watermark ▾** → **Remove Watermark**।\n\nजाँच: पेज पर CONFIDENTIAL न दिखे।"
+        },
+        {
+          "instruction": "पृष्ठ का पेज कलर (Page Color) हटाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.backgroundColor",
+              "spec": [
+                null,
+                "",
+                "FFFFFF"
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Page Color ▾** → **No Color**।\n\nजाँच: पेज सफ़ेद।"
+        },
+        {
+          "instruction": "फुटर (Footer) में दिया गया पेज नम्बर हटाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "footer",
+              "find": "1",
+              "minCount": 0,
+              "maxCount": 0
+            },
+            {
+              "rule": "text",
+              "kind": "header",
+              "find": "1",
+              "minCount": 0,
+              "maxCount": 0
+            }
+          ],
+          "solution": "1. INSERT → **Page Number ▾** → **Remove Page Numbers**।\n   (या फुटर पर डबल क्लिक करके पेज नम्बर सेलेक्ट कर Delete)\n\nजाँच: पेज के नीचे नम्बर न दिखे।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ से डबल स्ट्राइकथ्रू (Double Strikethrough) इफेक्ट हटाइए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 2,
+              "props": {
+                "doubleStrike": [
+                  false,
+                  null
+                ],
+                "strike": [
+                  false,
+                  null
+                ]
+              }
+            }
+          ],
+          "solution": "1. तृतीय पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Effects में **Double strikethrough** ☐ (टिक हटाएँ) → **OK**।\n\nजाँच: शब्दों के बीच की दोहरी लाइन हट जाए।"
+        },
+        {
+          "instruction": "पृष्ठ पर केवल बाईं ओर (Left) पेज बॉर्डर लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.border",
+              "spec": {
+                "regex": "sides:left$"
+              }
+            }
+          ],
+          "solution": "1. DESIGN → **Page Borders**।\n2. Setting: **Box** चुनें, फिर Preview में ऊपर, नीचे व दाईं ओर की लाइन पर क्लिक करके उन्हें हटा दें (केवल बाईं लाइन रहे) → **OK**।\n\nजाँच: पेज के केवल बाईं ओर लाइन।"
+        },
+        {
+          "instruction": "प्रथम व चतुर्थ पैराग्राफ का फॉन्ट कलर बदलिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 0,
+              "props": {
+                "color": {
+                  "regex": "^(?!(000000|FFFFFF|020618)$)[0-9A-Fa-f]{6}$"
+                }
+              }
+            },
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 3,
+              "props": {
+                "color": {
+                  "regex": "^(?!(000000|FFFFFF|020618)$)[0-9A-Fa-f]{6}$"
+                }
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ पैराग्राफ भी सेलेक्ट करें।\n2. HOME → **Font Color ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: दोनों पैराग्राफ रंगीन।"
+        },
+        {
+          "instruction": "द्वितीय व तृतीय पैराग्राफ में Spacing After 10 pt दीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 1,
+              "target": "blocks.0.attrs.marginBottom",
+              "spec": {
+                "regex": "^10(\\.0*)?pt$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.marginBottom",
+              "spec": {
+                "regex": "^10(\\.0*)?pt$"
+              }
+            }
+          ],
+          "solution": "1. द्वितीय व तृतीय पैराग्राफ सेलेक्ट करें।\n2. HOME → Paragraph ग्रुप **↘** → Spacing **After: 10 pt** → **OK**।\n\nजाँच: दोनों पैराग्राफ के नीचे थोड़ी ज़्यादा जगह।"
+        },
+        {
+          "instruction": "प्रथम व चतुर्थ पैराग्राफ को इटैलिक (Italic) कीजिए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 0,
+              "props": {
+                "italic": [
+                  true
+                ]
+              }
+            },
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 3,
+              "props": {
+                "italic": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें, **Ctrl** दबाकर चतुर्थ पैराग्राफ भी।\n2. HOME → **Italic** (Ctrl+I)।\n\nजाँच: दोनों पैराग्राफ तिरछे।"
+        },
+        {
+          "instruction": "प्रथम व तृतीय पैराग्राफ में टॉप बॉर्डर (Top Border) लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 0,
+              "target": "blocks.0.attrs.border",
+              "spec": {
+                "regex": "(^|sides:|,)top(,|$)|^top$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.border",
+              "spec": {
+                "regex": "(^|sides:|,)top(,|$)|^top$"
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ में क्लिक करें → HOME → **Borders ▾** → **Top Border**।\n2. तृतीय पैराग्राफ में क्लिक करें → **Top Border**।\n\nजाँच: दोनों पैराग्राफ के ऊपर एक लाइन।"
+        },
+        {
+          "instruction": "टेबल के प्रथम व द्वितीय स्तंभ (Column) को बोल्ड (Bold) कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 0,
+              "cellProps": {
+                "bold": [
+                  true
+                ]
+              }
+            },
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 1,
+              "cellProps": {
+                "bold": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. टेबल का प्रथम व द्वितीय स्तंभ सेलेक्ट करें।\n2. HOME → **Bold** (Ctrl+B)।\n\nजाँच: दोनों स्तंभ मोटे अक्षरों में।"
+        },
+        {
+          "instruction": "प्रथम व तृतीय पैराग्राफ की लाइन स्पेसिंग डबल (Double / 2.0) कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 0,
+              "target": "blocks.0.attrs.lineHeight",
+              "spec": {
+                "regex": "^2(\\.0*)?$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.lineHeight",
+              "spec": {
+                "regex": "^2(\\.0*)?$"
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें, **Ctrl** दबाकर तृतीय पैराग्राफ भी।\n2. HOME → **Line and Paragraph Spacing ▾** → **2.0** (या Paragraph ↘ → Line spacing: **Double**)।\n\nजाँच: दोनों पैराग्राफ की लाइनों में ज़्यादा दूरी।"
+        },
+        {
+          "instruction": "टेबल की प्रथम पंक्ति (Row) में बैकग्राउंड कलर (Shading) दीजिए – Black व White के अलावा कोई भी रंग।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyRow": 0,
+              "cellProps": {
+                "shading": {
+                  "regex": "^(?!(000000|FFFFFF|020618)$)[0-9A-Fa-f]{6}$"
+                }
+              }
+            }
+          ],
+          "solution": "1. टेबल की प्रथम पंक्ति सेलेक्ट करें।\n2. TABLE TOOLS → **DESIGN** → **Shading ▾** → कोई भी रंग (Black / White नहीं)।\n\nजाँच: पहली पंक्ति रंगीन।"
+        },
+        {
+          "instruction": "हेडर (Header) के टेक्स्ट का फॉन्ट साइज 20 कीजिए।",
+          "criteria": [
+            {
+              "rule": "run",
+              "kind": "header",
+              "props": {
+                "fontSize": [
+                  20
+                ],
+                "text": {
+                  "regex": "\\S"
+                }
+              }
+            }
+          ],
+          "solution": "1. हेडर पर डबल क्लिक करें, हेडर का टेक्स्ट सेलेक्ट करें।\n2. HOME → Font Size: **20**।\n3. **Close Header and Footer**।\n\nजाँच: हेडर का टेक्स्ट बड़ा।"
+        },
+        {
+          "instruction": "पृष्ठ का गटर मार्जिन (Gutter) 1\" कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.gutter",
+              "spec": {
+                "regex": "^(25\\.4|2\\.54|1)(0*)(mm|cm|in)?$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Margins ▾** → **Custom Margins…**।\n2. Gutter: **1\"** → **OK**।\n\nजाँच: पेज के बाईं ओर अतिरिक्त जगह।"
+        },
+        {
+          "instruction": "पृष्ठ का साइज लीगल (Legal) कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.aspectRatio",
+              "spec": {
+                "regex": "^21\\.59 ?/ ?35\\.56$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Size ▾** → **Legal** (21.59 cm × 35.56 cm)।\n\nजाँच: पेज लंबा।"
+        }
+      ]
+    }
+  ]
+}
