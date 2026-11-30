@@ -118,6 +118,11 @@ const FUNCTION_MENUS: [string, FunctionCategory][] = [["Financial", "Financial"]
 const DEFAULT_ROW_PX = 20;
 // Sheets with more filled cells than this (the 200-row papers start at 1,400-2,000, Test 6 has ~170-300) autosave at most this often.
 const BIG_SHEET_CELLS = 800, BIG_SHEET_SAVE_GAP_MS = 8000;
+// Every sheet: at most one autosave per SAVE_GAP_MS (30 Nov 2026). Saving 0.8 s after EVERY change made Excel autosave
+// ~39,000 database writes (~1 GB) -- more than everything else together -- and with a class on Excel at once the
+// database's disk limit ran out and every call (start, autosave, submit, Word too) took 10-25 s. The last change is
+// still saved: when the gap is over, when the page is hidden or closed, and Submit always sends the current sheet.
+const SAVE_GAP_MS = 15000;
 // Excel column width (characters of the default font) to screen pixels, and row height (points) to pixels.
 const widthToPx = (width: number) => (width <= 0 ? 0 : Math.round(width * 7 + 5));
 const pointsToPx = (points: number) => Math.round((points * 4) / 3);
@@ -317,14 +322,27 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     }
   };
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSave = useRef(false);
   useEffect(() => {
     if (revision === 0 || submitted) return;
     if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
     const big = lastCellCount.current > BIG_SHEET_CELLS || Object.keys(cells).length > BIG_SHEET_CELLS;
-    const wait = big ? Math.max(800, BIG_SHEET_SAVE_GAP_MS - (Date.now() - lastSaveAt.current)) : 800;
-    autosaveTimer.current = setTimeout(() => { void saveDocument(); }, wait);
+    const gap = Math.max(SAVE_GAP_MS, big ? BIG_SHEET_SAVE_GAP_MS : 0);
+    const wait = Math.max(800, gap - (Date.now() - lastSaveAt.current));
+    pendingSave.current = true;
+    autosaveTimer.current = setTimeout(() => { pendingSave.current = false; void saveDocument(); }, wait);
     return () => { if (autosaveTimer.current) clearTimeout(autosaveTimer.current); };
   }, [revision]); // eslint-disable-line react-hooks/exhaustive-deps -- saves after each change
+  // A change still waiting for its save goes now when the student leaves the tab or closes the page.
+  const flushRef = useRef<() => void>(() => {});
+  flushRef.current = () => { if (!pendingSave.current || submitted) return; pendingSave.current = false; if (autosaveTimer.current) clearTimeout(autosaveTimer.current); void saveDocument(); };
+  useEffect(() => {
+    const flush = () => flushRef.current();
+    const hidden = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", flush);
+    return () => { document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", flush); };
+  }, []);
 
   // The Model Answer page needs the sheet as it first looks (before anything is changed) as its checkpoint.
   useEffect(() => { onReady?.(buildDocument()); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on first render

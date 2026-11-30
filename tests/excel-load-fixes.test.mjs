@@ -16,11 +16,15 @@ test("the submit migration marks each question once and takes the comment from t
   assert.match(sql, /position\('awarded :=' in def\) > 0 then raise notice/);
 });
 
-test("big Excel sheets autosave at most every 8 s, small sheets keep the quick 800 ms save", async () => {
+test("Excel sheets autosave at most every 15 s (30 Nov 2026: per-change saves ran out the database's disk), and a waiting change is saved when the page is hidden", async () => {
   const editor = await read("app/typing/excel-efficiency/[language]/[testId]/workspace/rich-sheet-editor.tsx");
   assert.match(editor, /BIG_SHEET_CELLS = 800, BIG_SHEET_SAVE_GAP_MS = 8000/);
-  assert.match(editor, /const wait = big \? Math\.max\(800, BIG_SHEET_SAVE_GAP_MS - \(Date\.now\(\) - lastSaveAt\.current\)\) : 800;/);
-  assert.match(editor, /setTimeout\(\(\) => \{ void saveDocument\(\); \}, wait\)/);
+  assert.match(editor, /const SAVE_GAP_MS = 15000;/);
+  assert.match(editor, /const gap = Math\.max\(SAVE_GAP_MS, big \? BIG_SHEET_SAVE_GAP_MS : 0\);/);
+  assert.match(editor, /const wait = Math\.max\(800, gap - \(Date\.now\(\) - lastSaveAt\.current\)\);/);
+  assert.match(editor, /setTimeout\(\(\) => \{ pendingSave\.current = false; void saveDocument\(\); \}, wait\)/);
+  assert.match(editor, /document\.addEventListener\("visibilitychange", hidden\)/);
+  assert.match(editor, /window\.addEventListener\("pagehide", flush\)/);
   // Submit still sends the whole current document, so nothing is lost by the slower autosave.
   assert.match(editor, /submitExcelDocument/);
   // Test 6 (small) stays under the limit, Tests 4 and 5 start above it.
