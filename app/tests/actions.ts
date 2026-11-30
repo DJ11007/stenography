@@ -3,7 +3,7 @@ import { trustedStartedAt } from "@/lib/exam-clock";
 
 import { createClient } from "@/lib/supabase/server";
 import { managedVersionToPreset, type ManagedTestVersion } from "@/lib/admin-tests";
-import { repeatPassageRounds, repeatPassageToExactWordCount } from "@/lib/typing-curriculum";
+import { limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount } from "@/lib/typing-curriculum";
 import { getInputSystemPassage, getScoringText, normalizeTypingInput } from "@/lib/typing-language";
 import { calculateTypingScore, sanitizeSelectedCategories, scoringProfileWithSelectedCategories, type HalfErrorCategory } from "@/lib/typing-test";
 import { calculateConfiguredRssbMarks, calculateSpeedBandMarks } from "@/lib/typing-results";
@@ -105,12 +105,16 @@ export async function recordManagedAttempt(payload: AttemptPayload) {
   const wordCountCustomizable = (version.mode === "practice" || version.mode === "exam") && !test.is_live && preset.category !== "stenography";
   const resolvedPassage = getInputSystemPassage(inputSystem, version.passage);
   const requestedWordCount = payload.passageWordCount;
-  const limitedPassage = wordCountCustomizable && typeof requestedWordCount === "number" && Number.isInteger(requestedWordCount) && requestedWordCount >= 150 && requestedWordCount <= 700
+  // A board with a fixed passage length (RSMSSB LDC 400 Hindi / 500 English words): only that many words are marked,
+  // whatever the stored passage's length or the student's word-count choice, and the passage never starts again.
+  const boardWordLimit = preset.category !== "stenography" ? preset.marksMethod?.passageWordLimit : undefined;
+  const limitedPassage = boardWordLimit ? limitPassageToWords(resolvedPassage, boardWordLimit)
+    : wordCountCustomizable && typeof requestedWordCount === "number" && Number.isInteger(requestedWordCount) && requestedWordCount >= 150 && requestedWordCount <= 700
     ? repeatPassageToExactWordCount(resolvedPassage, requestedWordCount)
     : resolvedPassage;
   // Finished the passage before time: it starts again from the beginning (RRB NTPC's real rule), so the typed text
-  // is checked against the passage repeated that many times. Not for live tests or Stenography.
-  const passageRounds = !test.is_live && preset.category !== "stenography" && typeof payload.passageRounds === "number" && Number.isInteger(payload.passageRounds) ? Math.min(Math.max(payload.passageRounds, 1), 20) : 1;
+  // is checked against the passage repeated that many times. Not for live tests, Stenography or a fixed-length board.
+  const passageRounds = !boardWordLimit && !test.is_live && preset.category !== "stenography" && typeof payload.passageRounds === "number" && Number.isInteger(payload.passageRounds) ? Math.min(Math.max(payload.passageRounds, 1), 20) : 1;
   const effectivePassage = repeatPassageRounds(limitedPassage, passageRounds);
   // preset.durationSeconds/preset.wordMethod (not raw version.*) so a
   // shared Rajasthan LDC exercise is capped/word-counted per the viewing

@@ -8,7 +8,7 @@ import { recordPracticeAttempt, type PracticeAttemptPayload } from "@/app/typing
 import { calculateConfiguredRssbMarks } from "@/lib/typing-results";
 import { clearLiveExamDraft, clearPendingAttempt, isStaleServerActionError, readPendingAttempt, saveLiveExamDraft, savePendingAttempt } from "@/lib/pending-attempts";
 import { calculateTypingScore, DEFAULT_TYPING_SETTINGS, isAllowedTypingEdit, scoringProfileWithSelectedCategories, ALL_HALF_ERROR_CATEGORIES, PRACTICE_DURATION_MINUTES, type BackspaceMode, type HalfErrorCategory, type TypingSettings } from "@/lib/typing-test";
-import { repeatPassageRounds, repeatPassageToExactWordCount, type ExamPreset } from "@/lib/typing-curriculum";
+import { countTypedWords, limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount, type ExamPreset } from "@/lib/typing-curriculum";
 import { wordLengthStatsFromText } from "@/lib/word-length-stats";
 import { WordLengthTag } from "./word-length-tag";
 import { getInputSystemPassage, getScoringText, normalizeTypingInput, segmentGraphemes, type InputSystem } from "@/lib/typing-language";
@@ -204,7 +204,10 @@ export function ConfigurableTypingExam({ preset, mode, customPreset = false, mat
   const showPassageWordCount = preset.category !== "stenography";
   // 21 Nov 2026 (owner's request): the student sets the passage's word count in Exam tests too -- e.g. RRB NTPC
   // gives a 300-word passage. Live tests and Learn tests keep the admin's passage.
-  const wordCountEditable = showPassageWordCount && !isLiveTest && managedTest?.mode !== "learn" && (!rulesLocked || mode === "exam" || managedTest?.mode === "exam" || managedTest?.mode === "practice");
+  // A board with a fixed passage length (RSMSSB LDC: 400 Hindi / 500 English words, DEO 1250) marks only that many
+  // words: the passage is exactly that long, the word count cannot be changed, and typing stops after the last word.
+  const boardWordLimit = showPassageWordCount ? preset.marksMethod?.passageWordLimit : undefined;
+  const wordCountEditable = !boardWordLimit && showPassageWordCount && !isLiveTest && managedTest?.mode !== "learn" && (!rulesLocked || mode === "exam" || managedTest?.mode === "exam" || managedTest?.mode === "practice");
   const passageWordCountLocked = !wordCountEditable || timerStarted;
   const naturalWordCount = useMemo(() => passage.trim().split(/\s+/u).length, [passage]);
   // 23 Nov 2026 (owner's request): a board with its own passage length (RRB NTPC: 300 words) opens every test at that
@@ -212,13 +215,19 @@ export function ConfigurableTypingExam({ preset, mode, customPreset = false, mat
   const categoryDefaultWords = preset.examCategorySlug ? EXAM_CATEGORIES.find((category) => category.slug === preset.examCategorySlug)?.defaultPassageWords : undefined;
   const [sessionWordCount, setSessionWordCount] = useState<number | null | undefined>(undefined);
   const chosenWordCount = categoryDefaultWords ? (sessionWordCount === undefined ? categoryDefaultWords : sessionWordCount) : preferences.passageWordCount;
-  const limitedPassage = useMemo(() => wordCountEditable && chosenWordCount ? repeatPassageToExactWordCount(passage, chosenWordCount) : passage, [wordCountEditable, chosenWordCount, passage]);
+  const limitedPassage = useMemo(() => boardWordLimit ? limitPassageToWords(passage, boardWordLimit) : wordCountEditable && chosenWordCount ? repeatPassageToExactWordCount(passage, chosenWordCount) : passage, [boardWordLimit, wordCountEditable, chosenWordCount, passage]);
   // Finished the whole passage before time: it starts again from the beginning and the student keeps typing (RRB
   // NTPC's real rule) -- the passage is shown and checked repeated that many times. Not for live tests or Stenography.
   const [passageRounds, setPassageRounds] = useState(1);
-  const repeatWhenFinished = showPassageWordCount && !isLiveTest;
+  const repeatWhenFinished = !boardWordLimit && showPassageWordCount && !isLiveTest;
   const effectivePassage = useMemo(() => repeatPassageRounds(limitedPassage, passageRounds), [limitedPassage, passageRounds]);
+  const limitNoticeShown = useRef(false);
   const setTypedAndRepeat = (value: string) => {
+    // Fixed-length board: no word after the passage's last word is taken (spaces and corrections still are).
+    if (boardWordLimit && countTypedWords(value) > boardWordLimit) {
+      if (!limitNoticeShown.current) { limitNoticeShown.current = true; setExamNotice(`This exam has ${boardWordLimit} words. You have typed all ${boardWordLimit} words; only these are marked. You can still correct them, or submit.`); }
+      return;
+    }
     setTypedText(value);
     if (repeatWhenFinished && passageRounds < 20 && value.length >= effectivePassage.length) {
       setPassageRounds((rounds) => rounds + 1);

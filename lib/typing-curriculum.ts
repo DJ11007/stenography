@@ -137,6 +137,21 @@ export function repeatPassageToExactWordCount(passage: string, wordCount: number
   return Array.from({ length: wordCount }, (_, index) => sourceWords[index % sourceWords.length]).join(" ");
 }
 
+// A board that fixes the passage length (RSMSSB LDC: 400 Hindi / 500 English words, DEO: 1250) marks only that many
+// words, so the passage is exactly that long (owner's report, 30 Nov 2026: many admin passages are longer, and
+// students typed past word 400/500 and the extra correct words made up for their mistakes). A longer passage is cut
+// after its Nth word -- keeping its own paragraphs and spacing -- and a shorter one continues from its beginning.
+export function limitPassageToWords(passage: string, wordCount: number) {
+  const words = [...passage.matchAll(/\S+/gu)];
+  if (!words.length) throw new Error("A configured typing passage cannot be empty.");
+  if (words.length >= wordCount) { const last = words[wordCount - 1]; return passage.slice(0, last.index! + last[0].length).trimStart(); }
+  const extra = Array.from({ length: wordCount - words.length }, (_, index) => words[index % words.length][0]).join(" ");
+  return `${passage.trim()} ${extra}`;
+}
+export function countTypedWords(text: string) {
+  return (text.match(/\S+/gu) ?? []).length;
+}
+
 // The passage written out `rounds` times, one after another (a student who finishes before time starts it again).
 export function repeatPassageRounds(passage: string, rounds: number) {
   const text = passage.trim();

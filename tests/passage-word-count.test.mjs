@@ -22,9 +22,9 @@ test("ConfigurableTypingExam computes an effective, resampled passage that stays
   const workspace = await read("app/typing/_components/configurable-typing-exam.tsx");
   assert.match(workspace, /const showPassageWordCount = preset\.category !== "stenography";/);
   // 21 Nov 2026: Exam tests too (RRB NTPC's 300 words); never live tests or Learn tests.
-  assert.match(workspace, /const wordCountEditable = showPassageWordCount && !isLiveTest && managedTest\?\.mode !== "learn" && \(!rulesLocked \|\| mode === "exam"/);
+  assert.match(workspace, /const wordCountEditable = !boardWordLimit && showPassageWordCount && !isLiveTest && managedTest\?\.mode !== "learn" && \(!rulesLocked \|\| mode === "exam"/);
   assert.match(workspace, /const passageWordCountLocked = !wordCountEditable \|\| timerStarted;/);
-  assert.match(workspace, /const limitedPassage = useMemo\(\(\) => wordCountEditable && chosenWordCount \? repeatPassageToExactWordCount\(passage, chosenWordCount\) : passage, \[wordCountEditable, chosenWordCount, passage\]\);/);
+  assert.match(workspace, /const limitedPassage = useMemo\(\(\) => boardWordLimit \? limitPassageToWords\(passage, boardWordLimit\) : wordCountEditable && chosenWordCount \? repeatPassageToExactWordCount\(passage, chosenWordCount\) : passage, \[boardWordLimit, wordCountEditable, chosenWordCount, passage\]\);/);
   // A finished passage starts again (rounds), sent to the server for the same check.
   assert.match(workspace, /const effectivePassage = useMemo\(\(\) => repeatPassageRounds\(limitedPassage, passageRounds\)/);
   assert.match(workspace, /setTypedText=\{setTypedAndRepeat\}/);
