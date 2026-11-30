@@ -5,7 +5,7 @@
 import { colorName } from "@/lib/word-colors";
 
 export type ReasonCheck = { criterion: Record<string, unknown>; passed: boolean | null; actual: Record<string, unknown> | null };
-export type QuestionReasons = { number: number; awarded: number; maximum: number; checks: ReasonCheck[] };
+export type QuestionReasons = { number: number; awarded: number; maximum: number; checks: ReasonCheck[]; solution?: string | null };
 export type ReasonLine = { ok: boolean | null; text: string };
 
 type Json = unknown;
