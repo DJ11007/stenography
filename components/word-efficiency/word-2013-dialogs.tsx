@@ -1078,8 +1078,10 @@ export function SplitCellsDialog2013({ canMerge, onSubmit }: { canMerge: boolean
 
 export type SortKeyValues = { column: number | null; type: "text" | "number" | "date"; order: "ascending" | "descending" };
 export type SortValues = { keys: SortKeyValues[]; hasHeader: boolean; caseSensitive: boolean; columnOnly: boolean };
-export function SortDialog2013({ columns, headerNames, onSubmit }: { columns: number; headerNames: string[]; onSubmit: (values: SortValues) => void }) {
-  const [values, setValues] = useState<SortValues>({ keys: [{ column: 0, type: "text", order: "ascending" }, { column: null, type: "text", order: "ascending" }, { column: null, type: "text", order: "ascending" }], hasHeader: true, caseSensitive: false, columnOnly: false });
+export function SortDialog2013({ columns, headerNames, numericColumns = [], onSubmit }: { columns: number; headerNames: string[]; numericColumns?: boolean[]; onSubmit: (values: SortValues) => void }) {
+  // As in Word, a column of numbers is sorted as Number (it was always Text, so 1200 came before 399: Hindi Tests 17 / 20).
+  const typeOf = (column: number | null): SortKeyValues["type"] => (column != null && numericColumns[column] ? "number" : "text");
+  const [values, setValues] = useState<SortValues>({ keys: [{ column: 0, type: typeOf(0), order: "ascending" }, { column: null, type: "text", order: "ascending" }, { column: null, type: "text", order: "ascending" }], hasHeader: true, caseSensitive: false, columnOnly: false });
   const [optionsOpen, setOptionsOpen] = useState(false);
   const setKey = (index: number, patch: Partial<SortKeyValues>) => setValues(current => ({ ...current, keys: current.keys.map((key, i) => (i === index ? { ...key, ...patch } : key)) }));
   const names = Array.from({ length: columns }, (_, c) => (values.hasHeader && headerNames[c]?.trim() ? headerNames[c].trim() : `Column ${c + 1}`));
@@ -1090,7 +1092,7 @@ export function SortDialog2013({ columns, headerNames, onSubmit }: { columns: nu
     return <div key={index}>
       <Group13>{heading}</Group13>
       <div style={{ display: "grid", gridTemplateColumns: "150px auto 1fr", gap: "4px 10px", alignItems: "center", marginLeft: 12 }}>
-        <select className="w13-select" aria-label={index === 0 ? "Sort by" : `Then by ${index}`} disabled={!enabled} style={{ width: 150 }} value={key.column ?? ""} onChange={event => setKey(index, { column: event.target.value === "" ? null : Number(event.target.value) })}>{index > 0 && <option value="">(none)</option>}{names.map((name, c) => <option key={c} value={c}>{name}</option>)}</select>
+        <select className="w13-select" aria-label={index === 0 ? "Sort by" : `Then by ${index}`} disabled={!enabled} style={{ width: 150 }} value={key.column ?? ""} onChange={event => { const column = event.target.value === "" ? null : Number(event.target.value); setKey(index, { column, type: typeOf(column) }); }}>{index > 0 && <option value="">(none)</option>}{names.map((name, c) => <option key={c} value={c}>{name}</option>)}</select>
         <div className="w13-row" style={{ margin: 0 }}><span style={{ width: 40, color: off ? "#8a8a8a" : undefined }}>T<u>y</u>pe:</span><select className="w13-select" aria-label={`Sort type ${index + 1}`} disabled={off || !enabled} style={{ width: 92 }} value={key.type} onChange={event => setKey(index, { type: event.target.value as SortKeyValues["type"] })}><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option></select></div>
         <Radio13 name={`w13-sort-order-${index}`} disabled={off || !enabled} checked={key.order === "ascending"} onChange={() => setKey(index, { order: "ascending" })}><u>A</u>scending</Radio13>
         <span />
