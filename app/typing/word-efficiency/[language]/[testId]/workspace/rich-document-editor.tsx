@@ -693,7 +693,15 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
   count=plan.length;void count;
   // Word 2013's own messages after Replace All.
   const counted=countMatches(matches,text),made=`${counted.total} replacement${counted.total===1?"":"s"}`;
-  return scope==="selection"?`Word has completed its search of the selection and has made ${made}.${counted.words}`:`All done. We made ${made}.${counted.words}`
+  if(scope==="selection"){
+   // As in Word 2013: after the selection, offer the rest of the document. Without this, students who had text
+   // selected replaced only part of it (Live Exam 15, Hindi Test 19 Q8: "Rain" left by 16+ students, 30 Nov 2026).
+   const done=`Word has completed its search of the selection and has made ${made}.${counted.words}`;
+   const rest=collectMatches(needle,options,"document").matches.length;
+   if(rest>0&&window.confirm(`${done}\n\nDo you want to search the remainder of the document?`)){findScopeRange.current=null;const more=runReplaceAll(needle,replacement,options,"document",replaceFormat);return `${done} ${more}`}
+   return done;
+  }
+  return `All done. We made ${made}.${counted.words}`
  };
  const find=(replace:boolean)=>{
   const bookmarks=editor.current?[...editor.current.querySelectorAll("[data-bookmark]")].map(element=>(element as HTMLElement).dataset.bookmark).filter((value):value is string=>Boolean(value)):[];
