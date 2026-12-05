@@ -1,5 +1,6 @@
 "use client";
 
+import { keepCaretInView } from "@/lib/keep-caret-in-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Finger, FingerInfo, KeyCap } from "@/lib/krutidev-tutor-content";
 import { TypingBrandHeader } from "../../_components/typing-brand";
@@ -171,7 +172,7 @@ export function KrutiDevTutor({ keyboardRows, glyphKeys, fingers, lessons, wordS
   // view, forcing a manual scroll mid-drill. Toggleable (Settings ->
   // Auto scroll) since some students prefer to scroll by hand.
   useEffect(() => {
-    if (autoScroll) caretElRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    if (autoScroll) keepCaretInView(caretElRef.current);
   }, [caret, autoScroll, idx, step]);
 
   const nextKey = useMemo(() => {
