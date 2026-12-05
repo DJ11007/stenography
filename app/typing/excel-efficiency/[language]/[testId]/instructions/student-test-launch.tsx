@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { prepareExcelAttempt } from "../../../actions";
+import { StartTestButton } from "@/app/_components/start-test-button";
 
 export function StudentTestLaunch({ testId, language, duration, live = false, hasPdf = false, onscreen = true, studentToggle = true, serverError }: { testId: string; language: string; duration: number; live?: boolean; hasPdf?: boolean; onscreen?: boolean; studentToggle?: boolean; serverError?: string }) {
   const [accepted, setAccepted] = useState(false);
@@ -42,7 +43,7 @@ export function StudentTestLaunch({ testId, language, duration, live = false, ha
         I have read and understood the instructions.
       </label>
       {serverError && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{serverError}</p>}
-      <button disabled={!accepted} className="mt-5 w-full rounded-xl bg-emerald-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:bg-slate-300">Start Test</button>
+      <StartTestButton disabled={!accepted} className="mt-5 w-full rounded-xl bg-emerald-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:bg-slate-300" />
       <p className="mt-3 text-center text-xs text-slate-500">Your attempt and timer begin only when Start Test is pressed.</p>
     </form>
   );
