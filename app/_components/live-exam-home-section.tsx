@@ -27,10 +27,10 @@ export function LiveExamHomeSection({ upcoming, rankers }: { upcoming: UpcomingL
         </div>
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">Upcoming live exams</h3>
+            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">Upcoming live exams{upcoming.length > 1 ? ` (${upcoming.length})` : ""}</h3>
             {upcoming.length ? (
-              <ul className="mt-3 space-y-3">
-                {upcoming.map((item) => {
+              // Every upcoming exam, in a box that scrolls (owner, 5 Dec 2026: only the first 5 were shown, no way to see more).
+              <ul className="mt-3 max-h-[32rem] space-y-3 overflow-y-auto overscroll-contain pr-1">                {upcoming.map((item) => {
                   const live = liveExamRunningNow(item.starts_at, item.ends_at);
                   return (
                     <li key={item.id} className={`flex flex-wrap items-center gap-3 rounded-xl border p-3.5 ${live ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50"}`}>
@@ -39,7 +39,9 @@ export function LiveExamHomeSection({ upcoming, rankers }: { upcoming: UpcomingL
                           {live && <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />Live now</span>}
                           <span className="min-w-0 break-words">{item.title}</span>
                         </p>
-                        <p className="mt-0.5 text-sm text-slate-600">{istDate(item.starts_at)} · {istTime(item.starts_at)} – {istTime(item.ends_at)}</p>
+                        <p className="mt-0.5 text-sm text-slate-600">{istDate(item.starts_at) === istDate(item.ends_at)
+                          ? `${istDate(item.starts_at)} · ${istTime(item.starts_at)} – ${istTime(item.ends_at)}`
+                          : `${istDate(item.starts_at)} · ${istTime(item.starts_at)} – open till ${istDate(item.ends_at)}, ${istTime(item.ends_at)}`}</p>
                         <p className="mt-0.5 truncate text-xs text-slate-500" title={item.part_names}>{item.part_names}</p>
                       </div>
                       <Link href={`/live-exam/${item.id}`} className={`shrink-0 rounded-xl px-4 py-2 text-sm font-black text-white ${live ? "bg-red-700 hover:bg-red-800" : "bg-[#0b2e59] hover:bg-[#123d73]"}`}>{live ? "Join now" : "Open"}</Link>

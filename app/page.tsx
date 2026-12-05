@@ -149,7 +149,7 @@ export default async function Home() {
     getApprovedFeedback(6),
     getPublishedOfficialWebsites(),
     getCurrentUser(),
-    getUpcomingLiveExams(5),
+    getUpcomingLiveExams(100),
     getLiveExamTopRankers(10),
     getSiteStats(),
   ]);
