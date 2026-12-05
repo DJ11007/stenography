@@ -6,7 +6,7 @@ import { TypingStudentProvider } from "@/app/typing/_components/typing-student-p
 import { formatDuration } from "@/lib/live-exam";
 import { WordWorkspace } from "@/app/typing/word-efficiency/[language]/[testId]/workspace/word-workspace";
 import { ExcelWorkspace } from "@/app/typing/excel-efficiency/[language]/[testId]/workspace/excel-workspace";
-import { finalizeLiveExamEfficiency, loadLiveExamTypingSection, recordLiveExamEfficiency, startLiveExamAttempt, startLiveExamEfficiencySection, type LiveEfficiencySection, type LiveTypingSection } from "../actions";
+import { finalizeLiveExamEfficiency, loadLiveExamTypingSection, recordLiveExamEfficiency, startLiveExamEfficiencySection, type LiveEfficiencySection, type LiveTypingSection } from "../actions";
 import { recordManagedAttempt } from "@/app/tests/actions";
 import { clearLiveExamDraft, clearPendingAttempt, readLiveExamDraft, readPendingAttempt } from "@/lib/pending-attempts";
 import { createClient } from "@/lib/supabase/client";
@@ -84,10 +84,34 @@ export function LiveExamRoom({ initial, instructions, candidate, preview }: { in
   const lastKind = useRef(phase.kind);
   useEffect(() => { if (lastKind.current !== phase.kind) { lastKind.current = phase.kind; void refresh(); } }, [phase.kind, refresh]);
 
-  // The exam login is asked once per browser tab; reloading the page during the exam does not ask again.
-  const loginKey = `live-exam-login:${initial.id}`;
+  // Per-student-window exams: records this student's start (the server keeps the first one, so calling it again is
+  // harmless). Called from the browser, not through a server action (a page loaded before a deploy can no longer call
+  // those), and tried again over weak internet. Without a start the student's timeline is the exam's opening time,
+  // so every part looks over and the room says "You did not appear" (Live Exam 20, 5 Dec 2026).
+  const recordStart = useCallback(async () => {
+    if (!initial.availableUntil || preview) return true;
+    const supabase = createClient();
+    for (let attempt = 0; attempt < NETWORK_RETRIES; attempt++) {
+      const { error } = await supabase.rpc("start_live_exam_attempt", { p_exam_id: initial.id });
+      if (!error) return true;
+      await new Promise((resolve) => window.setTimeout(resolve, NETWORK_RETRY_MS));
+    }
+    return false;
+  }, [initial.id, initial.availableUntil, preview]);
+
+  // The exam login is asked once per browser tab and STUDENT; reloading the page during the exam does not ask again.
+  // The student's login ID is part of the key: on a shared lab PC the next student in the same tab must log in
+  // (5 Dec 2026: the key was per exam only, so the next student skipped the login, never started, and was told
+  // "You did not appear").
+  const loginKey = `live-exam-login:${initial.id}:${candidate.loginId.toLowerCase()}`;
   const [loggedIn, setLoggedIn] = useState(false);
-  useEffect(() => { try { if (sessionStorage.getItem(loginKey) === "1") setLoggedIn(true); } catch { /* storage unavailable */ } }, [loginKey]); // eslint-disable-line react-hooks/set-state-in-effect -- read once after mount
+  useEffect(() => {
+    let remembered = false;
+    try { remembered = sessionStorage.getItem(loginKey) === "1"; } catch { /* storage unavailable */ }
+    if (!remembered) return;
+    // Back after a reload: make sure the start is recorded, then open the room on the student's own timeline.
+    void recordStart().then(() => refresh()).finally(() => setLoggedIn(true));
+  }, [loginKey]); // eslint-disable-line react-hooks/exhaustive-deps -- once after mount
   const [fullScreen, setFullScreen] = useState(true);
   useEffect(() => { const onChange = () => setFullScreen(Boolean(document.fullscreenElement)); onChange(); document.addEventListener("fullscreenchange", onChange); return () => document.removeEventListener("fullscreenchange", onChange); }, []);
   const examOver = phase.kind === "finished";
@@ -136,11 +160,13 @@ export function LiveExamRoom({ initial, instructions, candidate, preview }: { in
   // Per-student-window exams: the student's own clock starts now, at actual login -- not back when this
   // page first loaded (before they had even seen this screen) -- then the room re-fetches so it opens
   // already anchored to this moment, instead of to whatever a stale pre-login snapshot had.
-  const handleLogin = async () => {
+  const handleLogin = async (): Promise<string | null> => {
+    // The tab remembers the login only once the start is recorded, so a failed start asks for the login again.
+    if (!(await recordStart())) return "Could not start your exam (internet problem). Check the internet and press Login again.";
     try { sessionStorage.setItem(loginKey, "1"); } catch { /* storage unavailable */ }
-    if (state.availableUntil && !preview) await startLiveExamAttempt(initial.id);
     await refresh();
     setLoggedIn(true);
+    return null;
   };
   if (!loggedIn) return <ExamLogin title={state.title} startsAt={state.startsAt} availableUntil={state.availableUntil} instructions={instructions} candidate={candidate} preview={preview} onLogin={handleLogin} />;
 
@@ -266,7 +292,7 @@ function enterFullScreen() {
   void document.documentElement.requestFullscreen().catch(() => { /* refused: the button stays */ });
 }
 
-function ExamLogin({ title, startsAt, availableUntil, instructions, candidate, preview, onLogin }: { title: string; startsAt: string; availableUntil?: string | null; instructions: string[]; candidate: Candidate; preview: boolean; onLogin: () => void | Promise<void> }) {
+function ExamLogin({ title, startsAt, availableUntil, instructions, candidate, preview, onLogin }: { title: string; startsAt: string; availableUntil?: string | null; instructions: string[]; candidate: Candidate; preview: boolean; onLogin: () => Promise<string | null> }) {
   const [loginId, setLoginId] = useState(""), [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string | null>(null), [checking, setChecking] = useState(false), [peripheral, setPeripheral] = useState(false);
   const submit = async (event: React.FormEvent) => {
@@ -280,7 +306,8 @@ function ExamLogin({ title, startsAt, availableUntil, instructions, candidate, p
       const { error } = await createClient().auth.signInWithPassword({ email: candidate.loginId, password });
       if (error) { setChecking(false); setProblem("Wrong password. Type the password of your account."); return; }
     }
-    await onLogin();
+    const failed = await onLogin();
+    if (failed) setProblem(failed);
     setChecking(false);
   };
   return (
