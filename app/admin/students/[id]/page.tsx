@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { StudentActionButtons } from "../student-action-buttons";
 import { StudentAccessControls } from "../student-access-controls";
+import { AppAccessControls } from "../app-access-controls";
 import { AccessStatusBadge, validityLabel, type StudentAccessStatus } from "../access-status-badge";
 import { BackButton } from "../../../_components/back-button";
 import { StudentPhotoUpload } from "@/components/student-photo-upload";
@@ -33,6 +34,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
 
   const { data: accessRows } = await supabase.rpc("student_access_status", { p_student_id: id });
   const access = ((accessRows ?? [])[0] ?? null) as StudentAccessStatus | null;
+  // Missing table (migration 202612051000 not applied yet) just shows "no app access".
+  const { data: appAccount } = await supabase.from("app_accounts").select("access_until,bound_at,last_seen_at").eq("user_id", id).maybeSingle();
 
   return (
     <main className="min-h-screen bg-slate-100 p-6">
@@ -63,6 +66,9 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
           <div className="mt-5 rounded-xl border border-slate-200 p-4">
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Photo (shown on the live exam screen)</p>
             <StudentPhotoUpload studentId={student.id} photoUrl={await studentPhotoUrl(supabase, student.id)} initials={(student.full_name || "S").split(/\s+/u).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join("") || "S"} />
+          </div>
+          <div className="mt-5">
+            <AppAccessControls studentId={student.id} accessUntil={appAccount?.access_until ?? null} boundAt={appAccount?.bound_at ?? null} lastSeenAt={appAccount?.last_seen_at ?? null} />
           </div>
           <div className="mt-5">
             <StudentAccessControls studentId={student.id} testLimit={access?.test_limit ?? null} validityDays={access?.validity_expires_at ? Math.max(0, Math.ceil((new Date(access.validity_expires_at).getTime() - Date.now()) / 86400000)) : null} graceDays={access?.grace_days ?? 0} accessLocked={access?.access_locked ?? false} classInfo={student.class_info} freePracticeLimit={student.free_practice_test_limit} freeExamLimit={student.free_exam_test_limit} canAccessTyping={access?.can_access_typing ?? true} canAccessStenography={access?.can_access_stenography ?? true} canAccessEfficiency={access?.can_access_efficiency ?? true} telegramJoined={access?.telegram_joined ?? false} telegramLockExempt={access?.telegram_lock_exempt ?? false} />

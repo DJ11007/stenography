@@ -187,6 +187,33 @@ export async function setStudentClassInfo(_: StudentActionState, formData: FormD
   return { success: "Class info saved." };
 }
 
+// B14: "App access until <date>" -- the SCTyping desktop app unlocks on this student's account (1 PC) until the end
+// of that day, India time. Blank = no app access. See migration 202612051000 and app/offline-app/account/route.ts.
+export async function setStudentAppAccess(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId") ?? "");
+  const raw = String(formData.get("appAccessUntil") ?? "").trim();
+  if (raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { error: "Pick a date, or leave it blank for no app access." };
+  const until = raw ? new Date(`${raw}T23:59:59+05:30`) : null;
+  if (until && Number.isNaN(until.getTime())) return { error: "Pick a valid date." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_app_access", { p_student_id: studentId, p_until: until?.toISOString() ?? null });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/students");
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: until ? `App unlocked until ${until.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}. The student signs in inside the app.` : "App access removed." };
+}
+
+export async function resetStudentAppDevice(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_reset_app_device", { p_student_id: studentId });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: "PC freed. The next PC the student signs in on becomes their app PC." };
+}
+
 // The platform-wide default is 50 free "Take Tests" (practice-mode)
 // attempts before the Buy Now paywall -- this lets an admin raise, lower,
 // or clear (blank = unlimited) that allowance for one student.
