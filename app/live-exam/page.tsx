@@ -43,6 +43,14 @@ export default async function LiveExamListPage() {
         <Link href="/" className="text-sm font-bold text-slate-600 hover:text-slate-900">← Home</Link>
         <h1 className="mt-3 text-3xl font-black text-slate-950">Live Exam</h1>
         <p className="mt-1 text-slate-600">Full exams in the real exam pattern. Some run on one shared clock for every candidate; others stay open for a window and start your own personal clock the moment you open them -- check each exam below for which. Log in again with your login ID and password if asked.</p>
+        <Link href="/live-exam/practice" className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-[#0b2e59] bg-white p-5 shadow-sm hover:bg-blue-50">
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-black uppercase tracking-widest text-[#0b2e59]">Any time · unlimited tries</span>
+            <span className="block text-lg font-black text-slate-900">Hybrid Practice: past Live Exams, full paper in one sitting</span>
+            <span className="block text-sm text-slate-600">Hindi + English typing, Word, Excel · 100 marks · result at once, with your weakest part</span>
+          </span>
+          <span className="rounded-xl bg-[#0b2e59] px-5 py-3 font-black text-white">Open →</span>
+        </Link>
         <ul className="mt-6 grid gap-3">
           {!open.length && <li className="rounded-2xl bg-white p-6 text-slate-600 shadow-sm">No live exam is scheduled right now.</li>}
           {open.map((exam) => (
@@ -59,14 +67,6 @@ export default async function LiveExamListPage() {
             </li>
           ))}
         </ul>
-        <Link href="/live-exam/practice" className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-[#0b2e59] bg-white p-5 shadow-sm hover:bg-blue-50">
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-black uppercase tracking-widest text-[#0b2e59]">Any time · unlimited tries</span>
-            <span className="block text-lg font-black text-slate-900">Hybrid Practice: past Live Exams, full paper in one sitting</span>
-            <span className="block text-sm text-slate-600">Hindi + English typing, Word, Excel · 100 marks · result at once, with your weakest part</span>
-          </span>
-          <span className="rounded-xl bg-[#0b2e59] px-5 py-3 font-black text-white">Open →</span>
-        </Link>
         <RssbMockInfo />
         {ended.length > 0 && <>
           <h2 className="mt-10 text-lg font-black text-slate-800">Ended</h2>
