@@ -26,11 +26,12 @@ test("typed words are counted by whitespace", () => {
 
 test("the typing screen and the server both limit a fixed-length board's passage", () => {
   const screen = readFileSync(new URL("../app/typing/_components/configurable-typing-exam.tsx", import.meta.url), "utf8");
-  assert.match(screen, /const boardWordLimit = showPassageWordCount \? preset\.marksMethod\?\.passageWordLimit : undefined;/);
+  assert.match(screen, /const boardWordLimit = showPassageWordCount \? boardPassageWordLimit\(preset\) : undefined;/);
   assert.match(screen, /boardWordLimit \? limitPassageToWords\(passage, boardWordLimit\)/);
   assert.match(screen, /if \(boardWordLimit && countTypedWords\(value\) > boardWordLimit\)/);
   assert.match(screen, /const repeatWhenFinished = !boardWordLimit &&/);
   const server = readFileSync(new URL("../app/tests/actions.ts", import.meta.url), "utf8");
+  assert.match(server, /const boardWordLimit = boardPassageWordLimit\(preset\);/);
   assert.match(server, /const limitedPassage = boardWordLimit \? limitPassageToWords\(resolvedPassage, boardWordLimit\)/);
   assert.match(server, /const passageRounds = !boardWordLimit &&/);
 });

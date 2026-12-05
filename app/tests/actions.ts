@@ -3,7 +3,7 @@ import { trustedStartedAt } from "@/lib/exam-clock";
 
 import { createClient } from "@/lib/supabase/server";
 import { managedVersionToPreset, type ManagedTestVersion } from "@/lib/admin-tests";
-import { limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount } from "@/lib/typing-curriculum";
+import { boardPassageWordLimit, limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount } from "@/lib/typing-curriculum";
 import { getInputSystemPassage, getScoringText, normalizeTypingInput } from "@/lib/typing-language";
 import { calculateTypingScore, sanitizeSelectedCategories, scoringProfileWithSelectedCategories, type HalfErrorCategory } from "@/lib/typing-test";
 import { calculateConfiguredRssbMarks, calculateSpeedBandMarks } from "@/lib/typing-results";
@@ -107,7 +107,7 @@ export async function recordManagedAttempt(payload: AttemptPayload) {
   const requestedWordCount = payload.passageWordCount;
   // A board with a fixed passage length (RSMSSB LDC 400 Hindi / 500 English words): only that many words are marked,
   // whatever the stored passage's length or the student's word-count choice, and the passage never starts again.
-  const boardWordLimit = preset.category !== "stenography" ? preset.marksMethod?.passageWordLimit : undefined;
+  const boardWordLimit = boardPassageWordLimit(preset);
   const limitedPassage = boardWordLimit ? limitPassageToWords(resolvedPassage, boardWordLimit)
     : wordCountCustomizable && typeof requestedWordCount === "number" && Number.isInteger(requestedWordCount) && requestedWordCount >= 150 && requestedWordCount <= 700
     ? repeatPassageToExactWordCount(resolvedPassage, requestedWordCount)

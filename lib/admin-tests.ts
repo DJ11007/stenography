@@ -236,6 +236,8 @@ export function managedVersionToPreset(version: ManagedTestVersion, viewAsCatego
     marksMethod: effectiveCategory?.slug === "rajasthan-ldc" ? (version.language === "English" ? RSSB_ENGLISH_MARKS_METHOD : RSSB_HINDI_MARKS_METHOD)
       : effectiveCategory?.slug === "rajasthan-deo" ? RSSB_DEO_MARKS_METHOD
       : undefined,
+    // The board's fixed passage length (Patna High Court 400 / 300 words ...), same keying as marksMethod.
+    passageWordLimit: effectiveCategory?.passageWordLimit?.[version.language === "Hindi" ? "Hindi" : "English"],
     // Same keying as marksMethod above: a shared Delhi Police HCM exercise is
     // scored by that category's banded marks table only while viewed through it.
     speedMarksMethod: effectiveCategory?.slug === "delhi-police-hcm" ? (version.language === "English" ? DELHI_POLICE_HCM_ENGLISH_MARKS_METHOD : DELHI_POLICE_HCM_HINDI_MARKS_METHOD) : undefined,

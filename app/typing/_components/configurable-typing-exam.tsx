@@ -8,7 +8,7 @@ import { recordPracticeAttempt, type PracticeAttemptPayload } from "@/app/typing
 import { calculateConfiguredRssbMarks } from "@/lib/typing-results";
 import { clearLiveExamDraft, clearPendingAttempt, isStaleServerActionError, readPendingAttempt, saveLiveExamDraft, savePendingAttempt } from "@/lib/pending-attempts";
 import { calculateTypingScore, DEFAULT_TYPING_SETTINGS, isAllowedTypingEdit, scoringProfileWithSelectedCategories, ALL_HALF_ERROR_CATEGORIES, PRACTICE_DURATION_MINUTES, type BackspaceMode, type HalfErrorCategory, type TypingSettings } from "@/lib/typing-test";
-import { countTypedWords, limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount, type ExamPreset } from "@/lib/typing-curriculum";
+import { boardPassageWordLimit, countTypedWords, limitPassageToWords, repeatPassageRounds, repeatPassageToExactWordCount, type ExamPreset } from "@/lib/typing-curriculum";
 import { wordLengthStatsFromText } from "@/lib/word-length-stats";
 import { WordLengthTag } from "./word-length-tag";
 import { getInputSystemPassage, getScoringText, normalizeTypingInput, segmentGraphemes, type InputSystem } from "@/lib/typing-language";
@@ -206,7 +206,7 @@ export function ConfigurableTypingExam({ preset, mode, customPreset = false, mat
   // gives a 300-word passage. Live tests and Learn tests keep the admin's passage.
   // A board with a fixed passage length (RSMSSB LDC: 400 Hindi / 500 English words, DEO 1250) marks only that many
   // words: the passage is exactly that long, the word count cannot be changed, and typing stops after the last word.
-  const boardWordLimit = showPassageWordCount ? preset.marksMethod?.passageWordLimit : undefined;
+  const boardWordLimit = showPassageWordCount ? boardPassageWordLimit(preset) : undefined;
   const wordCountEditable = !boardWordLimit && showPassageWordCount && !isLiveTest && managedTest?.mode !== "learn" && (!rulesLocked || mode === "exam" || managedTest?.mode === "exam" || managedTest?.mode === "practice");
   const passageWordCountLocked = !wordCountEditable || timerStarted;
   const naturalWordCount = useMemo(() => passage.trim().split(/\s+/u).length, [passage]);

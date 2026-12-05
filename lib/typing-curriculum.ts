@@ -101,6 +101,9 @@ export type ExamPreset = {
    * page instead of the generic Exam Simulators catalogue. Undefined for every
    * hardcoded preset and for any admin-managed test not tied to a category. */
   examCategorySlug?: string;
+  /** The board's fixed passage length (see ExamCategoryDefinition.passageWordLimit); read it with
+   * boardPassageWordLimit(), which also covers the RSSB marks schemes. */
+  passageWordLimit?: number;
   /** For an admin stenography test: the exam it is being attempted under (one dictation can be set for several --
    * see ManagedTestDraft.stenoCategories), with that exam's dictation speed, transcription time and accuracy.
    * `choices` (set by the page) lets the student switch exam before starting. */
@@ -147,6 +150,11 @@ export function limitPassageToWords(passage: string, wordCount: number) {
   if (words.length >= wordCount) { const last = words[wordCount - 1]; return passage.slice(0, last.index! + last[0].length).trimStart(); }
   const extra = Array.from({ length: wordCount - words.length }, (_, index) => words[index % words.length][0]).join(" ");
   return `${passage.trim()} ${extra}`;
+}
+// The fixed passage length of a typing (not stenography) preset's board, if it has one: the RSSB marks schemes
+// (400 / 500 / 1250) or a category's own passageWordLimit (Patna High Court 400 / 300 ...). Undefined = no limit.
+export function boardPassageWordLimit(preset: Pick<ExamPreset, "category" | "marksMethod" | "passageWordLimit">) {
+  return preset.category === "stenography" ? undefined : preset.marksMethod?.passageWordLimit ?? preset.passageWordLimit;
 }
 export function countTypedWords(text: string) {
   return (text.match(/\S+/gu) ?? []).length;
@@ -278,10 +286,12 @@ function categoryPreset(category: ExamCategoryDefinition, language: "English" | 
     // 15-minute duration would otherwise only produce 750) -- required for
     // preset()'s build-time check against RSSB_DEO_MARKS_METHOD's
     // passageWordLimit to pass.
-    const wordCount = category.slug === "rajasthan-deo" ? 1250 : Math.max(50, Math.round(500 * (durationMinutes / 10)));
-    return preset({ id, slug: id, title: `${category.name} — English Typing`, subtitle, category: "typing", language: "English", durationSeconds, passage: repeatPassageToExactWordCount(ENGLISH_PASSAGE, wordCount), inputSystems: [ENGLISH_QWERTY], speedRequirement: category.speedEnglish, accuracyRequirement: category.accuracy, backspaceMode: category.backspaceMode, wordMethod: category.wordMethod ?? "characters", highlightMode: category.highlightMode, autoScroll: category.autoScroll, scoringProfile: profile(category.speedEnglish, { fullErrorPenalty: category.fullErrorPenalty, halfErrorPenalty: category.halfErrorPenalty, errorRelaxationPercent: category.errorRelaxationPercent, errorGraceCount: category.errorGraceCount, minorSpellingIsFullMistake: category.minorSpellingIsFullMistake, capMistakeUnitsPerWord: category.capMistakeUnitsPerWord, accuracyFromSpeedRatio: category.accuracyFromSpeedRatio, accuracyMethod: category.accuracyMethod, accuracyNote: category.accuracyNote, minimumStrokesFromPassSpeed: category.minimumStrokesFromPassSpeed, passAccuracy: category.accuracy }), instructionNotes: category.patternNotes, patternSourced: category.patternSourced, marksMethod, speedMarksMethod });
+    const passageWordLimit = category.passageWordLimit?.English;
+    const wordCount = category.slug === "rajasthan-deo" ? 1250 : passageWordLimit ?? Math.max(50, Math.round(500 * (durationMinutes / 10)));
+    return preset({ id, slug: id, passageWordLimit, title: `${category.name} — English Typing`, subtitle, category: "typing", language: "English", durationSeconds, passage: repeatPassageToExactWordCount(ENGLISH_PASSAGE, wordCount), inputSystems: [ENGLISH_QWERTY], speedRequirement: category.speedEnglish, accuracyRequirement: category.accuracy, backspaceMode: category.backspaceMode, wordMethod: category.wordMethod ?? "characters", highlightMode: category.highlightMode, autoScroll: category.autoScroll, scoringProfile: profile(category.speedEnglish, { fullErrorPenalty: category.fullErrorPenalty, halfErrorPenalty: category.halfErrorPenalty, errorRelaxationPercent: category.errorRelaxationPercent, errorGraceCount: category.errorGraceCount, minorSpellingIsFullMistake: category.minorSpellingIsFullMistake, capMistakeUnitsPerWord: category.capMistakeUnitsPerWord, accuracyFromSpeedRatio: category.accuracyFromSpeedRatio, accuracyMethod: category.accuracyMethod, accuracyNote: category.accuracyNote, minimumStrokesFromPassSpeed: category.minimumStrokesFromPassSpeed, passAccuracy: category.accuracy }), instructionNotes: category.patternNotes, patternSourced: category.patternSourced, marksMethod, speedMarksMethod });
   }
-  const wordCount = category.slug === "rajasthan-deo" ? 1250 : Math.max(50, Math.round(400 * (durationMinutes / 10)));
+  const passageWordLimit = category.passageWordLimit?.Hindi;
+  const wordCount = category.slug === "rajasthan-deo" ? 1250 : passageWordLimit ?? Math.max(50, Math.round(400 * (durationMinutes / 10)));
   // Kruti Dev's passageOverride is otherwise a fixed 400-word constant
   // (see HINDI_KRUTI_DEV) -- Rajasthan DEO needs its own 1250-word variant
   // of the same source text, or preset()'s build-time word-count check
@@ -289,7 +299,7 @@ function categoryPreset(category: ExamCategoryDefinition, language: "English" | 
   const hindiInputSystems = category.slug === "rajasthan-deo"
     ? [krutiDevInputSystemForWordCount(wordCount), HINDI_UNICODE_MANGAL, HINDI_UNICODE_REMINGTON_GAIL, HINDI_UNICODE_REMINGTON_CBI, HINDI_UNICODE_INSCRIPT, HINDI_UNICODE_REMINGTON]
     : HINDI_INPUT_SYSTEMS;
-  return preset({ id, slug: id, title: `${category.name} — Hindi Typing`, subtitle, category: "typing", language: "Hindi", durationSeconds, passage: repeatPassageToExactWordCount(HINDI_PASSAGE, wordCount), inputSystems: hindiInputSystems, speedRequirement: category.speedHindi, accuracyRequirement: category.accuracy, backspaceMode: category.backspaceMode, wordMethod: category.wordMethod ?? "characters", highlightMode: category.highlightMode, autoScroll: category.autoScroll, scoringProfile: profile(category.speedHindi, { fullErrorPenalty: category.fullErrorPenalty, halfErrorPenalty: category.halfErrorPenalty, errorRelaxationPercent: category.errorRelaxationPercent, errorGraceCount: category.errorGraceCount, minorSpellingIsFullMistake: category.minorSpellingIsFullMistake, capMistakeUnitsPerWord: category.capMistakeUnitsPerWord, accuracyFromSpeedRatio: category.accuracyFromSpeedRatio, accuracyMethod: category.accuracyMethod, accuracyNote: category.accuracyNote, minimumStrokesFromPassSpeed: category.minimumStrokesFromPassSpeed, passAccuracy: category.accuracy }), instructionNotes: category.patternNotesHindi ?? category.patternNotes, patternSourced: category.patternSourced, marksMethod, speedMarksMethod });
+  return preset({ id, slug: id, passageWordLimit, title: `${category.name} — Hindi Typing`, subtitle, category: "typing", language: "Hindi", durationSeconds, passage: repeatPassageToExactWordCount(HINDI_PASSAGE, wordCount), inputSystems: hindiInputSystems, speedRequirement: category.speedHindi, accuracyRequirement: category.accuracy, backspaceMode: category.backspaceMode, wordMethod: category.wordMethod ?? "characters", highlightMode: category.highlightMode, autoScroll: category.autoScroll, scoringProfile: profile(category.speedHindi, { fullErrorPenalty: category.fullErrorPenalty, halfErrorPenalty: category.halfErrorPenalty, errorRelaxationPercent: category.errorRelaxationPercent, errorGraceCount: category.errorGraceCount, minorSpellingIsFullMistake: category.minorSpellingIsFullMistake, capMistakeUnitsPerWord: category.capMistakeUnitsPerWord, accuracyFromSpeedRatio: category.accuracyFromSpeedRatio, accuracyMethod: category.accuracyMethod, accuracyNote: category.accuracyNote, minimumStrokesFromPassSpeed: category.minimumStrokesFromPassSpeed, passAccuracy: category.accuracy }), instructionNotes: category.patternNotesHindi ?? category.patternNotes, patternSourced: category.patternSourced, marksMethod, speedMarksMethod });
 }
 
 export const EXAM_CATEGORY_PRESETS: ExamPreset[] = EXAM_CATEGORIES.flatMap((category) => [categoryPreset(category, "English"), categoryPreset(category, "Hindi")]);
