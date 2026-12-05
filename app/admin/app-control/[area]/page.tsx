@@ -48,7 +48,7 @@ export default async function AppControlAreaPage({ params }: { params: Promise<{
         <AppControlManager
           groups={groups}
           initialRules={normaliseRules(control?.rules)}
-          initialSettings={{ notice: settings.notice ?? "", trialSeconds: settings.trialSeconds ?? "", trialWords: settings.trialWords ?? "" }}
+          initialSettings={{ notice: settings.notice ?? "", trialSeconds: settings.trialSeconds ?? "", trialWords: settings.trialWords ?? "", price1: settings.price1 ?? "", price3: settings.price3 ?? "", price12: settings.price12 ?? "" }}
           showSettings={area.id === "general"}
         />
       </div>

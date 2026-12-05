@@ -4,7 +4,9 @@
 //   exam:<category slug>, steno:<category slug>, word:<test slug>, excel:<test slug>.
 export type AppAccess = "default" | "free" | "activated";
 export type AppRule = { key: string; visible: boolean; access: AppAccess };
-export type AppSettings = { notice: string; trialSeconds: string; trialWords: string };
+// price1 / price3 / price12: the rupee price of the app's 1-, 3- and 12-month plans on its purchase screen (blank = the
+// app's own default: 149 / 349 / 799).
+export type AppSettings = { notice: string; trialSeconds: string; trialWords: string; price1: string; price3: string; price12: string };
 export type AppControlItem = { key: string; label: string; hint?: string };
 export type AppControlGroup = { heading: string; items: AppControlItem[] };
 

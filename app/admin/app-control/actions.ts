@@ -26,8 +26,9 @@ export async function saveAppControl(scope: string[], rules: AppRule[], settings
   };
   const old = (current?.settings ?? {}) as Record<string, string>;
   const nextSettings = settings
-    ? { notice: settings.notice.trim().slice(0, 300), trialSeconds: num(settings.trialSeconds, 10, 3600), trialWords: num(settings.trialWords, 10, 2000) }
-    : { notice: old.notice ?? "", trialSeconds: old.trialSeconds ?? "", trialWords: old.trialWords ?? "" };
+    ? { notice: settings.notice.trim().slice(0, 300), trialSeconds: num(settings.trialSeconds, 10, 3600), trialWords: num(settings.trialWords, 10, 2000),
+        price1: num(settings.price1, 1, 99999), price3: num(settings.price3, 1, 99999), price12: num(settings.price12, 1, 99999) }
+    : { notice: old.notice ?? "", trialSeconds: old.trialSeconds ?? "", trialWords: old.trialWords ?? "", price1: old.price1 ?? "", price3: old.price3 ?? "", price12: old.price12 ?? "" };
   const { error } = await supabase.rpc("admin_save_app_control", { p_rules: merged, p_settings: nextSettings });
   if (error) return { error: error.message };
   revalidatePath("/admin/app-control", "layout");

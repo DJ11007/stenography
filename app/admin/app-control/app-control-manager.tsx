@@ -42,6 +42,14 @@ export function AppControlManager({ groups, initialRules, initialSettings, showS
             <input inputMode="numeric" value={settings.trialWords} onChange={(e) => setSettings({ ...settings, trialWords: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
           </label>
         </div>
+        <h3 className="mt-6 text-sm font-black uppercase tracking-wide text-slate-500">App plan prices (₹) on the app&apos;s purchase screen</h3>
+        <div className="mt-2 grid gap-4 sm:grid-cols-3">
+          {([["price1", "1 month (blank = 149)"], ["price3", "3 months (blank = 349)"], ["price12", "12 months (blank = 799)"]] as const).map(([key, label]) => (
+            <label key={key} className="block text-sm font-semibold text-slate-700">{label}
+              <input inputMode="numeric" value={settings[key]} onChange={(e) => setSettings({ ...settings, [key]: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
+            </label>
+          ))}
+        </div>
       </section>}
 
       {groups.map((group) => (
