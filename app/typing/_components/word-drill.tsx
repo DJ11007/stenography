@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BURST_LEVELS, BURST_PASS_WPM, COMMON_EXAM_WORDS, RHYTHM_PASSAGES, commonWordsDrill, scoreTyping, type BurstLevel, type TypingResult } from "@/lib/speed-booster";
 import { HINDI_BURST_LEVELS, HINDI_COMMON_WORDS, HINDI_RHYTHM_PASSAGES, hindiCommonWordsDrill } from "@/lib/speed-booster-hindi";
 import { krutiDevToUnicode, unicodeToKrutiDev } from "@/lib/hindi-font-converter";
+import { FullScreenButton, useFullScreenBox } from "./full-screen-box";
 
 // The word-by-word typing drill used by the Speed Booster and by "Practice My Errors" on a typing result: the text is
 // shown word by word (green when right, red when wrong, the current word turns red the moment it goes wrong), English or
@@ -117,8 +118,10 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
   const currentIndex = typed.trim() ? typedWords.length - 1 : 0;
   const startedCurrent = !typed.endsWith(" ") && typed.length > 0;
   const hindi = kit.lang === "hi";
+  const full = useFullScreenBox();
 
-  return <div lang={hindi ? "hi" : "en"}>
+  return <div ref={full.ref} lang={hindi ? "hi" : "en"} className={full.boxClass}>
+    <div className="mb-2 flex justify-end"><FullScreenButton isFull={full.isFull} onToggle={() => { full.toggle(); window.setTimeout(() => inputRef.current?.focus(), 100); }} /></div>
     <p className="rounded-xl border border-slate-200 bg-white p-4 leading-10 text-slate-900" style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "24px" : "20px" }} aria-label="Text to type">
       {displayWords.map((word, index) => {
         const done = index < currentIndex || finished;
