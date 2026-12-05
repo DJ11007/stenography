@@ -131,10 +131,12 @@ export function LiveExamRoom({ initial, instructions, candidate, preview }: { in
   // The part's screen stays open past its end until it has handed the answer in (see use-part-hand-in.ts).
   const openSection = loggedIn && workspaceOpen && phase.kind === "section" ? phase.section : null;
   const { active, handIn } = usePartHandIn(openSection, preview, () => { void refresh(); });
-  // The candidate panel hides by itself while a Word / Excel part is open (more room for the sheet); ◀ / ▶ toggles it.
+  // The candidate panel hides by itself as soon as ANY part opens (typing, Word or Excel: more room for the test) and
+  // comes back by itself for the break / next-part countdown (owner, 5 Dec 2026: it used to reappear when a typing
+  // part started). ◀ / ▶ still toggles it by hand in between.
   const [paneHidden, setPaneHidden] = useState(false);
-  const activeKind = active?.kind;
-  useEffect(() => { setPaneHidden(activeKind === "word" || activeKind === "excel"); }, [activeKind]);
+  const activeId = active?.id ?? null;
+  useEffect(() => { setPaneHidden(activeId !== null); }, [activeId]);
   // A typing part's passage and font are fetched 12 seconds before it starts (the server allows 20), and shown at the
   // start second, so the part no longer opens 7 to 10 seconds late.
   const [preloaded, setPreloaded] = useState<Record<string, LiveTypingSection>>({});
@@ -274,10 +276,17 @@ function CandidatePanel({ candidate, running, timeLeft, sections, now, onHide }:
 // Before the exam and in each break: a big countdown, what comes next, and a changing tip.
 function WaitScreen({ title, until, now, next }: { title: string; until: number; now: number; next: LiveExamSectionState | null }) {
   const tip = TIPS[Math.floor(now / 12000) % TIPS.length];
+  // The last 10 seconds before a part starts: red figures in a red box that blinks twice a second (owner, 5 Dec 2026).
+  const left = until - now;
+  const finalSeconds = left > 0 && left <= 10000;
+  const blinkOn = Math.floor(now / 500) % 2 === 0;
   return (
     <div className="w-full max-w-2xl rounded-3xl bg-white p-8 text-center shadow-lg">
       <p className="text-sm font-black uppercase tracking-widest text-slate-500">{title}</p>
-      <p className="mt-3 font-mono text-7xl font-black text-[#0b2e59] sm:text-8xl">{clock(until - now)}</p>
+      <p aria-live={finalSeconds ? "polite" : undefined} className={`mt-3 font-mono text-7xl font-black sm:text-8xl ${finalSeconds
+        ? `rounded-2xl border-4 border-red-600 px-4 py-2 transition-colors duration-150 ${blinkOn ? "bg-red-600 text-white shadow-[0_0_32px_rgba(220,38,38,0.6)]" : "bg-red-50 text-red-600"}`
+        : "border-4 border-transparent px-4 py-2 text-[#0b2e59]"}`}>{clock(left)}</p>
+      {finalSeconds && <p className="mt-2 text-sm font-black uppercase tracking-widest text-red-600">Get ready — the test starts now</p>}
       {next && <p className="mt-6 text-lg text-slate-700">Next: <strong>{next.label}</strong> — {formatDuration(next.durationSeconds)}. It starts automatically at <strong>00:00</strong>.</p>}
       <p className="mt-6 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-900">{tip}</p>
     </div>
