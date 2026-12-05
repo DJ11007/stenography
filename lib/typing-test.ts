@@ -140,6 +140,7 @@ export type ScoringProfile = {
    *    not counted;
    *  - one word earns at most one half mistake for its spelling/capitalisation, plus one for its full stop. */
   stenoEvaluation?: "ssc";
+  // (B24, 5 Dec 2026) with "ssc", every untyped word at the end of the passage is also a full mistake.
   /** Stenography (owner, 5 Dec 2026): passNetWpm is the DICTATION speed, which no one types at for the whole
    *  transcription, so a steno attempt passes on accuracy plus reaching the end of the passage (no untyped words)
    *  instead. Set for every stenography preset; results saved before this keep their saved verdict. */
@@ -876,6 +877,9 @@ const FULL_MISTAKE_STATUSES = new Set<WordEntryStatus>(["missing", "extra", "rep
 // profiles, wrong) per-entry assumption.
 export function entryMistakeUnits(entry: WordAnalysisEntry, profile: ScoringProfile): { full: number; half: number } {
   if (FULL_MISTAKE_STATUSES.has(entry.status)) return { full: 1, half: 0 };
+  // B24 (owner, 5 Dec 2026): in SSC stenography every word of the passage that was not typed (the untyped ending) is an
+  // omission -- a full mistake -- as in the real exam. Results already saved keep their frozen score.
+  if (entry.status === "remaining" && profile.stenoEvaluation === "ssc") return { full: 1, half: 0 };
   if (entry.status !== "half-error") return { full: 0, half: 0 };
   if (profile.stenoEvaluation === "ssc") {
     const punctuation = entry.halfErrorCategories.includes("punctuation") ? 1 : 0;

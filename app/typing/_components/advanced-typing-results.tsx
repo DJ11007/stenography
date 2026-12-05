@@ -96,7 +96,7 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
         {insufficientAttempt
           ? <InsufficientAttemptBanner title={preset.title} minimumStrokes={minimumStrokesRequired} achievedStrokes={score.totalCharacters}/>
           : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy} stenoNotTyped={displayEntries.filter((entry) => entry.status === "remaining").length}/>}
-        <StenoPaceBox entries={displayEntries} durationSeconds={preset.durationSeconds} language={inputSystem.language}/>
+        <StenoPaceBox entries={displayEntries} durationSeconds={preset.durationSeconds} language={inputSystem.language} counted={preset.scoringProfile.stenoEvaluation === "ssc"}/>
         {actions}
         <StenographyStatsTables summary={summary}/>
         <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-6">
@@ -154,7 +154,8 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
 // Stenography: did the student reach the end of the passage in the transcription time? (owner's request, 5 Dec 2026 --
 // a student left 208 of 1000 words untyped while the result looked fine.) Words after the point where typing stopped
 // are "remaining"; in the real exam every one of them is a missed word.
-function StenoPaceBox({ entries, durationSeconds, language }: { entries: WordAnalysisEntry[]; durationSeconds: number; language: "English" | "Hindi" }) {
+// counted (B24, SSC marking): the untyped words are already in the mistakes above, so the box says so.
+function StenoPaceBox({ entries, durationSeconds, language, counted = false }: { entries: WordAnalysisEntry[]; durationSeconds: number; language: "English" | "Hindi"; counted?: boolean }) {
   const words = entries.filter((entry) => entry.status !== "extra" && entry.status !== "repeated").length;
   const notTyped = entries.filter((entry) => entry.status === "remaining").length;
   const minutes = durationSeconds / 60;
@@ -169,7 +170,7 @@ function StenoPaceBox({ entries, durationSeconds, language }: { entries: WordAna
       <ResultMetric label="Your pace" value={`${pace.toFixed(1)} words / min`}/>
       <ResultMetric label="Needed to finish" value={`${needed.toFixed(1)} words / min`}/>
     </div>
-    {!finished && <p className="mt-3 text-sm font-bold">In the exam every word you don&apos;t type counts as a missed word (a full mistake) -- here that would be {notTyped} more mistakes. Type faster in plain {language} typing practice (about {Math.max(30, Math.round(needed * 2.2))} WPM), check the clock at half time (about word {Math.round(words / 2)} by {Math.round(minutes / 2)} min), and never stop on an outline you can&apos;t read -- type your best guess and move on.</p>}
+    {!finished && <p className="mt-3 text-sm font-bold">In the exam every word you don&apos;t type counts as a missed word (a full mistake) -- {counted ? <>as in SSC marking, these {notTyped} words are counted above as full mistakes.</> : <>here that would be {notTyped} more mistakes.</>} Type faster in plain {language} typing practice (about {Math.max(30, Math.round(needed * 2.2))} WPM), check the clock at half time (about word {Math.round(words / 2)} by {Math.round(minutes / 2)} min), and never stop on an outline you can&apos;t read -- type your best guess and move on.</p>}
   </section>;
 }
 function formatDuration(seconds: number) { const safe = Math.max(0, Math.round(seconds)); const hours = Math.floor(safe / 3600); const minutes = Math.floor((safe % 3600) / 60); const remainder = safe % 60; return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}` : `${minutes}:${String(remainder).padStart(2, "0")}`; }

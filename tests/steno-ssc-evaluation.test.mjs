@@ -60,3 +60,12 @@ test("SSC: spelling + capitalisation in one word is one half mistake; its full s
 test("Generic (non-SSC) typing rules are unchanged", () => {
   assert.deepEqual(mistakes("However, the order was passed.", "However the order was passed.", DEFAULT_SCORING_PROFILE), { full: 0, half: 1 });
 });
+
+test("SSC (B24): every untyped word at the end of the passage is a full mistake; other rules leave it uncounted", () => {
+  const passage = "The members of the house agreed on the new rules today.";
+  const typed = "The members of the house agreed";
+  const ssc = analyzeTyping(passage, typed, SSC, true);
+  assert.equal(ssc.remainingWords, 5);
+  assert.equal(ssc.fullErrors, 5);
+  assert.equal(analyzeTyping(passage, typed, DEFAULT_SCORING_PROFILE, true).fullErrors, 0, "generic typing tests unchanged");
+});
