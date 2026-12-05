@@ -24,33 +24,6 @@ import { LiveExamHomeSection } from "./_components/live-exam-home-section";
 import { OfflineAppBanner } from "./_components/offline-app-banner";
 import { getSiteStats } from "@/lib/site-stats-server";
 
-const EXAM_CATEGORIES = [
-  {
-    icon: "keyboard",
-    iconColor: "text-cyan-300",
-    label: "Hindi & English Typing",
-    text: "Kruti Dev 010, Mangal, DevLys, Remington Gail and InScript layouts.",
-  },
-  {
-    icon: "flag",
-    iconColor: "text-amber-300",
-    label: "All India & State Exams",
-    text: "SSC CGL/CHSL, NTPC, DSSSB, BSF, Army, KVS/NVS, Assam Rifles, RSSB LDC, RSSB IA, RHC LDC, RHC SA, RVVUNL, MP-CPCT, UPPSC, UPPCL, UP Police and BELTRON.",
-  },
-  {
-    icon: "mic",
-    iconColor: "text-violet-300",
-    label: "Stenography Test",
-    text: "SSC Steno, RSSB Steno, MP High Court, Allahabad High Court, Supreme Court, Session Courts and Judicial Assistant Exam.",
-  },
-  {
-    icon: "gauge",
-    iconColor: "text-rose-300",
-    label: "Efficiency Test",
-    text: "RSSB LDC, RHC LDC, RHC SA and all other vacancies.",
-  },
-] as const;
-
 const COURSES = [
   {
     title: "Hindi & English Typing",
@@ -84,7 +57,7 @@ const COURSES = [
   },
 ] as const;
 
-type IconName = (typeof COURSES)[number]["icon"] | (typeof EXAM_CATEGORIES)[number]["icon"];
+type IconName = (typeof COURSES)[number]["icon"];
 
 const RESULT_CARD_TONES = { blue: "border-blue-200 bg-blue-50 text-blue-900", violet: "border-violet-200 bg-violet-50 text-violet-900", emerald: "border-emerald-200 bg-emerald-50 text-emerald-900" } as const;
 function MyResultCard({ label, tone, href, title, metrics }: { label: string; tone: keyof typeof RESULT_CARD_TONES; href: string; title: string; metrics: [string, string][] }) {
@@ -241,24 +214,6 @@ export default async function Home() {
               {SITE_TAGLINE}
             </span>
           </h1>
-
-          <div
-            className="animate-fade-in-up mx-auto mt-6 grid max-w-6xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-4"
-            style={{ animationDelay: "160ms" }}
-          >
-            {EXAM_CATEGORIES.map((category) => (
-              <div
-                key={category.label}
-                className="flex gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition-colors hover:bg-white/15"
-              >
-                <Icon name={category.icon} className={`${category.iconColor} mt-0.5 shrink-0`} />
-                <div>
-                  <p className="text-sm font-black text-white">{category.label}</p>
-                  <p className="mt-0.5 text-sm text-blue-50/90">{category.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
 
           <div
             className="animate-fade-in-up mt-8 flex flex-wrap justify-center gap-4"
