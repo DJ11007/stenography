@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Copy protection in the student section (app/typing/_components/copy-guard.tsx): page text cannot be selected;
+   typing boxes, form fields and the Word editor's page still can. */
+body.sc-protect { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.sc-protect :is(input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]),
+body.sc-protect :is([contenteditable=""], [contenteditable="true"]) * { -webkit-user-select: text; user-select: text; }
+
+/* The student's name, faint and repeated, over a passage / question paper / solution (NameWatermark). */
+.sc-watermark { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.sc-watermark-grid { position: absolute; inset: -50%; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4.5rem 6rem; transform: rotate(-24deg); }
+.sc-watermark-grid span { font: 700 15px/1 Arial, sans-serif; color: rgb(15 23 42 / 0.07); white-space: nowrap; }
+@media print { .sc-watermark-grid span { color: rgb(15 23 42 / 0.12); } }
+
 @keyframes vacancy-slide {
   from { opacity: 0; transform: translateX(2rem); }
   to { opacity: 1; transform: translateX(0); }

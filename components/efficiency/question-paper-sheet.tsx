@@ -3,6 +3,7 @@ import { QuestionContent } from "@/components/efficiency/question-content";
 import { SafeInstructions } from "@/app/typing/word-efficiency/_components/safe-instructions";
 import { formatPaperMarks, type QuestionPaper } from "@/lib/question-paper";
 import { PrintPaperButton } from "./print-paper-button";
+import { NameWatermark } from "@/app/typing/_components/name-watermark";
 
 const HINDI_FONTS = "'Nirmala UI', 'Mangal', 'Noto Sans Devanagari', 'Segoe UI', sans-serif";
 
@@ -28,7 +29,9 @@ export function QuestionPaperSheet({ paper, backHref }: { paper: QuestionPaper; 
         </p>
       )}
       <article lang={paper.language === "Hindi" ? "hi" : "en"} style={paper.language === "Hindi" ? { fontFamily: HINDI_FONTS } : undefined}
-        className="mx-auto max-w-[210mm] bg-white px-[14mm] py-[12mm] text-slate-950 shadow-xl print:max-w-none print:p-0 print:shadow-none">
+        className="relative mx-auto max-w-[210mm] bg-white px-[14mm] py-[12mm] text-slate-950 shadow-xl print:max-w-none print:p-0 print:shadow-none">
+        {/* The student's name over the paper, on screen and in the PDF (A2, 5 Dec 2026); none in an admin preview. */}
+        <NameWatermark count={220} />
         <header className="border-b-2 border-slate-900 pb-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">

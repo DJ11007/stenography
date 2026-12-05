@@ -2,6 +2,7 @@
 
 import { splitQuestionParts } from "@/lib/question-parts";
 import { QuestionContent } from "./question-content";
+import { NameWatermark } from "@/app/typing/_components/name-watermark";
 
 // The exam's question paper as a bar between the ribbon and the page, laid out like the admin's Model Answer bar:
 // the question buttons in one row across the top (scrolling sideways when there are many), the chosen question's
@@ -16,7 +17,9 @@ export function QuestionBar({ questions, current, onSelect, language, collapsed 
   if (!question) return null;
   const split = splitQuestionParts(question.instruction);
   return (
-    <section aria-label="Question paper" lang={language === "Hindi" ? "hi" : "en"} className="flex max-h-[34vh] min-h-0 flex-none flex-col border-b border-slate-300 bg-white px-3 py-1.5 text-slate-900">
+    <section aria-label="Question paper" lang={language === "Hindi" ? "hi" : "en"} className="relative flex max-h-[34vh] min-h-0 flex-none flex-col border-b border-slate-300 bg-white px-3 py-1.5 text-slate-900">
+      {/* The student's name over the question (A2, 5 Dec 2026). */}
+      {!collapsed && <NameWatermark count={40} />}
       <div className="flex flex-none items-center gap-2">
         <nav aria-label="Questions" className="flex min-w-0 flex-1 gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
           {questions.map((item, index) => (

@@ -9,6 +9,11 @@ export function TypingStudentProvider({ student, children }: { student: TypingSt
   return <StudentContext.Provider value={student}>{children}</StudentContext.Provider>;
 }
 
+/** The signed-in student, or null on a page outside the student section (e.g. an admin preview). */
+export function useOptionalTypingStudent() {
+  return useContext(StudentContext);
+}
+
 export function useTypingStudent() {
   const student = useContext(StudentContext);
   if (!student) throw new Error("Typing student context is unavailable.");

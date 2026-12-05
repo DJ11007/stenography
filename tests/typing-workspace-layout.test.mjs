@@ -19,7 +19,7 @@ test("active workspace puts the toolbar in the top header, ahead of the original
 test("when a preset carries dictation audio, the workspace shows neither the passage nor an audio panel -- the dedicated dictation gate (a separate screen, before typing is unlocked) owns the audio player now, and the workspace itself never regains it", () => {
   assert.doesNotMatch(workspace, /function DictationAudioPanel/);
   assert.doesNotMatch(workspace, /const DICTATION_SPEEDS/);
-  assert.match(workspace, /\{!preset\.audioUrl && !printoutMode && <section className="flex min-h-0 flex-col bg-white" aria-labelledby="original-passage-title">/);
+  assert.match(workspace, /\{!preset\.audioUrl && !printoutMode && <section className="relative flex min-h-0 flex-col bg-white" aria-labelledby="original-passage-title">/);
   assert.match(workspace, /import \{ DictationGate \} from "\.\/dictation-gate"/);
 });
 

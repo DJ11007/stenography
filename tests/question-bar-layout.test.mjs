@@ -22,7 +22,9 @@ const compile = async (source, target, imports) => {
   await writeFile(new URL(target, tmp), code);
 };
 await compile("components/efficiency/question-content.tsx", "question-content.mjs", { "@/lib/question-content": new URL("lib/question-content.ts", root).href });
-await compile("components/efficiency/question-bar.tsx", "question-bar.mjs", { "@/lib/question-parts": new URL("lib/question-parts.ts", root).href, "./question-content": "./question-content.mjs" });
+// The name watermark needs the signed-in student; outside the student section (as here) it draws nothing.
+await writeFile(new URL("name-watermark.mjs", tmp), "export function NameWatermark() { return null; }\n");
+await compile("components/efficiency/question-bar.tsx", "question-bar.mjs", { "@/lib/question-parts": new URL("lib/question-parts.ts", root).href, "./question-content": "./question-content.mjs", "@/app/typing/_components/name-watermark": "./name-watermark.mjs" });
 const { QuestionBar } = await import(new URL("question-bar.mjs", tmp).href);
 test.after(() => rm(tmp, { recursive: true, force: true }));
 

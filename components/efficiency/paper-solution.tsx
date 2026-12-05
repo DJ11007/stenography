@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatIST } from "@/lib/format-datetime";
 import { BackButton } from "@/app/_components/back-button";
 import { QuestionContent } from "./question-content";
+import { NameWatermark } from "@/app/typing/_components/name-watermark";
 
 // The paper solution of a Word or Excel Efficiency test, opened from the student's result page, and the box at
 // the end of the result page that leads to it. What may be shown is decided by the database
@@ -39,7 +40,9 @@ export function PaperSolution({ subject, solution, resultHref }: { subject: "Exc
           <h1 className="mt-2 text-3xl font-black">{solution.title ?? "Paper solution"}</h1>
           <p className="mt-2 text-slate-300">How each question is solved in {subject} 2013, step by step.</p>
         </header>
-        <div className="grid gap-5 p-5 sm:p-7">
+        <div className="relative grid gap-5 p-5 sm:p-7">
+          {/* The student's name over the solution (A2, 5 Dec 2026). */}
+          {solution.available && <NameWatermark count={260} />}
           {!solution.available ? (
             <p className="rounded-xl bg-amber-50 p-4 font-bold text-amber-900">
               {solution.reason === "live" ? `The solution opens when the live test ends${solution.opensAt ? ` (${formatIST(solution.opensAt)})` : ""}.` : solution.reason === "result pending" ? "The solution opens with your result." : "This test has no paper solution yet."}
