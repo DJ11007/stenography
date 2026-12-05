@@ -20,7 +20,7 @@ export default async function AdminLiveExamsPage({ searchParams }: { searchParam
   await requireAdmin();
   const query = await searchParams;
   const supabase = await createClient();
-  const { data: exams, error } = await supabase.from("live_exams").select("id,title,pattern,starts_at,results_at,available_until,results_delay_minutes,status,instructions,live_exam_sections(duration_seconds,gap_after_seconds)").order("starts_at", { ascending: false });
+  const { data: exams, error } = await supabase.from("live_exams").select("id,title,pattern,starts_at,results_at,available_until,results_delay_minutes,status,instructions,live_exam_sections(duration_seconds,gap_after_seconds)").is("practice_student_id", null).order("starts_at", { ascending: false });
 
   const editing = query.edit ? (exams as ExamRow[] | null)?.find((exam) => exam.id === query.edit) ?? null : null;
   const newPattern = query.new ? patternById(query.new) : null;

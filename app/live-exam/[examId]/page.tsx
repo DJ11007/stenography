@@ -22,6 +22,10 @@ export default async function LiveExamPage({ params }: { params: Promise<{ examI
   const { data: state, error } = await supabase.rpc("live_exam_state", { p_exam_id: examId });
   if (error || !state) notFound();
   const exam = state as LiveExamState;
+  // A Hybrid practice try (a private copy of a closed live exam, migration 202612050500): the room says PRACTICE and
+  // offers "Practise again" with its result.
+  const { data: own } = await supabase.from("live_exams").select("practice_of").eq("id", examId).maybeSingle();
+  const practiceOf = (own?.practice_of as string | null | undefined) ?? null;
   const pattern = patternById(exam.pattern);
   const instructions = [...sectionInstructions(exam.sections), ...(pattern?.instructions ?? []), ...(exam.instructions ?? "").split("\n").map((line) => line.trim()).filter(Boolean)];
   const room = (
@@ -29,6 +33,7 @@ export default async function LiveExamPage({ params }: { params: Promise<{ examI
       initial={exam}
       instructions={instructions}
       preview={preview}
+      practiceOf={practiceOf}
       candidate={{ name: profile?.full_name?.trim() || "Candidate", loginId: user.email ?? "", rollNumber: user.id.slice(0, 8).toUpperCase(), photoUrl: await studentPhotoUrl(supabase, user.id) }}
     />
   );

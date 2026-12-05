@@ -103,6 +103,15 @@ export function liveExamResultsCsv(sections: { label: string; maxMarks: number }
   return "\uFEFF" + [header.map(csvCell).join(","), ...lines].join("\r\n") + "\r\n";
 }
 
+/** The part with the lowest share of its marks (a part not taken counts as 0), for "work on this part next".
+ *  Null when there are fewer than 2 parts or every part has full marks. */
+export function weakestPart<T extends { label: string; maxMarks: number; marks: number | null | undefined }>(parts: T[]): T | null {
+  if (parts.length < 2) return null;
+  const share = (part: T) => (part.maxMarks > 0 ? (part.marks ?? 0) / part.maxMarks : 1);
+  const lowest = parts.reduce((low, part) => (share(part) < share(low) ? part : low));
+  return share(lowest) >= 1 ? null : lowest;
+}
+
 // Whether a live exam is running now, for the home page's "LIVE NOW" badge (server clock of the request).
 export function liveExamRunningNow(startsAt: string, endsAt: string, now = Date.now()): boolean {
   return now >= Date.parse(startsAt) && now < Date.parse(endsAt);

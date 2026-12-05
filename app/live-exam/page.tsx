@@ -21,7 +21,7 @@ export default async function LiveExamListPage() {
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (!profile) redirect("/login");
-  const { data } = await supabase.from("live_exams").select("id,title,pattern,starts_at,available_until,live_exam_sections(duration_seconds,gap_after_seconds)").eq("status", "published").order("starts_at");
+  const { data } = await supabase.from("live_exams").select("id,title,pattern,starts_at,available_until,live_exam_sections(duration_seconds,gap_after_seconds)").eq("status", "published").is("practice_student_id", null).order("starts_at");
   const { data: myAttempts } = await supabase.from("live_exam_section_attempts").select("exam_id").eq("student_id", user.id);
   const attemptCountByExam = new Map<string, number>();
   for (const row of myAttempts ?? []) attemptCountByExam.set(row.exam_id, (attemptCountByExam.get(row.exam_id) ?? 0) + 1);
@@ -59,6 +59,14 @@ export default async function LiveExamListPage() {
             </li>
           ))}
         </ul>
+        <Link href="/live-exam/practice" className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-[#0b2e59] bg-white p-5 shadow-sm hover:bg-blue-50">
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-black uppercase tracking-widest text-[#0b2e59]">Any time · unlimited tries</span>
+            <span className="block text-lg font-black text-slate-900">Hybrid Practice: past Live Exams, full paper in one sitting</span>
+            <span className="block text-sm text-slate-600">Hindi + English typing, Word, Excel · 100 marks · result at once, with your weakest part</span>
+          </span>
+          <span className="rounded-xl bg-[#0b2e59] px-5 py-3 font-black text-white">Open →</span>
+        </Link>
         <RssbMockInfo />
         {ended.length > 0 && <>
           <h2 className="mt-10 text-lg font-black text-slate-800">Ended</h2>

@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { ConfigurableTypingExam } from "@/app/typing/_components/configurable-typing-exam";
 import { TypingStudentProvider } from "@/app/typing/_components/typing-student-provider";
-import { formatDuration } from "@/lib/live-exam";
+import { formatDuration, weakestPart } from "@/lib/live-exam";
+import { StartTestButton } from "@/app/_components/start-test-button";
+import { startHybridPractice } from "../practice/actions";
 import { WordWorkspace } from "@/app/typing/word-efficiency/[language]/[testId]/workspace/word-workspace";
 import { ExcelWorkspace } from "@/app/typing/excel-efficiency/[language]/[testId]/workspace/excel-workspace";
 import { finalizeLiveExamEfficiency, loadLiveExamTypingSection, recordLiveExamEfficiency, startLiveExamEfficiencySection, type LiveEfficiencySection, type LiveTypingSection } from "../actions";
@@ -62,7 +65,8 @@ function phaseAt(now: number, state: LiveExamState): Phase {
   return { kind: "finished" };
 }
 
-export function LiveExamRoom({ initial, instructions, candidate, preview }: { initial: LiveExamState; instructions: string[]; candidate: Candidate; preview: boolean }) {
+export function LiveExamRoom({ initial, instructions, candidate, preview, practiceOf = null }: { initial: LiveExamState; instructions: string[]; candidate: Candidate; preview: boolean; practiceOf?: string | null }) {
+  const badge = practiceOf ? "PRACTICE" : "LIVE EXAM";
   const [state, setState] = useState(initial);
   // Server time minus this computer's time, so every countdown follows the exam server, not the PC clock.
   const offset = useRef(0);
@@ -170,13 +174,13 @@ export function LiveExamRoom({ initial, instructions, candidate, preview }: { in
     setLoggedIn(true);
     return null;
   };
-  if (!loggedIn) return <ExamLogin title={state.title} startsAt={state.startsAt} availableUntil={state.availableUntil} instructions={instructions} candidate={candidate} preview={preview} onLogin={handleLogin} />;
+  if (!loggedIn) return <ExamLogin badge={badge} title={state.title}startsAt={state.startsAt} availableUntil={state.availableUntil} instructions={instructions} candidate={candidate} preview={preview} onLogin={handleLogin} />;
 
   const running = phase.kind === "section" ? phase.section.label : phase.kind === "gap" ? "Break" : phase.kind === "waiting" ? "Not started" : "Completed";
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-[#eef2f7]">
       <header className="flex shrink-0 flex-wrap items-center gap-3 bg-[#0b2e59] px-4 py-2 text-white">
-        <span className="rounded bg-white/15 px-2 py-0.5 text-xs font-black tracking-widest">LIVE EXAM</span>
+        <span className="rounded bg-white/15 px-2 py-0.5 text-xs font-black tracking-widest">{badge}</span>
         <h1 className="min-w-0 flex-1 truncate text-base font-black">{state.title}</h1>
         <span className="text-xs text-white/70">Server time</span>
         <span className="font-mono text-sm font-black">{istTime(now)}</span>
@@ -228,7 +232,7 @@ export function LiveExamRoom({ initial, instructions, candidate, preview }: { in
               {!preview && (state.availableUntil
                 ? Boolean(state.resultsReady)
                 : (!state.resultsAt || now >= Date.parse(state.resultsAt)))
-                ? <OwnResult examId={state.id} sections={state.sections} />
+                ? <OwnResult examId={state.id} sections={state.sections} practiceOf={practiceOf} />
                 : <p className="mt-4 rounded-xl bg-blue-50 p-4 text-sm font-bold text-blue-900">
                     {state.availableUntil
                       ? (state.resultsAvailableAt ? `Your result will be shown from ${istDateTime(state.resultsAvailableAt)}.` : "Your result will be shown soon.")
@@ -301,7 +305,7 @@ function enterFullScreen() {
   void document.documentElement.requestFullscreen().catch(() => { /* refused: the button stays */ });
 }
 
-function ExamLogin({ title, startsAt, availableUntil, instructions, candidate, preview, onLogin }: { title: string; startsAt: string; availableUntil?: string | null; instructions: string[]; candidate: Candidate; preview: boolean; onLogin: () => Promise<string | null> }) {
+function ExamLogin({ badge, title, startsAt, availableUntil, instructions, candidate, preview, onLogin }: { badge: string; title: string; startsAt: string; availableUntil?: string | null; instructions: string[]; candidate: Candidate; preview: boolean; onLogin: () => Promise<string | null> }) {
   const [loginId, setLoginId] = useState(""), [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string | null>(null), [checking, setChecking] = useState(false), [peripheral, setPeripheral] = useState(false);
   const submit = async (event: React.FormEvent) => {
@@ -321,7 +325,7 @@ function ExamLogin({ title, startsAt, availableUntil, instructions, candidate, p
   };
   return (
     <main className="min-h-screen bg-[#eef2f7]">
-      <header className="bg-[#0b2e59] px-4 py-3 text-white"><p className="text-xs font-black tracking-widest text-white/70">LIVE EXAM</p><h1 className="text-xl font-black">{title}</h1></header>
+      <header className="bg-[#0b2e59] px-4 py-3 text-white"><p className="text-xs font-black tracking-widest text-white/70">{badge}</p><h1 className="text-xl font-black">{title}</h1></header>
       <div className="mx-auto grid max-w-5xl gap-6 p-4 sm:p-8 lg:grid-cols-[360px_1fr]">
         <form onSubmit={submit} className="h-fit rounded-2xl bg-white p-6 shadow-md">
           <h2 className="text-xl font-black text-slate-900">Candidate login</h2>
@@ -484,7 +488,7 @@ function FinalSubmit({ examId, sections, refresh, onDone }: { examId: string; se
 }
 
 // The student's own result, once results are open: each part's marks (out of its maximum) and the total.
-function OwnResult({ examId, sections }: { examId: string; sections: LiveExamSectionState[] }) {
+function OwnResult({ examId, sections, practiceOf }: { examId: string; sections: LiveExamSectionState[]; practiceOf: string | null }) {
   const [marks, setMarks] = useState<Map<string, number | null> | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -497,6 +501,10 @@ function OwnResult({ examId, sections }: { examId: string; sections: LiveExamSec
   const total = [...marks.values()].reduce<number>((sum, value) => sum + (value ?? 0), 0);
   const totalMax = sections.reduce((sum, section) => sum + section.maxMarks, 0);
   const round = (value: number) => Math.round(value * 100) / 100;
+  // Weakest part (B27, 5 Dec 2026): the lowest share of its marks, once every part has its marks.
+  const weak = sections.every((section) => typeof marks.get(section.id) === "number")
+    ? weakestPart(sections.map((section) => ({ label: section.label, maxMarks: section.maxMarks, marks: marks.get(section.id) })))
+    : null;
   return (
     <div className="mt-5 text-left">
       <h3 className="text-center text-lg font-black text-slate-900">Your result</h3>
@@ -509,6 +517,16 @@ function OwnResult({ examId, sections }: { examId: string; sections: LiveExamSec
           <tr><td className="py-2 text-base font-black">Total</td><td className="py-2 text-right text-base font-black">{round(total)} / {round(totalMax)}</td></tr>
         </tbody>
       </table>
+      {weak && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-center text-sm font-bold text-amber-900">Your weakest part: <strong>{weak.label}</strong> ({round(weak.marks ?? 0)} / {weak.maxMarks}). Practise it more before the exam.</p>}
+      {practiceOf && (
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <form action={startHybridPractice}>
+            <input type="hidden" name="examId" value={practiceOf} />
+            <StartTestButton label="↻ Practise this paper again" className="rounded-xl bg-[#0b2e59] px-5 py-3 font-black text-white hover:bg-[#123f78] disabled:cursor-wait disabled:bg-slate-400" />
+          </form>
+          <Link href="/live-exam/practice" className="rounded-xl border-2 border-[#0b2e59] px-5 py-3 font-black text-[#0b2e59] hover:bg-blue-50">All practice papers</Link>
+        </div>
+      )}
     </div>
   );
 }
