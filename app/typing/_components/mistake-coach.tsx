@@ -32,7 +32,7 @@ export function MistakeCoach({ language, pairs, tests, kit, onDrillDone }: {
   return <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
     <section className="rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="text-lg font-black text-slate-950">Your mistakes, sorted <span className="text-sm font-bold text-slate-500">/ आपकी गलतियाँ किस तरह की हैं</span></h2>
-      {pairs === null ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Sign in and type a few {language} tests: your own mistakes will be sorted here. You can still use the drills below.</p>
+      {pairs === null ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Type a few {language} tests: your own mistakes will be sorted here. You can still use the drills below.</p>
         : total === 0 ? <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm font-bold text-green-800">No word mistakes found in your last {tests} {language} tests. Well done -- keep it up with Burst Training.</p>
         : <p className="mt-1 text-sm text-slate-600">From your last {tests} {language} test{tests === 1 ? "" : "s"}: <strong>{total}</strong> wrongly typed words. Start with the kind at the top -- it costs you the most marks.</p>}
       {slips.length > 0 && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">

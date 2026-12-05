@@ -62,11 +62,14 @@ function useStore() {
 // Browser-only: progress lives in localStorage, so the page is not rendered on the server.
 export const SpeedBoosterClient = dynamic(() => Promise.resolve(SpeedBooster), { ssr: false, loading: () => <p className="mt-6 text-sm font-bold text-slate-500">Loading...</p> });
 
+// The page's ?tab= / ?lang= (in the desktop app, whose screens live after "#", the query sits in the hash).
+const pageQuery = () => new URLSearchParams(window.location.search || window.location.hash.split("?")[1] || "");
+
 function SpeedBooster({ mistakes }: { mistakes?: MistakeData }) {
   // ?tab=mistakes&lang=hi opens a tab directly (links from My Improvement Plan). Client-only page, so location is there.
-  const [tab, setTab] = useState<Tab>(() => { const wanted = new URLSearchParams(window.location.search).get("tab"); return (["plan", "mistakes", "burst", "words", "keys", "rhythm"] as const).find((id) => id === wanted) ?? "plan"; });
+  const [tab, setTab] = useState<Tab>(() => { const wanted = pageQuery().get("tab"); return (["plan", "mistakes", "burst", "words", "keys", "rhythm"] as const).find((id) => id === wanted) ?? "plan"; });
   const [store, update] = useStore();
-  useEffect(() => { const wanted = new URLSearchParams(window.location.search).get("lang"); if (wanted === "hi" || wanted === "en") update((current) => (current.lang === wanted ? current : { ...current, lang: wanted })); }, [update]);
+  useEffect(() => { const wanted = pageQuery().get("lang"); if (wanted === "hi" || wanted === "en") update((current) => (current.lang === wanted ? current : { ...current, lang: wanted })); }, [update]);
   const lang = store.lang;
   const kit = useMemo(() => (lang === "hi" ? hindiKit(store.hindiInput) : ENGLISH_KIT), [lang, store.hindiInput]);
   const recordSession = useCallback<Record_>((kind, target, typedUnicode, result) => {
