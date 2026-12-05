@@ -88,6 +88,7 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
         {insufficientAttempt
           ? <InsufficientAttemptBanner title={preset.title} minimumStrokes={minimumStrokesRequired} achievedStrokes={score.totalCharacters}/>
           : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy}/>}
+        <StenoPaceBox entries={displayEntries} durationSeconds={preset.durationSeconds} language={inputSystem.language}/>
         <StenographyStatsTables summary={summary}/>
         <DetailedResultBreakdown summary={summary} isStenography/>
         <KeyDepressionSpeedDetails summary={summary} profile={preset.scoringProfile}/>
@@ -136,10 +137,32 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
       </>
     )}
     <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden"><button type="button" onClick={onRestart} className="rounded-xl bg-blue-700 px-5 py-3 font-black text-white">Try Again</button><button type="button" onClick={openPractice} className="rounded-xl bg-purple-700 px-5 py-3 font-black text-white">Practice My Errors</button><button type="button" onClick={() => window.print()} className="rounded-xl bg-slate-800 px-5 py-3 font-black text-white">Print / Save PDF</button><Link href={returnHref} className="rounded-xl border border-blue-700 bg-white px-5 py-3 text-center font-black text-blue-800">{returnLabel}</Link></section>
+    <p className="mt-3 text-center text-sm text-slate-600 print:hidden">What to improve first, from all your recent results: <Link href={`/typing/improve?lang=${inputSystem.language === "Hindi" ? "hi" : "en"}`} className="font-black text-blue-700 underline">My Improvement Plan →</Link></p>
     {showPractice && <div ref={practiceRef} className="scroll-mt-4"><PracticeErrors entries={displayEntries} inputSystem={inputSystem}/></div>}
   </section></main>;
 }
 
+// Stenography: did the student reach the end of the passage in the transcription time? (owner's request, 5 Dec 2026 --
+// a student left 208 of 1000 words untyped while the result looked fine.) Words after the point where typing stopped
+// are "remaining"; in the real exam every one of them is a missed word.
+function StenoPaceBox({ entries, durationSeconds, language }: { entries: WordAnalysisEntry[]; durationSeconds: number; language: "English" | "Hindi" }) {
+  const words = entries.filter((entry) => entry.status !== "extra" && entry.status !== "repeated").length;
+  const notTyped = entries.filter((entry) => entry.status === "remaining").length;
+  const minutes = durationSeconds / 60;
+  if (!words || !minutes) return null;
+  const reached = words - notTyped, pace = reached / minutes, needed = words / minutes;
+  const finished = notTyped === 0;
+  return <section aria-label="Transcription pace" className={`mt-6 rounded-3xl p-5 shadow sm:p-6 ${finished ? "bg-green-50 text-green-950" : "bg-red-50 text-red-950"}`}>
+    <h2 className="text-lg font-black">{finished ? "You reached the end of the passage" : `${notTyped} words not typed`} <span className="text-sm font-bold opacity-70">/ {finished ? "पूरा पैसेज टाइप हुआ" : "शब्द टाइप नहीं हुए"}</span></h2>
+    <div className="mt-3 grid gap-3 sm:grid-cols-4">
+      <ResultMetric label="Typed" value={`${reached} of ${words} words`}/>
+      <ResultMetric label="Transcription time" value={`${Math.round(minutes)} min`}/>
+      <ResultMetric label="Your pace" value={`${pace.toFixed(1)} words / min`}/>
+      <ResultMetric label="Needed to finish" value={`${needed.toFixed(1)} words / min`}/>
+    </div>
+    {!finished && <p className="mt-3 text-sm font-bold">In the exam every word you don&apos;t type counts as a missed word (a full mistake) -- here that would be {notTyped} more mistakes. Type faster in plain {language} typing practice (about {Math.max(30, Math.round(needed * 2.2))} WPM), check the clock at half time (about word {Math.round(words / 2)} by {Math.round(minutes / 2)} min), and never stop on an outline you can&apos;t read -- type your best guess and move on.</p>}
+  </section>;
+}
 function formatDuration(seconds: number) { const safe = Math.max(0, Math.round(seconds)); const hours = Math.floor(safe / 3600); const minutes = Math.floor((safe % 3600) / 60); const remainder = safe % 60; return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}` : `${minutes}:${String(remainder).padStart(2, "0")}`; }
 // Stenography's report leads with a single, unambiguous pass/fail verdict
 // (a real evaluation sheet is read once, top to bottom, not browsed via
