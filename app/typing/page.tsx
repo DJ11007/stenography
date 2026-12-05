@@ -20,6 +20,14 @@ const sections = [
     tone: "bg-amber-500",
   },
   {
+    title: "My Improvement Plan",
+    description: "Made from your own typing and stenography results: what holds your marks back most, what to do about it, and drills of the exact words you typed wrong.",
+    href: "/typing/improve",
+    action: "See my plan",
+    icon: "📈",
+    tone: "bg-emerald-600",
+  },
+  {
     title: "Stenography",
     description: "Shorthand dictation and transcription practice in English and Hindi.",
     href: "/typing/practice/stenography",
@@ -83,7 +91,7 @@ export default function TypingHubPage() {
       <TypingBrandHeader backHref="/" backLabel="Home" />
       <section className="mx-auto max-w-7xl px-4 py-12">
         <p className="mt-5 text-sm font-bold uppercase tracking-widest text-blue-600">Choose your path</p>
-        <h2 className="mt-2 text-3xl font-black">Nine focused typing areas</h2>
+        <h2 className="mt-2 text-3xl font-black">Ten focused typing areas</h2>
         <div className="mt-7 grid gap-5 md:grid-cols-2">
           {sections.map((section) => (
             <article
