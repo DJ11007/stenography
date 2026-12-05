@@ -30,7 +30,7 @@ export default async function ExcelInstructionsPage({ params, searchParams }: { 
   const duration = !live && version.duration_options.includes(selected) ? selected : version.duration_options[0];
   return (
     <main className="min-h-screen bg-slate-100">
-      <TypingBrandHeader backHref={`/typing/excel-efficiency/${route.language}`} backLabel={`${language} Tests`} />
+      <TypingBrandHeader backHref={`/typing/excel-efficiency/${route.language}${listQuery(query)}`} backLabel={`${language} Tests`} />
       <section className="mx-auto max-w-5xl px-4 py-10">
         <div className="mt-6 overflow-hidden rounded-3xl bg-white shadow-xl">
           <header className="bg-slate-950 p-6 text-white sm:p-8">
@@ -65,3 +65,13 @@ export default async function ExcelInstructionsPage({ params, searchParams }: { 
   );
 }
 function Meta({ label, value }: { label: string; value: string }) { return <div className="rounded-xl bg-white/10 p-3"><dt className="text-[10px] font-black uppercase tracking-wide text-slate-300">{label}</dt><dd className="mt-1 font-black">{value}</dd></div>; }
+
+// Back to the same list page (and search) the student opened this test from, not page 1.
+function listQuery(query: Record<string, string | undefined>) {
+  const back = new URLSearchParams();
+  const page = Number(query.page);
+  if (Number.isInteger(page) && page > 1) back.set("page", String(page));
+  if (query.search) back.set("search", query.search);
+  const text = back.toString();
+  return text ? `?${text}` : "";
+}
