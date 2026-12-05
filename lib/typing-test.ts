@@ -760,13 +760,20 @@ export function alignWords(
     }
   }
 
+  // Where in the passage the student stopped. Each exactly matched word counts 2 and each mistake (a passage word
+  // jumped over is an omission) counts -1, so a skipped line followed by correct typing is still found ("first line /
+  // last line"), but the last word or two typed can no longer jump to the same common words far later in the passage
+  // and turn every word in between into an omission. It used to be "most exact matches first" (5 Dec 2026: BSF HCM
+  // Exercise 78 -- "a while" matched ~70 words later, net 0 WPM; the same in a Hindi stenography result).
+  // Ties: fewer mistakes, then the later word.
+  const endScore = (candidate: number) => 2 * exactMatches[typedWords.length][candidate] - costs[typedWords.length][candidate];
   let typedIndex = typedWords.length;
   let originalIndex = 0;
   for (let candidate = 1; candidate < columns; candidate += 1) {
+    const score = endScore(candidate), best = endScore(originalIndex);
     if (
-      exactMatches[typedIndex][candidate] > exactMatches[typedIndex][originalIndex] ||
-      (exactMatches[typedIndex][candidate] === exactMatches[typedIndex][originalIndex] && costs[typedIndex][candidate] < costs[typedIndex][originalIndex]) ||
-      (exactMatches[typedIndex][candidate] === exactMatches[typedIndex][originalIndex] && costs[typedIndex][candidate] === costs[typedIndex][originalIndex])
+      score > best ||
+      (score === best && costs[typedIndex][candidate] <= costs[typedIndex][originalIndex])
     ) {
       originalIndex = candidate;
     }
