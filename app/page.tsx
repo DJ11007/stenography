@@ -21,7 +21,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getApprovedFeedback, getPublishedOfficialWebsites, getPublishedVacancies } from "@/lib/homepage-content-server";
 import { getPublishedLiveResults, getLiveTestTopRankersAllPeriods, getUpcomingLiveExams, getLiveExamTopRankers } from "@/lib/live-test-results-server";
 import { LiveExamHomeSection } from "./_components/live-exam-home-section";
-import { OfflineAppBanner } from "./_components/offline-app-banner";
 import { getSiteStats } from "@/lib/site-stats-server";
 
 const COURSES = [
@@ -253,11 +252,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-b border-blue-100 bg-white px-4 py-8">
-        <div className="mx-auto max-w-7xl">
-          <Reveal><OfflineAppBanner /></Reveal>
-        </div>
-      </section>
 
       <LiveExamHomeSection upcoming={upcomingLiveExams} rankers={liveExamRankers} />
 
