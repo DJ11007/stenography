@@ -35,14 +35,16 @@ type Row = {
 
 const num = (value: unknown) => (value === null || value === undefined || value === "" ? null : Number(value));
 
-export async function recentAttemptSummaries(limit = 20): Promise<AttemptSummary[] | null> {
+/** The signed-in student's results, or (studentId, admin pages only -- the caller checks requireAdmin) another student's. */
+export async function recentAttemptSummaries(limit = 20, studentId?: string): Promise<AttemptSummary[] | null> {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
+    const forStudent = studentId ?? user.id;
     const { data } = await supabase.from("test_attempts")
       .select("id,submitted_at,title:snapshot->>title,language:snapshot->>language,mode:snapshot->>mode,input:snapshot->>input_system_id,required_wpm:snapshot->>required_wpm,required_accuracy:snapshot->>required_accuracy,duration:snapshot->>duration_seconds,net:result->score->>netWpm,accuracy:result->score->>accuracy,entries:result->score->analysis->entries")
-      .eq("student_id", user.id).not("submitted_at", "is", null)
+      .eq("student_id", forStudent).not("submitted_at", "is", null)
       .order("submitted_at", { ascending: false }).limit(limit);
     return ((data ?? []) as unknown as Row[]).filter((row) => Array.isArray(row.entries)).map((row) => {
       const entries = row.entries as Entry[];

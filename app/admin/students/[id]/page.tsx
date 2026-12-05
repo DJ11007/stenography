@@ -37,7 +37,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   return (
     <main className="min-h-screen bg-slate-100 p-6">
       <div className="mx-auto max-w-5xl">
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3"><BackButton href="/admin/students" label="Students" /><Link href={`/admin/track/${student.id}`} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white hover:bg-blue-800">View all test results →</Link></div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3"><BackButton href="/admin/students" label="Students" /><div className="flex flex-wrap gap-2"><Link href={`/admin/students/${student.id}/plan`} className="rounded-lg bg-purple-700 px-4 py-2 text-sm font-black text-white hover:bg-purple-800">Improvement plan →</Link><Link href={`/admin/track/${student.id}`} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white hover:bg-blue-800">View all test results →</Link></div></div>
 
         <section className="mt-4 rounded-2xl bg-white p-6 shadow">
           <div className="flex flex-wrap items-start justify-between gap-4">
