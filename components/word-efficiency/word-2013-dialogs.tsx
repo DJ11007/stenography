@@ -1304,7 +1304,13 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
   const pattern = SHADING_PATTERNS.find(item => item.id === values.pattern) ?? SHADING_PATTERNS[0];
   const shadingResult = pattern.strength === 0 ? values.fill : mixColors(values.fill ?? "FFFFFF", values.patternColor ?? "000000", pattern.strength);
   const styleList = <S extends string>(current: string, onPick: (style: S) => void, label: string, list: readonly S[] = STYLE_LIST as unknown as readonly S[]) => <div className="w13-list" role="listbox" aria-label={label} style={{ height: 92 }}>
-    {list.map(style => <button key={style} type="button" role="option" aria-label={({ solid: "Single line", dotted: "Dotted", dashed: "Dashed", double: "Double", wave: "Wave", doubleWave: "Double wave" } as Record<string, string>)[style] ?? style} aria-selected={current === style} onMouseDown={event => event.preventDefault()} onClick={() => onPick(style)}>{style === "wave" || style === "doubleWave" ? <WaveSample double={style === "doubleWave"} /> : <span style={{ display: "block", margin: "7px 4px", borderTop: `${style === "double" ? 3 : 1}px ${style} currentColor` }} />}</button>)}
+    {/* Double is drawn as two separate 1 px lines with a clear gap (owner, 5 Dec 2026: a 3 px CSS "double" line looked
+        like one thick line on lab monitors / zoomed screens, so students said the list had no Double). The name shows
+        on mouse-over. */}
+    {list.map(style => { const name = ({ solid: "Single line", dotted: "Dotted", dashed: "Dashed", double: "Double", wave: "Wave", doubleWave: "Double wave" } as Record<string, string>)[style] ?? style;
+      return <button key={style} type="button" role="option" aria-label={name} title={name} aria-selected={current === style} onMouseDown={event => event.preventDefault()} onClick={() => onPick(style)}>{style === "wave" || style === "doubleWave" ? <WaveSample double={style === "doubleWave"} />
+        : style === "double" ? <span style={{ display: "block", margin: "5px 4px", height: 5, borderTop: "1px solid currentColor", borderBottom: "1px solid currentColor" }} />
+        : <span style={{ display: "block", margin: "7px 4px", borderTop: `1px ${style} currentColor` }} />}</button>; })}
   </div>;
   const nearest = (event: React.MouseEvent<HTMLElement>, keys: BorderEdgeKey[]) => { const box = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height; const distance: Record<string, number> = { top: y, bottom: 1 - y, left: x, right: 1 - x, insideH: Math.abs(y - 0.5), insideV: Math.abs(x - 0.5) }; return [...keys].sort((first, second) => distance[first] - distance[second])[0]; };
   const paragraphShadow = values.setting === "shadow" ? "4px 4px 0 #000" : values.setting === "3d" ? "-2px -2px 0 #999" : undefined;
