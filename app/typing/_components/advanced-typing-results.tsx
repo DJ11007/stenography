@@ -71,6 +71,14 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
   // scope, gated to mode !== "practice" like ErrorScoringGuide already is.
   const minimumStrokesRequired = Math.round(preset.scoringProfile.passNetWpm * 5 * (Math.max(preset.durationSeconds, score.elapsedSeconds) / 60));
   const insufficientAttempt = Boolean(preset.scoringProfile.minimumStrokesFromPassSpeed) && mode !== "practice" && score.totalCharacters < minimumStrokesRequired;
+  // Try Again / Practice My Errors / Print / Return, near the top of the result (owner, 5 Dec 2026). Print first opens the
+  // folded sections so the printout still has everything.
+  const printAll = () => { document.querySelectorAll<HTMLDetailsElement>("details[data-print-open]").forEach((element) => { element.open = true; }); window.print(); };
+  const actions = <>
+    <section aria-label="Result actions" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden"><button type="button" onClick={onRestart} className="rounded-xl bg-blue-700 px-5 py-3 font-black text-white">Try Again</button><button type="button" onClick={openPractice} className="rounded-xl bg-purple-700 px-5 py-3 font-black text-white">Practice My Errors</button><button type="button" onClick={printAll} className="rounded-xl bg-slate-800 px-5 py-3 font-black text-white">Print / Save PDF</button><Link href={returnHref} className="rounded-xl border border-blue-700 bg-white px-5 py-3 text-center font-black text-blue-800">{returnLabel}</Link></section>
+    <p className="mt-3 text-center text-sm text-slate-600 print:hidden">What to improve first, from all your recent results: <Link href={`/typing/improve?lang=${inputSystem.language === "Hindi" ? "hi" : "en"}`} className="font-black text-blue-700 underline">My Improvement Plan →</Link></p>
+    {showPractice && <div ref={practiceRef} className="scroll-mt-4"><PracticeErrors entries={displayEntries} inputSystem={inputSystem}/></div>}
+  </>;
   return <main className="min-h-screen bg-slate-100 text-slate-950 print:bg-white"><TypingBrandHeader/><section className="mx-auto max-w-[1500px] px-3 py-6 sm:px-5 sm:py-8 print:max-w-none print:p-0 [&>:first-child]:mt-0">
     {gradedCategories.length < ALL_HALF_ERROR_CATEGORIES.length && <p role="status" className="rounded-xl bg-blue-50 p-3 text-sm font-bold text-blue-900 print:hidden">Graded for this attempt: {gradedCategories.length ? gradedCategories.map((category) => CATEGORY_LABELS[category]).join(", ") : "wrong, missing, extra, and repeated words only"}. Wrong, missing, extra, and repeated words are always graded.</p>}
     {isStenography ? (
@@ -89,16 +97,19 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
           ? <InsufficientAttemptBanner title={preset.title} minimumStrokes={minimumStrokesRequired} achievedStrokes={score.totalCharacters}/>
           : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy} stenoNotTyped={displayEntries.filter((entry) => entry.status === "remaining").length}/>}
         <StenoPaceBox entries={displayEntries} durationSeconds={preset.durationSeconds} language={inputSystem.language}/>
+        {actions}
         <StenographyStatsTables summary={summary}/>
-        <DetailedResultBreakdown summary={summary} isStenography/>
-        <KeyDepressionSpeedDetails summary={summary} profile={preset.scoringProfile}/>
+        <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-6">
+          <DetailedResultBreakdown summary={summary} isStenography/>
+          <KeyDepressionSpeedDetails summary={summary} profile={preset.scoringProfile}/>
+        </div>
         <CategoryStrip categories={totals}/>
         <ComparisonTextPanel entries={displayEntries} fontFamily={fontFamily} textLanguage={textLanguage} onSelect={setSelectedError}/>
         {selectedError && <ErrorDetail entry={selectedError} profile={preset.scoringProfile} fontFamily={fontFamily} textLanguage={textLanguage} onClose={() => setSelectedError(null)}/>}
         {mode !== "practice" && <MistakeAllowanceNote profile={preset.scoringProfile} score={score} wordMethod={preset.wordMethod}/>}
         {mode !== "practice" && <ErrorScoringGuide profile={preset.scoringProfile} textLanguage={textLanguage} entries={score.analysis.entries} savedPenalty={score.analysis.totalPenalty}/>}
-        <section className="mt-6 rounded-3xl bg-white p-4 shadow sm:p-7"><h2 className="text-xl font-black">Category Analysis</h2><div className="mt-5"><CategoryAnalysis categories={categories} fullErrors={score.analysis.fullErrors} halfErrors={score.analysis.halfErrors} fontFamily={fontFamily} textLanguage={textLanguage}/></div></section>
-        <section className="mt-6 rounded-3xl bg-white p-4 shadow sm:p-7"><h2 className="text-xl font-black">Self Analysis</h2><div className="mt-5"><SelfAnalysis repeated={score.analysis.topRepeatedMistakes} weakWords={weakWords} weakCharacters={weakCharacters} fontFamily={fontFamily} textLanguage={textLanguage}/></div></section>
+        <FoldSection title="Category Analysis" note={`${number(score.analysis.fullErrors)} full · ${number(score.analysis.halfErrors)} half mistakes, every one listed with what was expected and typed`}><CategoryAnalysis categories={categories} fullErrors={score.analysis.fullErrors} halfErrors={score.analysis.halfErrors} fontFamily={fontFamily} textLanguage={textLanguage}/></FoldSection>
+        <FoldSection title="Self Analysis" note="Repeated mistakes, weak words and weak characters"><SelfAnalysis repeated={score.analysis.topRepeatedMistakes} weakWords={weakWords} weakCharacters={weakCharacters} fontFamily={fontFamily} textLanguage={textLanguage}/></FoldSection>
       </>
     ) : (
       <>
@@ -117,6 +128,7 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
             separate RssbTypingDetails word-count breakdown was later
             merged into RssbSpeedDetails itself -- see that component). */}
         {marksResult ? <><RssbSpeedDetails summary={summary} profile={preset.scoringProfile}/><ComparisonTextPanel entries={displayEntries} fontFamily={fontFamily} textLanguage={textLanguage} onSelect={setSelectedError}/></> : mode === "practice" ? <MethodBasedSpeedDetails summary={summary} passage={passage} typedText={typedText} backspaces={backspaces} language={inputSystem.language}/> : <>{insufficientAttempt ? <InsufficientAttemptBanner title={preset.title} minimumStrokes={minimumStrokesRequired} achievedStrokes={score.totalCharacters}/> : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy}/>}<KeyDepressionSpeedDetails summary={summary} profile={preset.scoringProfile}/></>}
+        {actions}
         {/* RSSB's marks method has no negative marking, so this penalty-based guide would misstate its rules. Practice attempts aren't following any specific exam's official rules at all, so the guide is dropped there entirely rather than shown with blanked-out values. */}
         {!marksResult && mode !== "practice" && <MistakeAllowanceNote profile={preset.scoringProfile} score={score} wordMethod={preset.wordMethod}/>}
         {!marksResult && mode !== "practice" && <AiimsCalculationNote profile={preset.scoringProfile} score={score} minimumStrokesRequired={minimumStrokesRequired}/>}
@@ -136,9 +148,6 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
         </div>{selectedError && <ErrorDetail entry={selectedError} profile={preset.scoringProfile} fontFamily={fontFamily} textLanguage={textLanguage} onClose={() => setSelectedError(null)}/>}</section>
       </>
     )}
-    <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden"><button type="button" onClick={onRestart} className="rounded-xl bg-blue-700 px-5 py-3 font-black text-white">Try Again</button><button type="button" onClick={openPractice} className="rounded-xl bg-purple-700 px-5 py-3 font-black text-white">Practice My Errors</button><button type="button" onClick={() => window.print()} className="rounded-xl bg-slate-800 px-5 py-3 font-black text-white">Print / Save PDF</button><Link href={returnHref} className="rounded-xl border border-blue-700 bg-white px-5 py-3 text-center font-black text-blue-800">{returnLabel}</Link></section>
-    <p className="mt-3 text-center text-sm text-slate-600 print:hidden">What to improve first, from all your recent results: <Link href={`/typing/improve?lang=${inputSystem.language === "Hindi" ? "hi" : "en"}`} className="font-black text-blue-700 underline">My Improvement Plan →</Link></p>
-    {showPractice && <div ref={practiceRef} className="scroll-mt-4"><PracticeErrors entries={displayEntries} inputSystem={inputSystem}/></div>}
   </section></main>;
 }
 
@@ -154,7 +163,7 @@ function StenoPaceBox({ entries, durationSeconds, language }: { entries: WordAna
   const finished = notTyped === 0;
   return <section aria-label="Transcription pace" className={`mt-6 rounded-3xl p-5 shadow sm:p-6 ${finished ? "bg-green-50 text-green-950" : "bg-red-50 text-red-950"}`}>
     <h2 className="text-lg font-black">{finished ? "You reached the end of the passage" : `${notTyped} words not typed`} <span className="text-sm font-bold opacity-70">/ {finished ? "पूरा पैसेज टाइप हुआ" : "शब्द टाइप नहीं हुए"}</span></h2>
-    <div className="mt-3 grid gap-3 sm:grid-cols-4">
+    <div className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
       <ResultMetric label="Typed" value={`${reached} of ${words} words`}/>
       <ResultMetric label="Transcription time" value={`${Math.round(minutes)} min`}/>
       <ResultMetric label="Your pace" value={`${pace.toFixed(1)} words / min`}/>
@@ -437,7 +446,15 @@ function MethodBasedSpeedDetails({ summary, passage, typedText, backspaces, lang
     </>}
   </section>;
 }
-function ComparisonTextPanel({ entries, fontFamily, textLanguage, onSelect }: { entries: WordAnalysisEntry[]; fontFamily: string; textLanguage: "hi" | "en"; onSelect: (entry: WordAnalysisEntry) => void }) { return <section aria-labelledby="comparison-text-title" className="mt-6 rounded-3xl bg-white p-5 shadow sm:p-7"><h2 id="comparison-text-title" className="text-xl font-black">Detailed Passage Comparison</h2><div className="mt-4 rounded-2xl border border-blue-200 p-4 sm:p-5"><PassageFlow entries={entries} onSelect={onSelect} fontFamily={fontFamily} textLanguage={textLanguage} compact/></div></section>; }
+// A long result section that starts folded (owner, 5 Dec 2026: Category Analysis alone was ~11,000 px). Opens on click;
+// data-print-open makes the Print button open it before printing.
+function FoldSection({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
+  return <details data-print-open className="group mt-6 rounded-3xl bg-white shadow">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-5 py-5 sm:px-7"><span><span className="block text-xl font-black text-slate-950">{title}</span><span className="mt-0.5 block text-sm font-bold text-slate-500">{note} <span className="text-blue-700 group-open:hidden">-- click to open</span></span></span><ChevronIcon/></summary>
+    <div className="border-t border-slate-100 p-4 sm:p-7">{children}</div>
+  </details>;
+}
+function ComparisonTextPanel({ entries, fontFamily, textLanguage, onSelect }: { entries: WordAnalysisEntry[]; fontFamily: string; textLanguage: "hi" | "en"; onSelect: (entry: WordAnalysisEntry) => void }) { return <section aria-labelledby="comparison-text-title" className="mt-6 rounded-3xl bg-white p-5 shadow sm:p-7"><h2 id="comparison-text-title" className="text-xl font-black">Detailed Passage Comparison</h2><p className="mt-1 text-xs font-bold text-slate-500 print:hidden">Scroll inside the box to read the whole passage. Click a word to see its mistake.</p><div className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-blue-200 p-4 sm:p-5 print:max-h-none print:overflow-visible"><PassageFlow entries={entries} onSelect={onSelect} fontFamily={fontFamily} textLanguage={textLanguage} compact/></div></section>; }
 function DetailedResultBreakdown({ summary, isStenography = false }: { summary: ReturnType<typeof buildResultSummary>; isStenography?: boolean }) { const rows = [["Test duration",formatDuration(summary.elapsedSeconds)],["Total words typed",number(summary.totalWordsTyped)],["Correct words typed",number(summary.correctWordsTyped)],["Incorrect words typed",number(summary.incorrectWordsTyped)],["Omitted / skipped words",number(summary.omittedWords)],["Gross speed",`${number(summary.grossWpm)} WPM`],["Net speed",`${number(summary.netWpm)} WPM`],["Accuracy",`${number(summary.accuracy)}%`],["Error percentage",`${number(summary.errorPercentage)}%`],["Backspaces",number(summary.backspaces)]];
   // Matra/Halant/Gender/Vachan are stenography-specific (see the
   // isStenography note above) -- a plain typing result never adds them to
