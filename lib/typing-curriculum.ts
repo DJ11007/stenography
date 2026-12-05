@@ -221,7 +221,7 @@ const preset = (value: Omit<ExamPreset, "script" | "inputEncoding" | "fontLabel"
   // matra/halant/gender/vachan only ever apply to a stenography preset --
   // see ScoringProfile's own comment for why leaving them undefined for
   // "typing" presets (instead of false) matters.
-  return { ...value, scoringProfile: { ...value.scoringProfile, capitalizationErrors: value.language === "English", ...(value.category === "stenography" ? { matraErrors: true, halantErrors: true, genderErrors: true, vachanErrors: true } : {}) }, script: system.script, inputEncoding: system.inputEncoding, fontLabel: system.fontLabel, fontStack: system.fontStack, fontClassName: "font-sans", layoutLabel: system.keyboardLayout, keyboardLayout: system.keyboardLayout };
+  return { ...value, scoringProfile: { ...value.scoringProfile, capitalizationErrors: value.language === "English", ...(value.category === "stenography" ? { matraErrors: true, halantErrors: true, genderErrors: true, vachanErrors: true, stenoPassRule: true } : {}) }, script: system.script, inputEncoding: system.inputEncoding, fontLabel: system.fontLabel, fontStack: system.fontStack, fontClassName: "font-sans", layoutLabel: system.keyboardLayout, keyboardLayout: system.keyboardLayout };
 };
 
 // Exported so an admin-managed exam test tied to the "rajasthan-ldc"

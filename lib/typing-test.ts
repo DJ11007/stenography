@@ -140,6 +140,10 @@ export type ScoringProfile = {
    *    not counted;
    *  - one word earns at most one half mistake for its spelling/capitalisation, plus one for its full stop. */
   stenoEvaluation?: "ssc";
+  /** Stenography (owner, 5 Dec 2026): passNetWpm is the DICTATION speed, which no one types at for the whole
+   *  transcription, so a steno attempt passes on accuracy plus reaching the end of the passage (no untyped words)
+   *  instead. Set for every stenography preset; results saved before this keep their saved verdict. */
+  stenoPassRule?: boolean;
   passNetWpm: number;
   passAccuracy: number;
   capitalizationErrors?: boolean;
@@ -1110,7 +1114,9 @@ export function calculateTypingScore({
     correctWords: analysis.counts.correct,
     elapsedSeconds,
     analysis,
-    passed: netWpm >= scoringProfile.passNetWpm && safeAccuracy >= scoringProfile.passAccuracy,
+    passed: scoringProfile.stenoPassRule
+      ? safeAccuracy >= scoringProfile.passAccuracy && analysis.entries.every((entry) => entry.status !== "remaining")
+      : netWpm >= scoringProfile.passNetWpm && safeAccuracy >= scoringProfile.passAccuracy,
   };
 }
 
