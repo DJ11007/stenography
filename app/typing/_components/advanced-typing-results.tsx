@@ -87,7 +87,7 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
         <StenographyHeader title={preset.title} studentName={student.name} passage={passage}/>
         {insufficientAttempt
           ? <InsufficientAttemptBanner title={preset.title} minimumStrokes={minimumStrokesRequired} achievedStrokes={score.totalCharacters}/>
-          : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy}/>}
+          : <ResultBanner label={resultLabel} passed={resultPassed} title={preset.title} requiredWpm={preset.speedRequirement} achievedWpm={summary.netWpm} requiredAccuracy={preset.accuracyRequirement} achievedAccuracy={summary.accuracy} stenoNotTyped={displayEntries.filter((entry) => entry.status === "remaining").length}/>}
         <StenoPaceBox entries={displayEntries} durationSeconds={preset.durationSeconds} language={inputSystem.language}/>
         <StenographyStatsTables summary={summary}/>
         <DetailedResultBreakdown summary={summary} isStenography/>
@@ -175,7 +175,19 @@ function formatDuration(seconds: number) { const safe = Math.max(0, Math.round(s
 // which has its own dual-accuracy tables instead) keeps working
 // unchanged; when both are supplied and the attempt failed, this renders
 // the concrete gap instead of the generic sentence.
-function ResultBanner({ label, passed, title, requiredWpm, achievedWpm, requiredAccuracy, achievedAccuracy }: { label: string; passed: boolean; title: string; requiredWpm?: number; achievedWpm?: number; requiredAccuracy?: number; achievedAccuracy?: number }) {
+// stenoNotTyped is set only for a stenography result (owner, 5 Dec 2026): there the required WPM is the DICTATION speed,
+// not a typing speed for the transcription, so "you need 70 more net WPM" was wrong -- the message speaks of accuracy and
+// of the words left untyped instead. The Pass/Fail verdict itself is unchanged.
+function ResultBanner({ label, passed, title, requiredWpm, achievedWpm, requiredAccuracy, achievedAccuracy, stenoNotTyped }: { label: string; passed: boolean; title: string; requiredWpm?: number; achievedWpm?: number; requiredAccuracy?: number; achievedAccuracy?: number; stenoNotTyped?: number }) {
+  if (stenoNotTyped !== undefined) {
+    const accuracyMet = requiredAccuracy == null || achievedAccuracy == null || achievedAccuracy >= requiredAccuracy;
+    const parts = [
+      requiredAccuracy != null && achievedAccuracy != null ? `Accuracy on what you typed: ${number(achievedAccuracy)}% (${number(requiredAccuracy)}% needed${accuracyMet ? "" : ` -- ${number(requiredAccuracy - achievedAccuracy)}% more`}).` : null,
+      stenoNotTyped > 0 ? `${stenoNotTyped} words of the passage were not typed -- finish the whole passage in the transcription time.` : "You typed the whole passage.",
+    ].filter(Boolean).join(" ");
+    const message = passed ? `This transcription met the required accuracy. ${parts}` : `${parts} Review the mistakes below and try again.`;
+    return <section aria-live="polite" className={`mt-6 rounded-3xl p-6 text-center shadow sm:p-8 ${passed ? "bg-green-600 text-white" : "bg-red-600 text-white"}`}><p className="text-xs font-black uppercase tracking-[.2em] opacity-90">{title}</p><p className="mt-2 text-3xl font-black sm:text-4xl">{label}</p><p className="mt-2 text-sm font-bold opacity-90">{message}</p></section>;
+  }
   const wpmGap = !passed && requiredWpm != null && achievedWpm != null ? Math.max(0, requiredWpm - achievedWpm) : 0;
   const accuracyGap = !passed && requiredAccuracy != null && achievedAccuracy != null ? Math.max(0, requiredAccuracy - achievedAccuracy) : 0;
   const gapParts = [wpmGap > 0 ? `${number(wpmGap)} more net WPM` : null, accuracyGap > 0 ? `${number(accuracyGap)}% more accuracy` : null].filter((part): part is string => Boolean(part));
