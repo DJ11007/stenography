@@ -59,11 +59,42 @@ export default async function LiveExamListPage() {
             </li>
           ))}
         </ul>
+        <RssbMockInfo />
         {ended.length > 0 && <>
           <h2 className="mt-10 text-lg font-black text-slate-800">Ended</h2>
           <ul className="mt-3 grid gap-2">{ended.map((exam) => <li key={exam.id} className="rounded-xl bg-white px-4 py-3 text-sm text-slate-700 shadow-sm"><Link href={`/live-exam/${exam.id}`} className="font-bold hover:underline">{exam.title}</Link> · {formatIST(exam.starts_at)}</li>)}</ul>
         </>}
       </div>
     </main>
+  );
+}
+
+// The board's own practice site for RSMSSB LDC 2026 Part-2 (owner shared it on 5 Dec 2026): what it looks like, so students
+// know what to expect on exam day, and how our Live Exam prepares them for it.
+function RssbMockInfo() {
+  const steps = [
+    "Login: Application No. + Date of Birth (DD-MM-YYYY), then an OTP on the mobile number of your online form → Verify.",
+    "Hindi speed test first: the screen is split in two -- the Master paragraph on top, you type in the box below. 3 minutes.",
+    "Then click “Mock English Typing Test”: an English paragraph, again 3 minutes.",
+    "When the time ends (Remaining Time 00:00) the result shows your mistakes underlined in red.",
+    "The font is fixed and cannot be changed: Hindi in Devlys_010 (download it from the board's site first), English in Calibri.",
+    "You can take the mock as many times as you like. It is only practice -- the real exam can be different.",
+  ];
+  return (
+    <section className="mt-8 rounded-2xl border-2 border-emerald-200 bg-white p-5 shadow-sm">
+      <p className="text-xs font-black uppercase tracking-widest text-emerald-700">RSSB official practice · LDC / Junior Assistant 2026, Part-2</p>
+      <h2 className="mt-1 text-lg font-black text-slate-900">The board's own Typing Mock Test <span className="text-sm font-bold text-slate-500">/ बोर्ड का मॉक टेस्ट</span></h2>
+      <p className="mt-1 text-sm text-slate-600">Rajasthan Staff Selection Board has opened a practice site that works like the real typing test. Try it once so nothing on exam day is new:</p>
+      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-slate-700">{steps.map((step) => <li key={step}>{step}</li>)}</ol>
+      <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+        <p className="font-black">How to prepare here</p>
+        <ul className="mt-1 list-disc space-y-1 pl-5">
+          <li>Devlys_010 uses the same Remington keys as Kruti Dev 010 -- practise the Hindi tests in Kruti Dev here.</li>
+          <li>Our RSMSSB LDC Live Exam has the same parts (Hindi typing, English typing, Word, Excel) on one timed run.</li>
+          <li>Many half mistakes in English (“and” → “nad”)? Use <Link href="/typing/speed-booster" className="font-bold underline">Speed Booster → Fix My Mistakes</Link>.</li>
+        </ul>
+      </div>
+      <a href="https://k43sn34s.rtq3.in/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-black text-white hover:bg-emerald-800">Open the board's mock test ↗</a>
+    </section>
   );
 }

@@ -13,6 +13,7 @@ import {
   hindiFeatureDrill, weakestFeatures, type FeatureStats,
 } from "@/lib/speed-booster-hindi";
 import { krutiDevToUnicode, unicodeToKrutiDev } from "@/lib/hindi-font-converter";
+import { ERROR_KINDS, classifyMistakes, ownWordsDrill, type ClassifiedMistake, type ErrorKind, type MistakePair } from "@/lib/typing-error-patterns";
 
 // Speed Booster: the owner's request (23 Nov 2026) -- everything from the "stuck at 35-40 WPM, how do I reach 50+" advice,
 // built as practice tools: the plan and technique check, burst training, common words, weak keys, rhythm and read-ahead.
@@ -22,7 +23,8 @@ import { krutiDevToUnicode, unicodeToKrutiDev } from "@/lib/hindi-font-converter
 // Progress is kept in this browser (localStorage): it is a practice tool, not a test, and nothing here is scored or saved
 // to the student's results.
 
-type Tab = "plan" | "burst" | "words" | "keys" | "rhythm";
+type Tab = "plan" | "mistakes" | "burst" | "words" | "keys" | "rhythm";
+type MistakeData = { pairs: MistakePair[]; tests: number } | null;
 type Lang = "en" | "hi";
 type HindiInput = "unicode" | "kruti";
 
@@ -92,7 +94,7 @@ function useStore() {
 // Browser-only: progress lives in localStorage, so the page is not rendered on the server.
 export const SpeedBoosterClient = dynamic(() => Promise.resolve(SpeedBooster), { ssr: false, loading: () => <p className="mt-6 text-sm font-bold text-slate-500">Loading...</p> });
 
-function SpeedBooster() {
+function SpeedBooster({ mistakes }: { mistakes?: MistakeData }) {
   const [tab, setTab] = useState<Tab>("plan");
   const [store, update] = useStore();
   const lang = store.lang;
@@ -107,6 +109,7 @@ function SpeedBooster() {
   }, [update, lang]);
   const tabs: { id: Tab; label: string }[] = [
     { id: "plan", label: lang === "hi" ? "Plan & Tips (योजना)" : "Plan & Tips" },
+    ...(lang === "en" ? [{ id: "mistakes" as Tab, label: "Fix My Mistakes" }] : []),
     { id: "burst", label: "Burst Training" },
     { id: "words", label: lang === "hi" ? "Common Words (सामान्य शब्द)" : "Common Words" },
     { id: "keys", label: lang === "hi" ? "Weak Areas (कमजोर हिस्से)" : "Weak Keys" },
@@ -172,6 +175,7 @@ function SpeedBooster() {
     </div>
     <div className="mt-5" key={`${lang}-${store.hindiInput}`}>
       {tab === "plan" && <PlanTab store={store} update={update} goTo={setTab} lang={lang} />}
+      {tab === "mistakes" && lang === "en" && <MistakesTab data={mistakes ?? null} recordSession={recordSession} />}
       {tab === "burst" && <BurstTab store={store} update={update} recordSession={recordSession} kit={kit} />}
       {tab === "words" && <WordsTab recordSession={recordSession} kit={kit} />}
       {tab === "keys" && (lang === "hi" ? <HindiWeakTab store={store} recordSession={recordSession} kit={kit} /> : <KeysTab store={store} recordSession={recordSession} />)}
@@ -375,9 +379,10 @@ function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metronomeWp
         const done = index < currentIndex || finished;
         const typedWord = typedWords[index];
         const isCurrent = index === currentIndex && !done;
+        const currentWrong = isCurrent && startedCurrent && typedWord !== undefined && !(targetWords[index] ?? "").startsWith(kit.decode(typedWord));
         const color = done && typedWord !== undefined ? (kit.decode(typedWord) === targetWords[index] ? "text-green-700" : "bg-red-100 text-red-700") : "";
         const hidden = readAhead && isCurrent && startedCurrent;
-        return <span key={index}><span className={`${color} ${isCurrent ? "rounded bg-yellow-100 px-0.5 underline decoration-2" : ""}`}>
+        return <span key={index}><span className={`${color} ${isCurrent ? (currentWrong ? "rounded bg-red-200 px-0.5 text-red-800 underline decoration-2" : "rounded bg-yellow-100 px-0.5 underline decoration-2") : ""}`}>
           {hidden ? <span style={{ fontFamily: ARIAL }}>{"•".repeat(Math.max(2, [...(targetWords[index] ?? word)].length))}</span> : word}</span>{" "}</span>;
       })}
     </p>
@@ -405,6 +410,70 @@ function ResultBox({ result, extra }: { result: TypingResult; extra?: React.Reac
       <Stat label="Mistakes" value={String(result.mistakes)} />
     </div>
     {extra}
+  </div>;
+}
+
+// ---------------------------------------------------------------- Fix My Mistakes (English)
+// Owner's request (5 Dec 2026): students' half mistakes ("and" -> "nad", "mine" -> "mien"). The student's own word mistakes
+// from their recent English tests are sorted by kind, each kind with why it happens, how to fix it, and drills: the
+// student's own wrong words, and a general drill for that kind. While typing, the current word turns red the moment it
+// goes wrong, so the student learns to notice the slip at once.
+
+function MistakesTab({ data, recordSession }: { data: MistakeData; recordSession: Record_ }) {
+  const mistakes = useMemo<ClassifiedMistake[]>(() => classifyMistakes(data?.pairs ?? []), [data]);
+  const counts = useMemo(() => {
+    const map = new Map<ErrorKind, ClassifiedMistake[]>();
+    for (const item of mistakes) map.set(item.kind, [...(map.get(item.kind) ?? []), item]);
+    return map;
+  }, [mistakes]);
+  const ranked = ERROR_KINDS.filter((kind) => kind.id !== "other" || counts.has("other")).sort((a, b) => (counts.get(b.id)?.length ?? 0) - (counts.get(a.id)?.length ?? 0));
+  const [drill, setDrill] = useState<{ text: string; label: string; own?: ErrorKind | "all" } | null>(null);
+  const [run, setRun] = useState(0);
+  const [last, setLast] = useState<TypingResult | null>(null);
+  const start = (text: string, label: string, own?: ErrorKind | "all") => { if (!text) return; setDrill({ text, label, own }); setLast(null); setRun((count) => count + 1); };
+  const total = mistakes.length;
+
+  return <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
+    <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-black text-slate-950">Your mistakes, sorted <span className="text-sm font-bold text-slate-500">/ आपकी गलतियाँ किस तरह की हैं</span></h2>
+      {data === null ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Sign in and type a few English tests: your own mistakes will be sorted here. You can still use the drills below.</p>
+        : total === 0 ? <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm font-bold text-green-800">No word mistakes found in your last {data.tests} English tests. Well done -- keep it up with Burst Training.</p>
+        : <p className="mt-1 text-sm text-slate-600">From your last {data.tests} English tests: <strong>{total}</strong> wrongly typed words. Start with the kind at the top -- it costs you the most marks.</p>}
+      <ul className="mt-4 space-y-3">
+        {ranked.map((kind) => {
+          const items = counts.get(kind.id) ?? [];
+          const share = total ? Math.round((items.length * 100) / total) : 0;
+          const examples = [...new Map(items.map((item) => [`${item.original}>${item.typed}`, item])).values()].slice(0, 6);
+          return <li key={kind.id} className="rounded-xl border border-slate-200 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <strong className="text-sm font-black text-slate-900">{kind.title}</strong>
+              <span className="text-xs font-bold text-slate-500">{kind.hindi}</span>
+              {total > 0 && <span className={`ml-auto rounded-lg px-2 py-0.5 text-xs font-black ${share >= 25 ? "bg-red-500 text-white" : share >= 10 ? "bg-amber-400 text-slate-900" : items.length ? "bg-slate-200 text-slate-700" : "bg-green-100 text-green-800"}`}>{items.length ? `${items.length} (${share}%)` : "none"}</span>}
+            </div>
+            {examples.length > 0 && <p className="mt-1.5 text-sm">{examples.map((item, index) => <span key={index} className="mr-3 inline-block"><span className="font-bold text-green-700">{item.original}</span> → <span className="font-bold text-red-700 line-through decoration-1">{item.typed}</span></span>)}</p>}
+            <p className="mt-1.5 text-xs leading-5 text-slate-600"><strong>Why:</strong> {kind.why}</p>
+            <p className="text-xs leading-5 text-slate-600"><strong>Fix:</strong> {kind.fix}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {items.length > 0 && <button type="button" onClick={() => start(ownWordsDrill(mistakes, kind.id), `Your own words: ${kind.title.toLowerCase()}`, kind.id)} className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-black text-white">Drill my words</button>}
+              {kind.drill && <button type="button" onClick={() => start(kind.drill, `Practice: ${kind.title.toLowerCase()}`)} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-black text-white">Practice drill</button>}
+            </div>
+          </li>;
+        })}
+      </ul>
+      {total > 0 && <button type="button" onClick={() => start(ownWordsDrill(mistakes, "all"), "All my wrong words", "all")} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-black text-white">Drill all my wrong words</button>}
+    </section>
+    <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-black text-slate-950">Accuracy drill</h2>
+      <p className="mt-1 text-sm text-slate-600">Type slowly and perfectly -- aim for 100%. The word turns <span className="rounded bg-red-200 px-1 font-bold text-red-800">red</span> the moment you slip: stop, Backspace and fix it. That trains you to feel the mistake as it happens. Speed comes back by itself once the slips stop.</p>
+      {drill ? <>
+        <p className="mt-4 text-xs font-black uppercase tracking-wide text-blue-700">{drill.label}</p>
+        <div className="mt-2"><TypingDrill key={run} target={drill.text} kit={ENGLISH_KIT} onDone={({ result, typed }) => { setLast(result); recordSession("keys", drill.text, typed, result); }} /></div>
+        {last && <ResultBox result={last} extra={<div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="mr-auto text-sm font-bold text-slate-700">{last.mistakes === 0 ? "Perfect! Type it once more a little faster." : "Type the same line again until it has no mistakes."}</p>
+          <button type="button" onClick={() => start(drill.own ? ownWordsDrill(mistakes, drill.own) : drill.text, drill.label, drill.own)} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white">Again</button>
+        </div>} />}
+      </> : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Choose <strong>Drill my words</strong> or <strong>Practice drill</strong> on the left. Daily: 5 minutes here before your test.</p>}
+    </section>
   </div>;
 }
 
