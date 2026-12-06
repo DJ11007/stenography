@@ -10,7 +10,7 @@ export default async function SpeedBoosterPage() {
   // The signed-in student's word mistakes from their recent tests (typing and stenography), for "Fix My Mistakes".
   const attempts = await recentAttemptSummaries(20);
   const byLanguage = (language: "English" | "Hindi") => {
-    const list = (attempts ?? []).filter((attempt) => attempt.language === language).slice(0, 15);
+    const list = (attempts ?? []).filter((attempt) => attempt.language === language && attempt.detailed).slice(0, 15);
     return { pairs: list.flatMap((attempt) => attempt.pairs), tests: list.length };
   };
   const mistakes = attempts ? { English: byLanguage("English"), Hindi: byLanguage("Hindi") } : null;

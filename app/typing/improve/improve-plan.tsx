@@ -20,6 +20,7 @@ export function ImprovePlan({ attempts, initialLanguage }: { attempts: AttemptSu
   const kit = useMemo(() => (language === "Hindi" ? hindiKit(list.find((attempt) => attempt.inputSystemId)?.inputSystemId.includes("krutidev") ? "kruti" : "unicode") : ENGLISH_KIT), [language, list]);
   const plan = useMemo(() => priorities(list, language), [list, language]);
   const hasSteno = list.some((attempt) => attempt.stenography);
+  const detailed = list.filter((attempt) => attempt.detailed);
 
   if (attempts === null) return <p className="mt-6 rounded-2xl bg-amber-50 p-5 font-bold text-amber-900">Please sign in: your plan is made from your own test results.</p>;
   if (!attempts.length) return <p className="mt-6 rounded-2xl bg-white p-5 font-bold text-slate-700 shadow-sm">Take a few typing or stenography tests first -- your plan is made from your own results.</p>;
@@ -46,8 +47,8 @@ export function ImprovePlan({ attempts, initialLanguage }: { attempts: AttemptSu
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead><tr className="border-b text-xs uppercase text-slate-500"><th className="py-2 pr-3">Date</th><th className="pr-3">Test</th><th className="pr-3">Type</th><th className="pr-3">Net WPM</th><th className="pr-3">Accuracy</th><th className="pr-3">Wrong / missed</th><th className="pr-3">Half mistakes</th>{hasSteno && <th>Steno: typed / passage</th>}</tr></thead>
-          <tbody>{list.slice(0, 12).map((attempt) => {
-            const pace = attempt.stenography ? stenoPace(attempt) : null;
+          <tbody>{list.slice(0, 15).map((attempt) => {
+            const pace = attempt.stenography && attempt.detailed ? stenoPace(attempt) : null;
             return <tr key={attempt.id} className="border-b last:border-0">
               <td className="py-2 pr-3 whitespace-nowrap">{shortDate(attempt.submittedAt)}</td>
               <td className="pr-3 font-bold">{attempt.title}</td>
@@ -73,6 +74,6 @@ export function ImprovePlan({ attempts, initialLanguage }: { attempts: AttemptSu
       </ol>
     </section>
 
-    <div id="mistakes" className="scroll-mt-4"><MistakeCoach key={language} language={language} pairs={list.slice(0, 15).flatMap((attempt) => attempt.pairs)} tests={Math.min(15, list.length)} kit={kit} /></div>
+    <div id="mistakes" className="scroll-mt-4"><MistakeCoach key={language} language={language} pairs={detailed.flatMap((attempt) => attempt.pairs)} tests={detailed.length} kit={kit} /></div>
   </div>;
 }

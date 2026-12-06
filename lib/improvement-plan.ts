@@ -22,9 +22,11 @@ export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
   const out: Priority[] = [];
   const hindi = language === "Hindi";
   const steno = list.filter((attempt) => attempt.stenography);
+  // "Words not typed" and "words skipped" need the word-by-word details (latest 5 tests only).
+  const detailedSteno = steno.filter((attempt) => attempt.detailed);
   const typing = list.filter((attempt) => !attempt.stenography);
 
-  const latestSteno = steno[0];
+  const latestSteno = detailedSteno[0];
   if (latestSteno && latestSteno.notTyped >= Math.max(10, latestSteno.passageWords * 0.03)) {
     const { minutes, reached, pace, needed } = stenoPace(latestSteno);
     const target = Math.max(30, Math.round(needed * 2.2));
@@ -40,7 +42,7 @@ export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
       link: { href: `/typing/speed-booster?tab=burst&lang=${hindi ? "hi" : "en"}`, label: "Speed Booster: Burst Training" },
     });
   }
-  const skipped = steno.slice(0, 3);
+  const skipped = detailedSteno.slice(0, 3);
   const skippedShare = average(skipped.map((attempt) => pct(attempt.missing, attempt.passageWords - attempt.notTyped)));
   if (skipped.length && skippedShare >= 3) {
     out.push({
@@ -75,7 +77,7 @@ export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
       link: { href: "#mistakes", label: "Drill my mistakes" },
     });
   }
-  const mistakes = classifyFor(language, list.slice(0, 15).flatMap((attempt) => attempt.pairs));
+  const mistakes = classifyFor(language, list.filter((attempt) => attempt.detailed).flatMap((attempt) => attempt.pairs));
   if (mistakes.length >= 5) {
     const counts = new Map<string, number>();
     for (const item of mistakes) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);

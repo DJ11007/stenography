@@ -5,6 +5,9 @@ import { mistakePairsFromResult, type MistakePair } from "@/lib/typing-error-pat
 // The signed-in student's recent typing and stenography results, cut down to what "My Improvement Plan"
 // (/typing/improve) and the Speed Booster's "Fix My Mistakes" need: scores, how much of the passage was reached,
 // and the wrongly typed words. Only these parts of each saved result are read, not the whole result.
+// Word-by-word details are kept only for each student's latest 5 tests (migration 202610251900); older tests keep
+// their score line (net WPM, accuracy, full / half mistakes), so they still count for speed, accuracy and mistake
+// numbers (detailed: false) but give no wrong-word pairs and no steno "words not typed".
 
 export type AttemptSummary = {
   id: string;
@@ -24,6 +27,7 @@ export type AttemptSummary = {
   wrong: number;
   half: number;
   pairs: MistakePair[];
+  detailed: boolean; // false = only the score line is kept (older than the latest 5 tests)
 };
 
 type Entry = { status?: string };
@@ -31,6 +35,7 @@ type Row = {
   id: string; submitted_at: string; title: string | null; language: string | null; mode: string | null; input: string | null;
   required_wpm: string | number | null; required_accuracy: string | number | null; duration: string | number | null;
   net: string | number | null; accuracy: string | number | null; entries: unknown;
+  topNet: string | number | null; topAccuracy: string | number | null; fullErrors: string | number | null; halfErrors: string | number | null; passageWordCount: string | number | null;
 };
 
 const num = (value: unknown) => (value === null || value === undefined || value === "" ? null : Number(value));
@@ -43,22 +48,29 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
     if (!user) return null;
     const forStudent = studentId ?? user.id;
     const { data } = await supabase.from("test_attempts")
-      .select("id,submitted_at,title:snapshot->>title,language:snapshot->>language,mode:snapshot->>mode,input:snapshot->>input_system_id,required_wpm:snapshot->>required_wpm,required_accuracy:snapshot->>required_accuracy,duration:snapshot->>duration_seconds,net:result->score->>netWpm,accuracy:result->score->>accuracy,entries:result->score->analysis->entries")
+      .select("id,submitted_at,title:snapshot->>title,language:snapshot->>language,mode:snapshot->>mode,input:snapshot->>input_system_id,required_wpm:snapshot->>required_wpm,required_accuracy:snapshot->>required_accuracy,duration:snapshot->>duration_seconds,net:result->score->>netWpm,accuracy:result->score->>accuracy,entries:result->score->analysis->entries,topNet:result->>netWpm,topAccuracy:result->>accuracy,fullErrors:result->>fullErrors,halfErrors:result->>halfErrors,passageWordCount:result->>passageWordCount")
       .eq("student_id", forStudent).not("submitted_at", "is", null)
       .order("submitted_at", { ascending: false }).limit(limit);
-    return ((data ?? []) as unknown as Row[]).filter((row) => Array.isArray(row.entries)).map((row) => {
+    return ((data ?? []) as unknown as Row[]).map((row): AttemptSummary | null => {
+      const language = row.language === "Hindi" ? "Hindi" : "English";
+      const base = {
+        id: row.id, title: row.title ?? "Test", language, stenography: row.mode === "stenography", inputSystemId: row.input ?? "",
+        submittedAt: row.submitted_at, netWpm: num(row.net) ?? num(row.topNet), accuracy: num(row.accuracy) ?? num(row.topAccuracy),
+        requiredWpm: num(row.required_wpm), requiredAccuracy: num(row.required_accuracy), durationSeconds: num(row.duration) ?? 0,
+      } as const;
+      if (!Array.isArray(row.entries)) {
+        if (base.netWpm === null && base.accuracy === null) return null;
+        return { ...base, passageWords: num(row.passageWordCount) ?? 0, notTyped: 0, missing: 0, wrong: num(row.fullErrors) ?? 0, half: num(row.halfErrors) ?? 0, pairs: [], detailed: false };
+      }
       const entries = row.entries as Entry[];
       const count = (status: string) => entries.filter((entry) => entry.status === status).length;
-      const language = row.language === "Hindi" ? "Hindi" : "English";
       return {
-        id: row.id, title: row.title ?? "Test", language, stenography: row.mode === "stenography", inputSystemId: row.input ?? "",
-        submittedAt: row.submitted_at, netWpm: num(row.net), accuracy: num(row.accuracy), requiredWpm: num(row.required_wpm), requiredAccuracy: num(row.required_accuracy),
-        durationSeconds: num(row.duration) ?? 0,
+        ...base,
         passageWords: entries.filter((entry) => entry.status !== "extra" && entry.status !== "repeated").length,
         notTyped: count("remaining"), missing: count("missing"), wrong: count("substituted"), half: count("half-error"),
-        pairs: mistakePairsFromResult({ score: { analysis: { entries } } }, language),
+        pairs: mistakePairsFromResult({ score: { analysis: { entries } } }, language), detailed: true,
       };
-    });
+    }).filter((attempt): attempt is AttemptSummary => attempt !== null);
   } catch {
     return null;
   }
