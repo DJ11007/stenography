@@ -11,6 +11,8 @@ import { AccessStatusBadge, validityLabel, type StudentAccessStatus } from "../a
 import { BackButton } from "../../../_components/back-button";
 import { StudentPhotoUpload } from "@/components/student-photo-upload";
 import { studentPhotoUrl } from "@/lib/student-photo";
+import { PRACTICE_QUESTIONS, PRACTICE_SECTIONS } from "@/lib/formula-practice";
+import { formatIST } from "@/lib/format-datetime";
 
 export const metadata: Metadata = { title: "Student Profile | Admin" };
 
@@ -36,6 +38,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   const access = ((accessRows ?? [])[0] ?? null) as StudentAccessStatus | null;
   // Missing table (migration 202612051000 not applied yet) just shows "no app access".
   const { data: appAccount } = await supabase.from("app_accounts").select("access_until,bound_at,last_seen_at").eq("user_id", id).maybeSingle();
+  // Same: before migration 202612061000 the Formula Practice box shows no progress.
+  const { data: formulaRows } = await supabase.from("formula_practice_progress").select("question_id,tries,solved_at").eq("student_id", id);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6">
@@ -71,11 +75,41 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             <AppAccessControls studentId={student.id} accessUntil={appAccount?.access_until ?? null} boundAt={appAccount?.bound_at ?? null} lastSeenAt={appAccount?.last_seen_at ?? null} />
           </div>
           <div className="mt-5">
+            <FormulaPracticeProgress rows={(formulaRows ?? []) as { question_id: string; tries: number; solved_at: string }[]} />
+          </div>
+          <div className="mt-5">
             <StudentAccessControls studentId={student.id} testLimit={access?.test_limit ?? null} validityDays={access?.validity_expires_at ? Math.max(0, Math.ceil((new Date(access.validity_expires_at).getTime() - Date.now()) / 86400000)) : null} graceDays={access?.grace_days ?? 0} accessLocked={access?.access_locked ?? false} classInfo={student.class_info} freePracticeLimit={student.free_practice_test_limit} freeExamLimit={student.free_exam_test_limit} canAccessTyping={access?.can_access_typing ?? true} canAccessStenography={access?.can_access_stenography ?? true} canAccessEfficiency={access?.can_access_efficiency ?? true} telegramJoined={access?.telegram_joined ?? false} telegramLockExempt={access?.telegram_lock_exempt ?? false} />
           </div>
         </section>
       </div>
     </main>
+  );
+}
+
+/** Formula Practice progress by booklet section: where the student is, and where they needed many tries. */
+function FormulaPracticeProgress({ rows }: { rows: { question_id: string; tries: number; solved_at: string }[] }) {
+  const byId = new Map(rows.map((row) => [row.question_id, row]));
+  const last = rows.reduce<string | null>((latest, row) => (!latest || row.solved_at > latest ? row.solved_at : latest), null);
+  return (
+    <div className="rounded-xl border border-violet-200 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-violet-700">Formula Practice (Excel booklet)</p>
+        <p className="text-sm font-black text-slate-800">{rows.length} / {PRACTICE_QUESTIONS.length} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {PRACTICE_SECTIONS.map((section) => {
+          const list = PRACTICE_QUESTIONS.filter((q) => q.section === section.id);
+          const done = list.filter((q) => byId.has(q.id));
+          const hard = done.filter((q) => (byId.get(q.id)?.tries ?? 1) >= 3).map((q) => q.id);
+          return (
+            <div key={section.id} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+              <div className="flex items-center justify-between gap-2"><span className="font-bold text-slate-700">{section.id}. {section.title}</span><span className={`shrink-0 font-black ${done.length === list.length ? "text-emerald-700" : "text-slate-600"}`}>{done.length}/{list.length}</span></div>
+              {hard.length > 0 && <p className="mt-0.5 text-xs font-semibold text-amber-700">Needed 3+ tries: {hard.join(", ")}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

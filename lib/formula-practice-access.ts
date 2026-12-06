@@ -1,0 +1,28 @@
+import { createClient } from "@/lib/supabase/server";
+
+// Who may open Formula Practice: a signed-in, approved student whose access is not locked and who has Efficiency
+// access in their package (the same rule as the Word and Excel tests), or the admin (to see and teach from it).
+export type FormulaPracticeAccess =
+  | { state: "signin" }
+  | { state: "locked"; message: string }
+  | { state: "ok"; userId: string; isAdmin: boolean; name: string };
+
+export async function formulaPracticeAccess(): Promise<FormulaPracticeAccess> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { state: "signin" };
+  const { data: profile } = await supabase.from("profiles").select("role, full_name, is_active, approved").eq("id", user.id).maybeSingle();
+  const name = profile?.full_name?.trim() || "Student";
+  if (profile?.role === "admin") return { state: "ok", userId: user.id, isAdmin: true, name };
+  if (profile?.role !== "student" || profile.is_active === false || profile.approved === false) {
+    return { state: "locked", message: "Your account is not active yet. Contact your teacher." };
+  }
+  const { data: rows } = await supabase.rpc("student_access_status");
+  const access = (rows ?? [])[0] as { status?: string; telegram_locked?: boolean; can_access_efficiency?: boolean } | undefined;
+  if (!access) return { state: "locked", message: "Your access could not be checked. Contact your teacher." };
+  if (access.status === "locked") {
+    return { state: "locked", message: access.telegram_locked ? "Join our Telegram channel and tap \"I've Joined\" on your dashboard to unlock." : "Your access is locked. Contact your teacher to renew it." };
+  }
+  if (access.can_access_efficiency === false) return { state: "locked", message: "Formula Practice comes with the Efficiency (Word / Excel) package. Contact your teacher to add it." };
+  return { state: "ok", userId: user.id, isAdmin: false, name };
+}

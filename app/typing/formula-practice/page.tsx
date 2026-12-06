@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { TypingBrandHeader } from "../_components/typing-brand";
+import { EfficiencySubjectTabs } from "../_components/efficiency-subject-tabs";
+import { createClient } from "@/lib/supabase/server";
+import { formulaPracticeAccess } from "@/lib/formula-practice-access";
+import { PRACTICE_QUESTIONS, PRACTICE_SECTIONS } from "@/lib/formula-practice";
+import { FormulaPracticeRunner } from "./formula-practice-runner";
+
+export const metadata: Metadata = {
+  title: "Excel Formula Practice",
+  description: "Practise the Samradhi Classes Excel formula booklet: every formula on one sample sheet, checked instantly. Excel 2013 formulas for the RSSB LDC efficiency test.",
+};
+
+const PHONE = "70143 71324";
+
+export default async function FormulaPracticePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const query = await searchParams;
+  const access = await formulaPracticeAccess();
+  const section = access.state === "ok" ? PRACTICE_SECTIONS.find((s) => s.id === query.section) : undefined;
+
+  let solved: string[] = [];
+  if (access.state === "ok" && !access.isAdmin) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("formula_practice_progress").select("question_id").eq("student_id", access.userId);
+    solved = (data ?? []).map((row) => row.question_id as string);
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f3f6fb]">
+      <TypingBrandHeader backHref="/typing" backLabel="Typing Hub" />
+      <section className="relative overflow-hidden bg-slate-950 text-white">
+        <div className="absolute -left-24 top-0 h-48 w-48 rounded-full bg-violet-600/25 blur-3xl" />
+        <div className="absolute -right-20 bottom-0 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mt-6"><EfficiencySubjectTabs active="formula" /></div>
+          <p className="mt-2 text-xs font-black uppercase tracking-[.22em] text-violet-300">Formula Practice</p>
+          <h1 className="mt-2 max-w-4xl text-3xl font-black tracking-tight sm:text-4xl">{section ? `${section.id}. ${section.title}` : "Excel Formula Booklet Practice"}</h1>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
+            {section?.intro ?? "Samradhi Classes की Excel Formula booklet के सवाल, उसी sample sheet पर। Formula लिखें, Check दबाएँ — तुरंत पता चलेगा सही है या नहीं। सिर्फ़ Excel 2013 वाले formulas, जो LDC exam में चलते हैं।"}
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {access.state === "signin" && <Locked title="Sign in to practise" text="Formula Practice is for Samradhi Classes students with the Efficiency (Word / Excel) package." action={<Link href="/login" className="rounded-xl bg-violet-700 px-6 py-3 font-black text-white hover:bg-violet-800">Sign in</Link>} />}
+        {access.state === "locked" && <Locked title="Formula Practice is locked" text={access.message} />}
+        {access.state === "ok" && section && (
+          <FormulaPracticeRunner
+            key={section.id}
+            section={section}
+            questions={PRACTICE_QUESTIONS.filter((q) => q.section === section.id)}
+            initialSolved={solved}
+            canSave={!access.isAdmin}
+            nextSection={(() => { const next = PRACTICE_SECTIONS[PRACTICE_SECTIONS.indexOf(section) + 1]; return next ? { id: next.id, title: next.title } : undefined; })()}
+          />
+        )}
+        {access.state === "ok" && !section && <SectionList solved={solved} isAdmin={access.isAdmin} />}
+        {access.state !== "ok" && <Preview />}
+      </section>
+    </main>
+  );
+}
+
+function SectionList({ solved, isAdmin }: { solved: string[]; isAdmin: boolean }) {
+  const done = new Set(solved);
+  const total = PRACTICE_QUESTIONS.length, solvedTotal = PRACTICE_QUESTIONS.filter((q) => done.has(q.id)).length;
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-violet-200 bg-white p-5 shadow-sm">
+        <div>
+          <p className="text-xs font-black uppercase tracking-[.18em] text-violet-600">{isAdmin ? "Admin view" : "Your progress"}</p>
+          <p className="mt-1 text-2xl font-black text-slate-950">{isAdmin ? `${total} questions in ${PRACTICE_SECTIONS.length} sections` : `${solvedTotal} / ${total} questions solved`}</p>
+          {!isAdmin && <div className="mt-2 h-2 w-64 max-w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-violet-600" style={{ width: `${Math.round((solvedTotal / total) * 100)}%` }} /></div>}
+        </div>
+        <a href="/typing/formula-practice/booklet" className="rounded-xl border border-violet-300 bg-violet-50 px-5 py-3 font-black text-violet-800 hover:bg-violet-100">⬇ Download booklet (PDF)</a>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {PRACTICE_SECTIONS.map((s) => {
+          const list = PRACTICE_QUESTIONS.filter((q) => q.section === s.id), count = list.filter((q) => done.has(q.id)).length, complete = count === list.length;
+          return (
+            <Link key={s.id} href={`/typing/formula-practice?section=${s.id}`} className={`group flex flex-col rounded-3xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg ${complete && !isAdmin ? "border-emerald-300" : "border-slate-200"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className={`grid h-11 w-11 place-items-center rounded-2xl text-lg font-black text-white ${s.timed ? "bg-slate-900" : "bg-violet-600"}`}>{s.id}</span>
+                <span className="text-xs font-black text-slate-500">Booklet p. {s.page}</span>
+              </div>
+              <h2 className="mt-4 text-lg font-black leading-6 text-slate-950">{s.title}</h2>
+              <p className="mt-auto pt-4 text-sm font-black text-slate-600">{isAdmin ? `${list.length} questions` : complete ? <span className="text-emerald-700">✓ All {list.length} solved</span> : `${count} / ${list.length} solved`}</p>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Locked({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="mb-8 rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
+      <p className="text-3xl" aria-hidden>🔒</p>
+      <h2 className="mt-2 text-2xl font-black text-slate-950">{title}</h2>
+      <p className="mt-2 max-w-2xl text-slate-600">{text}</p>
+      <p className="mt-2 font-bold text-slate-800">Samradhi Classes · Call / WhatsApp <a href={`tel:+91${PHONE.replace(/\s/g, "")}`} className="text-violet-700 underline">{PHONE}</a></p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+/** What is inside, for students without access: section names and counts only, no questions. */
+function Preview() {
+  return (
+    <div>
+      <h2 className="text-xl font-black text-slate-950">What&apos;s inside</h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {PRACTICE_SECTIONS.map((s) => (
+          <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/70 p-4">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-200 font-black text-slate-600">{s.id}</span>
+            <span className="text-sm font-bold text-slate-700">{s.title} <span className="text-slate-400">· {PRACTICE_QUESTIONS.filter((q) => q.section === s.id).length} questions</span></span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -45,7 +45,7 @@ const sections = [
   },
   {
     title: "Word/Excel Efficiency",
-    description: "Document and spreadsheet formatting, formulas, and productivity practice in English and Hindi.",
+    description: "Document and spreadsheet formatting, formulas, and productivity practice in English and Hindi -- plus Excel Formula Practice from our formula booklet.",
     href: "/typing/word-efficiency",
     action: "Explore Efficiency Training",
     icon: "▦",

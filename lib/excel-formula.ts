@@ -75,8 +75,31 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "MIN", category: "Statistical", syntax: "MIN(number1,[number2],...)", description: "Returns the smallest number in a set of values. Ignores logical values and text." },
   { name: "RANK", category: "Statistical", syntax: "RANK(number,ref,[order])", description: "Returns the rank of a number in a list of numbers: its size relative to other values in the list." },
   { name: "SMALL", category: "Statistical", syntax: "SMALL(array,k)", description: "Returns the k-th smallest value in a data set. For example, the fifth smallest number." },
+  // Added Dec 2026 for the Formula Practice page (the Samradhi Excel formula booklet). All are in Excel 2013.
+  { name: "QUOTIENT", category: "Math & Trig", syntax: "QUOTIENT(numerator,denominator)", description: "Returns the integer portion of a division." },
+  { name: "CEILING", category: "Math & Trig", syntax: "CEILING(number,significance)", description: "Rounds a number up, to the nearest multiple of significance." },
+  { name: "FLOOR", category: "Math & Trig", syntax: "FLOOR(number,significance)", description: "Rounds a number down, toward zero, to the nearest multiple of significance." },
+  { name: "GCD", category: "Math & Trig", syntax: "GCD(number1,[number2],...)", description: "Returns the greatest common divisor." },
+  { name: "LCM", category: "Math & Trig", syntax: "LCM(number1,[number2],...)", description: "Returns the least common multiple." },
+  { name: "FACT", category: "Math & Trig", syntax: "FACT(number)", description: "Returns the factorial of a number, equal to 1*2*3*...* Number." },
+  { name: "RAND", category: "Math & Trig", syntax: "RAND()", description: "Returns a random number greater than or equal to 0 and less than 1, evenly distributed (changes on recalculation)." },
+  { name: "RANDBETWEEN", category: "Math & Trig", syntax: "RANDBETWEEN(bottom,top)", description: "Returns a random number between the numbers you specify." },
+  { name: "SEARCH", category: "Text", syntax: "SEARCH(find_text,within_text,[start_num])", description: "Returns the number of the character at which a specific character or text string is first found, reading left to right (not case-sensitive)." },
+  { name: "REPLACE", category: "Text", syntax: "REPLACE(old_text,start_num,num_chars,new_text)", description: "Replaces part of a text string with a different text string." },
+  { name: "TEXT", category: "Text", syntax: "TEXT(value,format_text)", description: "Converts a value to text in a specific number format." },
+  { name: "VALUE", category: "Text", syntax: "VALUE(text)", description: "Converts a text string that represents a number to a number." },
+  { name: "WEEKDAY", category: "Date & Time", syntax: "WEEKDAY(serial_number,[return_type])", description: "Returns a number from 1 to 7 identifying the day of the week of a date." },
+  { name: "EDATE", category: "Date & Time", syntax: "EDATE(start_date,months)", description: "Returns the serial number of the date that is the indicated number of months before or after the start date." },
+  { name: "EOMONTH", category: "Date & Time", syntax: "EOMONTH(start_date,months)", description: "Returns the serial number of the last day of the month before or after a specified number of months." },
+  { name: "TIME", category: "Date & Time", syntax: "TIME(hour,minute,second)", description: "Converts hours, minutes, and seconds given as numbers to an Excel serial number, formatted with a time format." },
+  { name: "HOUR", category: "Date & Time", syntax: "HOUR(serial_number)", description: "Returns the hour as a number from 0 (12:00 A.M.) to 23 (11:00 P.M.)." },
+  { name: "MINUTE", category: "Date & Time", syntax: "MINUTE(serial_number)", description: "Returns the minute, a number from 0 to 59." },
+  { name: "SECOND", category: "Date & Time", syntax: "SECOND(serial_number)", description: "Returns the second, a number from 0 to 59." },
+  { name: "LOOKUP", category: "Lookup & Reference", syntax: "LOOKUP(lookup_value,lookup_vector,[result_vector])", description: "Looks up a value either from a one-row or one-column range. The lookup range must be in ascending order." },
 ];
 const FUNCTIONS = new Set(FUNCTION_LIBRARY.map((fn) => fn.name));
+// Functions Excel 2013 calculates but does not list in Insert Function (so the dialog stays as Excel shows it).
+const HIDDEN_FUNCTIONS = new Set(["DATEDIF"]);
 
 export function columnLetters(index: number): string {
   let value = index, letters = "";
@@ -170,6 +193,60 @@ function lookupPosition(needle: Scalar, haystack: Scalar[], exact: boolean): num
   return found;
 }
 
+// ---------- helpers for the date, time and TEXT functions ----------
+const ymd = (serial: number) => { const d = serialToDate(Math.floor(serial)); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; };
+const serialOf = (y: number, m: number, d: number) => (Date.UTC(y, m, d) - EPOCH) / 86400000;
+const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+/** A time as Excel reads it: a serial (its fraction is the time) or text like "18:45", "6:45 PM", "18:45:30". */
+function timeOf(value: Value): number {
+  const v = scalar(value);
+  if (typeof v === "string") {
+    const m = v.trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)?$/i);
+    if (m) { let h = Number(m[1]) % (m[4] ? 12 : 24); if (m[4]?.toUpperCase() === "PM") h += 12; return (h * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0)) / 86400; }
+  }
+  return toNumber(value);
+}
+const secondsOfDay = (serial: number) => Math.round((serial - Math.floor(serial)) * 86400) % 86400;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** TEXT(value, format): the date / time codes (d dd ddd dddd m mm mmm mmmm yy yyyy h hh mm ss AM/PM) and number codes (0 0.00 #,##0 0%). */
+function formatText(value: Value, format: string): string {
+  const v = scalar(value);
+  if (/[dyhs]|m/i.test(format.replace(/"[^"]*"/g, "")) && !/[0#]/.test(format)) {
+    const serial = toNumber(v), { y, m, d } = ymd(serial), secs = secondsOfDay(serial);
+    const ampm = /AM\/PM/i.test(format);
+    const hours = Math.floor(secs / 3600), mins = Math.floor((secs % 3600) / 60), s = secs % 60;
+    const tokens = format.match(/"[^"]*"|AM\/PM|y+|m+|d+|h+|s+|./gi) ?? [];
+    let afterHour = false;
+    return tokens.map((token, i) => {
+      const lower = token.toLowerCase();
+      if (token.startsWith('"')) return token.slice(1, -1);
+      if (/^am\/pm$/i.test(token)) return hours < 12 ? "AM" : "PM";
+      if (lower[0] === "y") return lower.length <= 2 ? String(y).slice(-2) : String(y);
+      if (lower[0] === "d") { afterHour = false; const wd = new Date(Date.UTC(y, m, d)).getUTCDay(); return lower.length === 1 ? String(d) : lower.length === 2 ? String(d).padStart(2, "0") : lower.length === 3 ? WEEKDAYS[wd].slice(0, 3) : WEEKDAYS[wd]; }
+      if (lower[0] === "h") { afterHour = true; const h = ampm ? (hours % 12 || 12) : hours; return lower.length === 1 ? String(h) : String(h).padStart(2, "0"); }
+      if (lower[0] === "s") return lower.length === 1 ? String(s) : String(s).padStart(2, "0");
+      if (lower[0] === "m") {
+        const nextCode = tokens.slice(i + 1).find((t) => /^[a-z]/i.test(t))?.toLowerCase() ?? "";
+        if ((afterHour || nextCode.startsWith("s")) && lower.length <= 2) return lower.length === 1 ? String(mins) : String(mins).padStart(2, "0");
+        return lower.length === 1 ? String(m + 1) : lower.length === 2 ? String(m + 1).padStart(2, "0") : lower.length === 3 ? MONTHS[m].slice(0, 3) : MONTHS[m];
+      }
+      return token;
+    }).join("");
+  }
+  if (/[0#]/.test(format)) {
+    let number = toNumber(v);
+    const percent = format.includes("%");
+    if (percent) number *= 100;
+    const decimals = (format.split(".")[1]?.match(/[0#]/g) ?? []).length;
+    const fixed = round(number, decimals, "half").toFixed(decimals);
+    const [whole, fraction] = fixed.split(".");
+    const grouped = format.includes(",") ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : whole;
+    return grouped + (fraction ? `.${fraction}` : "") + (percent ? "%" : "");
+  }
+  return toText(v);
+}
+
 function callFunction(name: string, args: Value[]): Value {
   const n = (i: number, fallback?: number) => (args[i] === undefined ? (fallback ?? fail("#VALUE!")) : toNumber(args[i]));
   const t = (i: number) => (args[i] === undefined ? "" : toText(args[i]));
@@ -198,6 +275,23 @@ function callFunction(name: string, args: Value[]): Value {
     case "POWER": return n(0) ** n(1);
     case "MOD": { const d = n(1); if (d === 0) fail("#DIV/0!"); const x = n(0); return x - d * Math.floor(x / d); }
     case "PI": return Math.PI;
+    case "QUOTIENT": { const d = n(1); if (d === 0) fail("#DIV/0!"); return Math.trunc(n(0) / d); }
+    case "CEILING": case "FLOOR": {
+      const x = n(0), sig = n(1);
+      if (sig === 0) return name === "CEILING" ? 0 : fail("#DIV/0!");
+      if (x > 0 && sig < 0) fail("#NUM!");
+      const q = x / sig, r = name === "CEILING" ? Math.ceil(q - 1e-9) : Math.floor(q + 1e-9);
+      return round(r * sig, 10, "half");
+    }
+    case "GCD": case "LCM": {
+      const values = numbersOf(args).map(Math.floor);
+      if (values.some((v) => v < 0)) fail("#NUM!");
+      const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+      return name === "GCD" ? values.reduce((a, b) => gcd(a, b), 0) : values.reduce((a, b) => (a === 0 || b === 0 ? 0 : (a / gcd(a, b)) * b), 1);
+    }
+    case "FACT": { const x = Math.floor(n(0)); if (x < 0) fail("#NUM!"); let f = 1; for (let i = 2; i <= x; i++) f *= i; return f; }
+    case "RAND": return Math.random();
+    case "RANDBETWEEN": { const lo = Math.ceil(n(0)), hi = Math.floor(n(1)); if (lo > hi) fail("#NUM!"); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
     case "SUMIF": { const test = criteriaTest(args[1] ?? null), keys = range(0).rows.flat(), sums = args[2] !== undefined ? range(2).rows.flat() : keys; return keys.reduce<number>((total, key, i) => total + (test(key) && typeof sums[i] === "number" ? (sums[i] as number) : 0), 0); }
     case "SUMIFS": { const values = range(0).rows.flat(), keep = matchingRows(1, values.length); return values.reduce<number>((total, value, i) => total + (keep[i] && typeof value === "number" ? value : 0), 0); }
     case "SUMPRODUCT": { const lists = args.map((_, i) => range(i).rows.flat()); const length = lists[0]?.length ?? 0; if (lists.some((list) => list.length !== length)) fail("#VALUE!"); let total = 0; for (let i = 0; i < length; i++) total += lists.reduce((p, list) => p * (typeof list[i] === "number" ? (list[i] as number) : 0), 1); return total; }
@@ -237,7 +331,54 @@ function callFunction(name: string, args: Value[]): Value {
     case "EXACT": return t(0) === t(1);
     case "FIND": { const at = t(1).indexOf(t(0), n(2, 1) - 1); return at < 0 ? fail("#VALUE!") : at + 1; }
     case "SUBSTITUTE": { const text = t(0), from = t(1), to = t(2); if (!from) return text; if (args[3] === undefined) return text.split(from).join(to); let count = 0; return text.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), (m) => (++count === n(3) ? to : m)); }
+    case "SEARCH": {
+      const within = t(1), start = n(2, 1);
+      if (start < 1 || start > within.length + 1) fail("#VALUE!");
+      const pattern = new RegExp(t(0).replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/~\*/g, "\u0000").replace(/\*/g, "[\\s\\S]*").replace(/\?/g, "[\\s\\S]").replace(/\u0000/g, "\\*"), "i");
+      const found = within.slice(start - 1).search(pattern);
+      return found < 0 ? fail("#VALUE!") : found + start;
+    }
+    case "REPLACE": { const text = t(0), start = n(1), count = n(2); if (start < 1 || count < 0) fail("#VALUE!"); return text.slice(0, start - 1) + t(3) + text.slice(start - 1 + count); }
+    case "TEXT": return formatText(args[0] ?? null, t(1));
+    case "VALUE": {
+      const v = scalar(args[0] ?? null);
+      if (typeof v === "number") return v;
+      const text = toText(v).trim().replace(/,/g, "");
+      if (/^-?\d+(\.\d+)?%$/.test(text)) return Number(text.slice(0, -1)) / 100;
+      if (/^\d{1,2}:\d{1,2}/.test(text)) return timeOf(text);
+      return text !== "" && Number.isFinite(Number(text)) ? Number(text) : fail("#VALUE!");
+    }
     // Date & Time
+    case "DATEDIF": {
+      const start = Math.floor(n(0)), end = Math.floor(n(1)), unit = t(2).toUpperCase();
+      if (start > end) fail("#NUM!");
+      const a = ymd(start), b = ymd(end);
+      let months = (b.y - a.y) * 12 + (b.m - a.m);
+      if (b.d < a.d) months--;
+      if (unit === "D") return end - start;
+      if (unit === "M") return months;
+      if (unit === "Y") return Math.floor(months / 12);
+      if (unit === "YM") return months % 12;
+      if (unit === "MD") { const dd = b.d - a.d; return dd >= 0 ? dd : daysInMonth(b.y, b.m - 1 < 0 ? 11 : b.m - 1) - a.d + b.d; }
+      if (unit === "YD") { let anniversary = serialOf(b.y, a.m, Math.min(a.d, daysInMonth(b.y, a.m))); if (anniversary > end) anniversary = serialOf(b.y - 1, a.m, Math.min(a.d, daysInMonth(b.y - 1, a.m))); return end - anniversary; }
+      return fail("#NUM!");
+    }
+    case "WEEKDAY": {
+      const day = new Date(Date.UTC(ymd(n(0)).y, ymd(n(0)).m, ymd(n(0)).d)).getUTCDay(), type = n(1, 1);
+      if (type === 1) return day + 1;
+      if (type === 2) return ((day + 6) % 7) + 1;
+      if (type === 3) return (day + 6) % 7;
+      return fail("#NUM!");
+    }
+    case "EDATE": case "EOMONTH": {
+      const { y, m, d } = ymd(n(0)), total = m + Math.trunc(n(1));
+      const ny = y + Math.floor(total / 12), nm = ((total % 12) + 12) % 12;
+      return serialOf(ny, nm, name === "EOMONTH" ? daysInMonth(ny, nm) : Math.min(d, daysInMonth(ny, nm)));
+    }
+    case "TIME": { const secs = Math.floor(n(0)) * 3600 + Math.floor(n(1)) * 60 + Math.floor(n(2)); if (secs < 0) fail("#NUM!"); return (secs % 86400) / 86400; }
+    case "HOUR": return Math.floor(secondsOfDay(timeOf(args[0] ?? null)) / 3600);
+    case "MINUTE": return Math.floor((secondsOfDay(timeOf(args[0] ?? null)) % 3600) / 60);
+    case "SECOND": return secondsOfDay(timeOf(args[0] ?? null)) % 60;
     case "TODAY": return Math.floor(dateToSerial(new Date()));
     case "NOW": return dateToSerial(new Date());
     case "DATE": return dateToSerial(new Date(n(0), n(1) - 1, n(2)));
@@ -257,6 +398,12 @@ function callFunction(name: string, args: Value[]): Value {
     }
     case "INDEX": { const rows = range(0).rows; const r = Math.floor(n(1)), c = Math.floor(n(2, 1)); const single = rows.length === 1 && args[2] === undefined; const value = single ? rows[0][r - 1] : rows[r - 1]?.[c - 1]; return value === undefined ? fail("#REF!") : value ?? 0; }
     case "MATCH": { const list = range(1).rows.flat(), type = args[2] === undefined ? 1 : n(2); const at = lookupPosition(scalar(args[0] ?? null), list, type === 0); return at < 0 ? fail("#N/A") : at + 1; }
+    case "LOOKUP": {
+      const keys = range(1).rows.flat(), results = args[2] !== undefined ? range(2).rows.flat() : keys;
+      const at = lookupPosition(scalar(args[0] ?? null), keys, false);
+      if (at < 0) fail("#N/A");
+      return results[at] ?? fail("#N/A");
+    }
     case "CHOOSE": { const i = Math.floor(n(0)); return i >= 1 && i < args.length ? scalar(args[i]) : fail("#VALUE!"); }
     // Financial
     case "PMT": { const rate = n(0), periods = n(1), pv = n(2), fv = n(3, 0), type = n(4, 0); if (rate === 0) return -(pv + fv) / periods; const f = (1 + rate) ** periods; return (-rate * (pv * f + fv)) / ((1 + rate * type) * (f - 1)); }
@@ -290,7 +437,7 @@ function evaluateTokens(tokens: string[], resolve: (ref: string) => Scalar, name
     const upper = token.toUpperCase();
     if (peek() === "(") {
       next();
-      if (!FUNCTIONS.has(upper) && upper !== "IFERROR") fail("#NAME?");
+      if (!FUNCTIONS.has(upper) && !HIDDEN_FUNCTIONS.has(upper) && upper !== "IFERROR") fail("#NAME?");
       // IFERROR has to see an error in its first argument rather than stop at it.
       if (upper === "IFERROR") {
         let first: Value | FormulaError;
