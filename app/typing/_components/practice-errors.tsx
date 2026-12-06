@@ -16,7 +16,7 @@ import { ENGLISH_KIT, ResultBox, TypingDrill, hindiKit } from "./word-drill";
 type Word = { original: string; typed?: string; kind?: ErrorKind };
 const MAX_DRILL_WORDS = 60;
 
-function drillText(words: string[]) {
+export function drillText(words: string[]) {
   const times = Math.max(1, Math.min(3, Math.floor(MAX_DRILL_WORDS / Math.max(1, words.length))));
   const line = words.flatMap((word) => Array.from({ length: times }, () => word));
   for (let i = line.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [line[i], line[j]] = [line[j], line[i]]; }

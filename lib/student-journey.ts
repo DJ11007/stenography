@@ -22,6 +22,9 @@ export type JourneyReport = {
   efficiency: { label: string; tests: number; firstPercent: number | null; latestPercent: number | null; bestPercent: number | null; passed: number }[];
   months: Month[];
   last30: { day: string; tests: number }[];
+  /** Week by week since joining (the graph at the end of My Improvement Plan): the median net speed and accuracy of
+   *  each section's tests that week (a median, so one odd test doesn't make a spike). */
+  weeks: { week: string; series: Record<string, { net: number | null; accuracy: number | null; tests: number }> }[];
 };
 
 type TypingRow = { submitted_at: string; mode: string | null; language: string | null; net: string | number | null; accuracy: string | number | null; fullNet: string | number | null; fullAccuracy: string | number | null };
@@ -130,8 +133,29 @@ export async function studentJourney(studentId?: string): Promise<JourneyReport 
       return { day, tests: perDay.get(day) ?? 0 };
     });
 
+    const median = (values: (number | null)[]) => {
+      const list = values.filter((value): value is number => value !== null).sort((a, b) => a - b);
+      if (!list.length) return null;
+      const middle = Math.floor(list.length / 2);
+      return Math.round((list.length % 2 ? list[middle] : (list[middle - 1] + list[middle]) / 2) * 10) / 10;
+    };
+    // Weeks start on Monday (India time).
+    const weekOf = (day: string) => { const n = dayNumber(day); const monday = n - ((n + 3) % 7); return new Date(monday * 86_400_000).toISOString().slice(0, 10); };
+    const byWeek = new Map<string, typeof typing>();
+    for (const item of typing) byWeek.set(weekOf(item.day), [...(byWeek.get(weekOf(item.day)) ?? []), item]);
+    const weeks: JourneyReport["weeks"] = [];
+    for (let week = weekOf(istDay(joinedAt)); week <= weekOf(today); week = new Date((dayNumber(week) + 7) * 86_400_000).toISOString().slice(0, 10)) {
+      const items = byWeek.get(week) ?? [];
+      const series: JourneyReport["weeks"][number]["series"] = {};
+      for (const track of tracks) {
+        const list = items.filter((item) => `${item.steno ? "steno" : "typing"}-${item.language}` === track.key);
+        series[track.key] = { net: median(list.map((item) => item.net)), accuracy: median(list.map((item) => item.accuracy)), tests: list.length };
+      }
+      weeks.push({ week, series });
+    }
+
     return {
-      joinedAt, daysSinceJoining: Math.max(1, dayNumber(today) - dayNumber(istDay(joinedAt)) + 1), activeDays: days.length,
+      joinedAt, weeks, daysSinceJoining: Math.max(1, dayNumber(today) - dayNumber(istDay(joinedAt)) + 1), activeDays: days.length,
       lastPractised: lastDay ?? null, daysSinceLastPractice: lastDay ? dayNumber(today) - dayNumber(lastDay) : null, currentStreak, longestStreak,
       totals: { typing: typing.filter((item) => !item.steno).length, steno: typing.filter((item) => item.steno).length, word: wordRows.length, excel: excelRows.length },
       tracks, efficiency, months, last30,

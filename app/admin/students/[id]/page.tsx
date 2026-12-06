@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { StudentActionButtons } from "../student-action-buttons";
 import { StudentAccessControls } from "../student-access-controls";
 import { AppAccessControls } from "../app-access-controls";
+import { StenoStudentToggle } from "../steno-student-toggle";
+import { isStenoStudent } from "@/lib/student-progress";
 import { SectionPlanActivation, type PlanPurchaseRow } from "../section-plan-activation";
 import type { SectionPlan, SectionPlanStatus } from "@/lib/section-plans";
 import { AccessStatusBadge, validityLabel, type StudentAccessStatus } from "../access-status-badge";
@@ -42,6 +44,12 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   const { data: appAccount } = await supabase.from("app_accounts").select("access_until,bound_at,last_seen_at").eq("user_id", id).maybeSingle();
   // Same: before migration 202612061000 the Formula Practice box shows no progress.
   const { data: formulaRows } = await supabase.from("formula_practice_progress").select("question_id,tries,solved_at").eq("student_id", id);
+  // Steno student tick (migration 202612061800; before it the box says "not known yet").
+  const [{ data: stenoRow, error: stenoError }, stenoStudent] = await Promise.all([
+    supabase.from("profiles").select("is_steno_student").eq("id", id).maybeSingle(),
+    isStenoStudent(id),
+  ]);
+  const stenoTicked = stenoError ? null : Boolean(stenoRow?.is_steno_student);
   // Section plans (migration 202612061200; before it the box shows no plans).
   const [{ data: sectionPlans }, { data: planStatus }, { data: purchases }] = await Promise.all([
     supabase.from("section_plans").select("*"),
@@ -75,6 +83,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             </div>
             <StudentActionButtons studentId={student.id} emailConfirmed={emailConfirmed} isActive={student.is_active} approved={student.approved} />
           </div>
+          <StenoStudentToggle studentId={student.id} ticked={stenoTicked} stenoStudent={stenoStudent} />
           <div className="mt-5 rounded-xl border border-slate-200 p-4">
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Photo (shown on the live exam screen)</p>
             <StudentPhotoUpload studentId={student.id} photoUrl={await studentPhotoUrl(supabase, student.id)} initials={(student.full_name || "S").split(/\s+/u).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join("") || "S"} />

@@ -49,8 +49,9 @@ export function Stat({ label, value }: { label: string; value: string }) {
 
 export type DrillDone = { result: TypingResult; typed: string; wordTimes: number[] }; // typed: decoded to Unicode
 
-export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metronomeWpm = 0, onDone, hint }: {
+export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metronomeWpm = 0, onDone, hint, ownFullScreen = true }: {
   target: string; kit: Kit; timeLimitSec?: number; readAhead?: boolean; metronomeWpm?: number; onDone: (done: DrillDone) => void; hint?: string;
+  ownFullScreen?: boolean; // false: the page puts a bigger box (drill + result + next round) in full screen itself
 }) {
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -121,7 +122,7 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
   const full = useFullScreenBox();
 
   return <div ref={full.ref} lang={hindi ? "hi" : "en"} className={full.boxClass}>
-    <div className="mb-2 flex justify-end"><FullScreenButton isFull={full.isFull} onToggle={() => { full.toggle(); window.setTimeout(() => inputRef.current?.focus(), 100); }} /></div>
+    {ownFullScreen && <div className="mb-2 flex justify-end"><FullScreenButton isFull={full.isFull} onToggle={() => { full.toggle(); window.setTimeout(() => inputRef.current?.focus(), 100); }} /></div>}
     <p className="rounded-xl border border-slate-200 bg-white p-4 leading-10 text-slate-900" style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "24px" : "20px" }} aria-label="Text to type">
       {displayWords.map((word, index) => {
         const done = index < currentIndex || finished;

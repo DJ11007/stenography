@@ -18,30 +18,11 @@ export function stenoPace(attempt: AttemptSummary) {
   return { minutes: Math.round(minutes), reached, pace: minutes ? reached / minutes : 0, needed: minutes ? attempt.passageWords / minutes : 0 };
 }
 
-export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
+// Owner, 6 Dec 2026: the plan holds only the student's own mistakes. Speed and "finish the passage" advice lives in the
+// Speed Booster, so it is not repeated here; the skipped-words advice is for steno students only.
+export function priorities(list: AttemptSummary[], language: Lang, stenoStudent: boolean, day: AttemptSummary[] = list): Priority[] {
   const out: Priority[] = [];
-  const hindi = language === "Hindi";
-  const steno = list.filter((attempt) => attempt.stenography);
-  // "Words not typed" and "words skipped" need the word-by-word details (latest 5 tests only).
-  const detailedSteno = steno.filter((attempt) => attempt.detailed);
-  const typing = list.filter((attempt) => !attempt.stenography);
-
-  const latestSteno = detailedSteno[0];
-  if (latestSteno && latestSteno.notTyped >= Math.max(10, latestSteno.passageWords * 0.03)) {
-    const { minutes, reached, pace, needed } = stenoPace(latestSteno);
-    const target = Math.max(30, Math.round(needed * 2.2));
-    out.push({
-      id: "finish", title: "Finish the passage in the transcription time", hindi: "पूरा पैसेज समय में टाइप करें",
-      evidence: `${latestSteno.title} (${shortDate(latestSteno.submittedAt)}): you typed ${reached} of ${latestSteno.passageWords} words in ${minutes} minutes -- ${pace.toFixed(1)} words a minute. To finish you need ${needed.toFixed(1)}. ${latestSteno.notTyped} words were not typed: in the exam every word you don't type counts as a missed word (full mistake).`,
-      steps: [
-        `Raise your plain typing speed first: about ${target} WPM net at 95% accuracy in ${hindi ? "Hindi" : "English"} typing tests. Speed Booster -> Burst Training and Common Words, 20 minutes a day.`,
-        `Watch the clock: at half time (${Math.round(minutes / 2)} min) you should have typed about ${Math.round(latestSteno.passageWords / 2)} words. Behind? Stop correcting small things and keep going.`,
-        "An outline you can't read: type your best guess (or leave that one word) and move on. One guess costs at most one mistake; an untyped ending costs hundreds.",
-        "Don't re-read the whole passage at the end; check only while there is time left after the last word.",
-      ],
-      link: { href: `/typing/speed-booster?tab=burst&lang=${hindi ? "hi" : "en"}`, label: "Speed Booster: Burst Training" },
-    });
-  }
+  const detailedSteno = stenoStudent ? list.filter((attempt) => attempt.stenography && attempt.detailed) : [];
   const skipped = detailedSteno.slice(0, 3);
   const skippedShare = average(skipped.map((attempt) => pct(attempt.missing, attempt.passageWords - attempt.notTyped)));
   if (skipped.length && skippedShare >= 3) {
@@ -56,28 +37,7 @@ export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
       link: { href: "/typing/practice/stenography", label: "Stenography practice" },
     });
   }
-  const recentTyping = typing.slice(0, 5);
-  const speed = average(recentTyping.map((attempt) => attempt.netWpm ?? 0));
-  const requiredSpeed = recentTyping.find((attempt) => attempt.requiredWpm)?.requiredWpm ?? null;
-  if (recentTyping.length && requiredSpeed && speed < requiredSpeed) {
-    out.push({
-      id: "speed", title: "Typing speed", hindi: "टाइपिंग की गति",
-      evidence: `Your last ${recentTyping.length} ${language} typing tests: ${Math.round(speed)} WPM net on average; these tests ask for ${requiredSpeed} WPM.`,
-      steps: ["Daily 15 minutes of Burst Training: short sentences as fast as you can, 3 times each.", "Common Words: the 100 words that make half of every passage, until they are one movement.", "Look only at the screen, never at the keys."],
-      link: { href: `/typing/speed-booster?tab=burst&lang=${hindi ? "hi" : "en"}`, label: "Speed Booster" },
-    });
-  }
-  const accuracy = average(list.slice(0, 5).map((attempt) => attempt.accuracy ?? 100));
-  const requiredAccuracy = list.slice(0, 5).find((attempt) => attempt.requiredAccuracy)?.requiredAccuracy ?? 93;
-  if (list.length && accuracy < requiredAccuracy) {
-    out.push({
-      id: "accuracy", title: "Accuracy", hindi: "शुद्धता",
-      evidence: `Your last ${Math.min(5, list.length)} ${language} tests: ${Math.round(accuracy)}% accuracy on average; you need ${requiredAccuracy}%.`,
-      steps: ["Slow down by 5 WPM until you make no more than 2 mistakes a minute.", "Use Practice My Errors after every result, and the drills below for your own wrong words.", "Speed comes back by itself once the slips stop."],
-      link: { href: "#mistakes", label: "Drill my mistakes" },
-    });
-  }
-  const mistakes = classifyFor(language, list.filter((attempt) => attempt.detailed).flatMap((attempt) => attempt.pairs));
+  const mistakes = classifyFor(language, day.filter((attempt) => attempt.detailed).flatMap((attempt) => attempt.pairs));
   if (mistakes.length >= 5) {
     const counts = new Map<string, number>();
     for (const item of mistakes) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
@@ -85,11 +45,21 @@ export function priorities(list: AttemptSummary[], language: Lang): Priority[] {
     const kind = kindsFor(language).find((item) => item.id === topId);
     if (kind && topCount) out.push({
       id: "kind", title: `Most common mistake: ${kind.title.toLowerCase()}`, hindi: kind.hindi,
-      evidence: `${topCount} of your ${mistakes.length} wrongly typed words (${pct(topCount, mistakes.length)}%) are this kind. ${kind.why}`,
-      steps: [kind.fix, "Drill your own words of this kind below (5 minutes before every test)."],
-      link: { href: "#mistakes", label: "Drill my words" },
+      evidence: `${topCount} of the ${mistakes.length} words you typed wrong on your last practice day (${pct(topCount, mistakes.length)}%) are this kind. ${kind.why}`,
+      steps: [kind.fix, "Drill your own wrong words (the box above) again and again until every one is right."],
+      link: { href: "#day-drill", label: "Drill my words" },
     });
   }
   return out;
 }
 
+
+export const istDay = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
+
+/** The student's last practice day (India time) in this list, and that day's tests with word-by-word details. */
+export function lastPracticeDay(list: AttemptSummary[]) {
+  const latest = list.find((attempt) => attempt.detailed);
+  if (!latest) return null;
+  const day = istDay(latest.submittedAt);
+  return { day, attempts: list.filter((attempt) => attempt.detailed && istDay(attempt.submittedAt) === day) };
+}

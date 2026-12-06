@@ -13,9 +13,12 @@ function Change({ from, to, unit, better = "up" }: { from: number | null; to: nu
   </span>;
 }
 
-export function ProgressReport({ report, studentView = true }: { report: JourneyReport | null; studentView?: boolean }) {
+// showSteno: steno rows and counts only for steno students (owner, 6 Dec 2026).
+export function ProgressReport({ report, studentView = true, showSteno = true }: { report: JourneyReport | null; studentView?: boolean; showSteno?: boolean }) {
   if (!report) return null;
-  const totalTests = report.totals.typing + report.totals.steno + report.totals.word + report.totals.excel;
+  const steno = showSteno ? report.totals.steno : 0;
+  const tracks = report.tracks.filter((track) => showSteno || !track.key.startsWith("steno"));
+  const totalTests = report.totals.typing + steno + report.totals.word + report.totals.excel;
   const practisedShare = Math.round((report.activeDays / report.daysSinceJoining) * 100);
   const daysAway = report.daysSinceLastPractice;
   const stat = (label: string, value: string | number, note?: string) => <div className="rounded-xl bg-slate-50 p-3">
@@ -34,7 +37,7 @@ export function ProgressReport({ report, studentView = true }: { report: Journey
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       {stat("Days practised", report.activeDays, `${practisedShare}% of days since joining`)}
       {stat("Current streak", `${report.currentStreak} day${report.currentStreak === 1 ? "" : "s"}`, `Longest: ${report.longestStreak} day${report.longestStreak === 1 ? "" : "s"}`)}
-      {stat("Tests taken", totalTests, [report.totals.typing && `${report.totals.typing} typing`, report.totals.steno && `${report.totals.steno} steno`, report.totals.word && `${report.totals.word} Word`, report.totals.excel && `${report.totals.excel} Excel`].filter(Boolean).join(" · ") || "Start with any test")}
+      {stat("Tests taken", totalTests, [report.totals.typing && `${report.totals.typing} typing`, steno && `${steno} steno`, report.totals.word && `${report.totals.word} Word`, report.totals.excel && `${report.totals.excel} Excel`].filter(Boolean).join(" · ") || "Start with any test")}
       {stat("Tests per practice day", report.activeDays ? Math.round((totalTests / report.activeDays) * 10) / 10 : 0)}
     </div>
 
@@ -47,12 +50,12 @@ export function ProgressReport({ report, studentView = true }: { report: Journey
       <p className="mt-1 flex justify-between text-xs text-slate-500"><span>{longDate(report.last30[0].day)}</span><span>Today</span></p>
     </div>
 
-    {(report.tracks.length > 0 || report.efficiency.length > 0) && <div className="mt-5 overflow-x-auto">
+    {(tracks.length > 0 || report.efficiency.length > 0) && <div className="mt-5 overflow-x-auto">
       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">First tests → latest tests (average of 3)</p>
       <table className="mt-2 w-full min-w-[560px] text-left text-sm">
         <thead><tr className="border-b text-xs uppercase text-slate-500"><th className="py-2 pr-3">Section</th><th className="pr-3">Tests</th><th className="pr-3">Net speed</th><th className="pr-3">Accuracy / marks</th><th>Best</th></tr></thead>
         <tbody>
-          {report.tracks.map((track) => <tr key={track.key} className="border-b last:border-0">
+          {tracks.map((track) => <tr key={track.key} className="border-b last:border-0">
             <td className="py-2 pr-3 font-bold">{track.label}</td><td className="pr-3">{track.tests}</td>
             <td className="pr-3"><Change from={track.firstNet} to={track.latestNet} unit=" wpm" /></td>
             <td className="pr-3"><Change from={track.firstAccuracy} to={track.latestAccuracy} unit="%" /></td>
@@ -71,9 +74,9 @@ export function ProgressReport({ report, studentView = true }: { report: Journey
     <div className="mt-5 overflow-x-auto">
       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Month by month</p>
       <table className="mt-2 w-full min-w-[640px] text-left text-sm">
-        <thead><tr className="border-b text-xs uppercase text-slate-500"><th className="py-2 pr-3">Month</th><th className="pr-3">Days practised</th><th className="pr-3">Typing</th><th className="pr-3">Steno</th><th className="pr-3">Word / Excel</th><th className="pr-3">Avg net speed</th><th className="pr-3">Avg accuracy</th><th>Avg Word/Excel marks</th></tr></thead>
+        <thead><tr className="border-b text-xs uppercase text-slate-500"><th className="py-2 pr-3">Month</th><th className="pr-3">Days practised</th><th className="pr-3">Typing</th>{showSteno && <th className="pr-3">Steno</th>}<th className="pr-3">Word / Excel</th><th className="pr-3">Avg net speed</th><th className="pr-3">Avg accuracy</th><th>Avg Word/Excel marks</th></tr></thead>
         <tbody>{report.months.map((month) => <tr key={month.key} className={`border-b last:border-0 ${month.activeDays === 0 ? "text-slate-400" : ""}`}>
-          <td className="py-2 pr-3 font-bold">{month.label}</td><td className="pr-3">{month.activeDays}</td><td className="pr-3">{month.typing}</td><td className="pr-3">{month.steno}</td><td className="pr-3">{month.efficiency}</td>
+          <td className="py-2 pr-3 font-bold">{month.label}</td><td className="pr-3">{month.activeDays}</td><td className="pr-3">{month.typing}</td>{showSteno && <td className="pr-3">{month.steno}</td>}<td className="pr-3">{month.efficiency}</td>
           <td className="pr-3">{month.avgNet !== null ? `${month.avgNet} wpm` : "-"}</td><td className="pr-3">{month.avgAccuracy !== null ? `${month.avgAccuracy}%` : "-"}</td><td>{month.avgEfficiency !== null ? `${month.avgEfficiency}%` : "-"}</td>
         </tr>)}</tbody>
       </table>

@@ -309,3 +309,17 @@ export async function setStudentPassword(_: StudentActionState, formData: FormDa
   }
   return { error: `Could not set the password: ${rpcError.message}` };
 }
+
+// "Steno student" tick (owner, 6 Dec 2026): the steno parts of My Improvement Plan are shown to steno students only --
+// a Stenography plan, this tick, or 3+ steno tests (migration 202612061800).
+export async function setStenoStudent(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId") ?? "");
+  const steno = formData.get("steno") === "true";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_steno_student", { p_student_id: studentId, p_steno: steno });
+  if (error) return { error: error.message.includes("admin_set_steno_student") ? "Apply migration 202612061800 first." : error.message };
+  revalidatePath(`/admin/students/${studentId}`);
+  revalidatePath(`/admin/students/${studentId}/plan`);
+  return { success: steno ? "Ticked as a steno student." : "Steno student tick removed." };
+}

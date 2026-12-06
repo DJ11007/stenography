@@ -27,10 +27,11 @@ export type AttemptSummary = {
   wrong: number;
   half: number;
   pairs: MistakePair[];
+  missed: string[]; // passage words left out in the middle (not the untyped ending)
   detailed: boolean; // false = only the score line is kept (older than the latest 5 tests)
 };
 
-type Entry = { status?: string };
+type Entry = { status?: string; original?: string };
 type Row = {
   id: string; submitted_at: string; title: string | null; language: string | null; mode: string | null; input: string | null;
   required_wpm: string | number | null; required_accuracy: string | number | null; duration: string | number | null;
@@ -60,7 +61,7 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
       } as const;
       if (!Array.isArray(row.entries)) {
         if (base.netWpm === null && base.accuracy === null) return null;
-        return { ...base, passageWords: num(row.passageWordCount) ?? 0, notTyped: 0, missing: 0, wrong: num(row.fullErrors) ?? 0, half: num(row.halfErrors) ?? 0, pairs: [], detailed: false };
+        return { ...base, passageWords: num(row.passageWordCount) ?? 0, notTyped: 0, missing: 0, wrong: num(row.fullErrors) ?? 0, half: num(row.halfErrors) ?? 0, pairs: [], missed: [], detailed: false };
       }
       const entries = row.entries as Entry[];
       const count = (status: string) => entries.filter((entry) => entry.status === status).length;
@@ -68,9 +69,22 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
         ...base,
         passageWords: entries.filter((entry) => entry.status !== "extra" && entry.status !== "repeated").length,
         notTyped: count("remaining"), missing: count("missing"), wrong: count("substituted"), half: count("half-error"),
-        pairs: mistakePairsFromResult({ score: { analysis: { entries } } }, language), detailed: true,
+        pairs: mistakePairsFromResult({ score: { analysis: { entries } } }, language),
+        missed: entries.filter((entry) => entry.status === "missing" && entry.original?.trim()).map((entry) => entry.original!.trim()), detailed: true,
       };
     }).filter((attempt): attempt is AttemptSummary => attempt !== null);
+  } catch {
+    return null;
+  }
+}
+
+/** Steno student (migration 202612061800): a Stenography plan, the admin's "Steno student" tick, or 3+ steno tests.
+ *  null when the database can't tell (migration not applied yet). */
+export async function isStenoStudent(studentId?: string): Promise<boolean | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("is_steno_student", studentId ? { p_student_id: studentId } : {});
+    return error ? null : data === true;
   } catch {
     return null;
   }
