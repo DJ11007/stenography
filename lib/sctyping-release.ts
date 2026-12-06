@@ -3,15 +3,15 @@
 // bump it in the same commit that replaces the installer -- never before, or apps would be told
 // to update to a version that isn't downloadable yet.
 export const SCTYPING_LATEST = {
-  version: "0.1.35",
-  notes: "Typing and stenography marking fix: the last words you type are no longer matched far ahead in the passage (no more false omissions); clearer Double border in Word; Excel Test 16 Q8 COUNTIF fix.",
+  version: "0.1.36",
+  notes: "Sign in with your sctyping.com account. Plans by section (Typing, Stenography, Efficiency) with the same prices as the website, 5% off for 2 or more sections; each section opens until its own end date. Your plan end date is shown at the top, with a renew reminder.",
 } as const;
 
 // The Windows 7 / 8 installer carries Microsoft WebView2 109 (~120 MB; unused browser languages and Widevine left out), too big for the git repository (GitHub's
 // 100 MB file limit), so it is a GitHub release asset. Same app version as SCTYPING_LATEST.
 // Since 0.1.29 it is a 32-bit build, so the one installer runs on both 32-bit and 64-bit Windows 7 / 8.
 export const SCTYPING_WIN7 = {
-  version: "0.1.35",
-  url: "https://github.com/DJ11007/stenography/releases/download/sctyping-v0.1.35/SCTyping_0.1.35_Windows7-8-setup.exe",
+  version: "0.1.36",
+  url: "https://github.com/DJ11007/stenography/releases/download/sctyping-v0.1.36/SCTyping_0.1.36_Windows7-8-setup.exe",
   sizeMb: 122,
 } as const;
