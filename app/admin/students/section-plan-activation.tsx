@@ -49,7 +49,7 @@ export function SectionPlanActivation({ studentId, plans, status, history }: { s
             <label key={section} className="text-xs font-bold text-slate-600">{SECTION_LABELS[section]}
               <select name="planId" value={picked[section] ?? ""} onChange={(event) => setPicked({ ...picked, [section]: event.target.value })} className="input mt-1 block w-full">
                 <option value="">—</option>
-                {grouped[section].map((plan) => <option key={plan.id} value={plan.id}>{plan.title} · {daysLabel(plan.days)} · {rupees(plan.price)}{plan.is_published ? "" : " (hidden)"}</option>)}
+                {grouped[section].map((plan) => <option key={plan.id} value={plan.id}>{plan.title}{plan.title === daysLabel(plan.days) ? "" : ` · ${daysLabel(plan.days)}`} · {rupees(plan.price)}{plan.is_published ? "" : " (hidden)"}</option>)}
               </select>
             </label>
           ))}
