@@ -490,10 +490,13 @@ function FinalSubmit({ examId, sections, refresh, onDone }: { examId: string; se
 // The student's own result, once results are open: each part's marks (out of its maximum) and the total.
 function OwnResult({ examId, sections, practiceOf }: { examId: string; sections: LiveExamSectionState[]; practiceOf: string | null }) {
   const [marks, setMarks] = useState<Map<string, number | null> | null>(null);
+  const [attempts, setAttempts] = useState<Map<string, string>>(new Map());
   useEffect(() => {
     let cancelled = false;
-    void createClient().from("live_exam_section_attempts").select("section_id,marks").eq("exam_id", examId).then(({ data }) => {
-      if (!cancelled) setMarks(new Map((data ?? []).map((row) => [row.section_id as string, row.marks === null ? null : Number(row.marks)])));
+    void createClient().from("live_exam_section_attempts").select("section_id,marks,attempt_id").eq("exam_id", examId).then(({ data }) => {
+      if (cancelled) return;
+      setMarks(new Map((data ?? []).map((row) => [row.section_id as string, row.marks === null ? null : Number(row.marks)])));
+      setAttempts(new Map((data ?? []).map((row) => [row.section_id as string, row.attempt_id as string])));
     });
     return () => { cancelled = true; };
   }, [examId]);
@@ -512,7 +515,16 @@ function OwnResult({ examId, sections, practiceOf }: { examId: string; sections:
         <tbody>
           {sections.map((section) => {
             const mark = marks.get(section.id);
-            return <tr key={section.id} className="border-b"><td className="py-2 font-bold text-slate-800">{section.label}</td><td className="py-2 text-right">{mark === undefined ? "Not submitted" : mark === null ? "Being marked" : `${round(mark)} / ${section.maxMarks}`}</td></tr>;
+            // Word / Excel parts (owner, 6 Dec 2026): the student's own answer copy, and per question what is wrong and
+            // how it should be done (the same pages as a practice attempt's result).
+            const attemptId = section.kind !== "typing" ? attempts.get(section.id) : undefined;
+            const base = attemptId ? `/typing/${section.kind === "word" ? "word" : "excel"}-efficiency/results/${attemptId}` : null;
+            return <tr key={section.id} className="border-b align-top"><td className="py-2 font-bold text-slate-800">{section.label}
+              {base && typeof mark === "number" && <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-black">
+                <Link href={`${base}/document`} className="text-emerald-700 underline hover:text-emerald-900">Your answer copy →</Link>
+                <Link href={base} className="text-blue-700 underline hover:text-blue-900">What went wrong & how to do it →</Link>
+              </span>}
+            </td><td className="py-2 text-right">{mark === undefined ? "Not submitted" : mark === null ? "Being marked" : `${round(mark)} / ${section.maxMarks}`}</td></tr>;
           })}
           <tr><td className="py-2 text-base font-black">Total</td><td className="py-2 text-right text-base font-black">{round(total)} / {round(totalMax)}</td></tr>
         </tbody>
