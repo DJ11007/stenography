@@ -204,6 +204,23 @@ export async function setStudentAppAccess(_: StudentActionState, formData: FormD
   return { success: until ? `App unlocked until ${until.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}. The student signs in inside the app.` : "App access removed." };
 }
 
+// One click = the whole plan: website end date, modules, no free limits, and the app until the same date.
+// Renewing before the end adds the package's days to the current end. See migration 202612061100.
+export async function activateStudentPackage(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId") ?? "");
+  const packageId = String(formData.get("packageId") ?? "");
+  if (!packageId) return { error: "Pick a package." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_activate_package", { p_student_id: studentId, p_package_id: packageId });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/students");
+  revalidatePath(`/admin/students/${studentId}`);
+  const result = data as { package: string; days: number; new_end: string };
+  const end = new Date(result.new_end).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  return { success: `${result.package} activated (${result.days} days): website and app open until ${end}.` };
+}
+
 export async function resetStudentAppDevice(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
   await requireAdmin();
   const studentId = String(formData.get("studentId") ?? "");
