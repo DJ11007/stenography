@@ -39,18 +39,29 @@ subscribe to the YouTube channel. One Short = one section of the website.
 | Time | Screen | Voice |
 |---|---|---|
 | 0–3 s | Home page scrolling fast: typing → steno → Word → Excel → live exam result | "LDC, Stenographer, High Court, SSC — **typing से लेकर Excel तक सब कुछ एक ही website पर।**" |
-| 3–15 s | Home page top | "नमस्ते, मैं Samradhi Classes, Jaipur से। आज बताता हूँ **sctyping.com** आपको क्या-क्या देती है और आपको इससे क्यों जुड़ना चाहिए।" |
+| 3–15 s | Home page top | "नमस्ते, Samradhi Classes, Jaipur में आपका स्वागत है। आज जानिए **sctyping.com** आपको क्या-क्या देती है और आपको इससे क्यों जुड़ना चाहिए।" |
 | 15–35 s | Typing tests list, Hindi + English | "पहला — **Hindi और English typing tests**: SSC, Railway, High Court, RSMSSB, हर exam के pattern में। Kruti Dev और Unicode दोनों। Result बिल्कुल exam की तरह — full mistake, half mistake, net speed।" |
 | 35–55 s | Stenography dictation playing | "दूसरा — **Stenography**: Court, booklet और exam की dictations, अलग-अलग speed पर। सुनो, लिखो, type करो — marks अपने आप।" |
-| 55–80 s | Word test on screen, then Excel sheet | "तीसरा — **MS Word और Excel efficiency**: browser में ही Word 2013 और Excel 2013 जैसी screen। Test दो, marks तुरंत — और हर कटे नंबर की वजह भी।" |
+| 55–80 s | Word test on screen, then Excel sheet, then Formula Practice (red row + tip) | "तीसरा — **MS Word और Excel efficiency**: browser में ही Word 2013 और Excel 2013 जैसी screen। Test दो, marks तुरंत — और हर कटे नंबर की वजह भी। साथ में **Excel Formula Practice** — गलत row तुरंत लाल, और गलती क्या है वो भी।" |
 | 80–100 s | Live exam result table with ranks | "चौथा — **रोज़ live exam**: RSMSSB LDC pattern, Hindi + English + Word + Excel, 100 नंबर, सबके साथ rank।" |
 | 100–120 s | My Improvement Plan + progress report | "और पाँचवाँ — **My Improvement Plan**: आपकी अपनी गलतियों से बना plan, और join करने के दिन से आज तक की पूरी progress।" |
-| 120–140 s | Plans page: ₹5 demo highlighted | "शुरुआत **free tests** से करो। पूरा access चाहिए तो सिर्फ **₹5 में 1 दिन का demo**।" |
+| 120–140 s | Plans page (Courses): ₹5 demo highlighted | "शुरुआत **free tests** से करो। पूरा देखना है तो Typing, Steno या Efficiency — हर section का **सिर्फ ₹5 में 1 दिन का demo**।" |
 | 140–150 s | Closing | (same closing) |
 
-**TEXT:** "Typing ✔ Steno ✔ Word ✔ Excel ✔ Live Exam ✔" · "₹5 में 1 दिन full access"
+**TEXT:** "Typing ✔ Steno ✔ Word ✔ Excel ✔ Live Exam ✔" · "हर section: ₹5 में 1 दिन का demo"
 
 **Hashtags:** #sctyping #rssbldc2026 #typingtest #ldcexam #shorts
+
+**Recording checklist (Short 1)** — record in this order, one clip per line, then join them in CapCut:
+1. Sign in with a **student account** (the admin account is sent to the admin panel on /typing pages).
+2. Browser in phone size (F12 → device toolbar → 1080 × 1920). Close other tabs, zoom 100%.
+3. Clips: `sctyping.com` (scroll fast, then hold the top) → `/typing/exams` (Hindi + English lists) →
+   `/typing/practice/stenography` (play 5 s of a dictation) → `/typing/word-efficiency/english` (open a test) →
+   `/typing/excel-efficiency/english` (open a test) → `/typing/formula-practice/N` (wrong I2 → Check → red row + tip) →
+   `/live-exam-results` → `/typing/improve` (progress report) → `/courses` (₹5 demo) → home page + YouTube Subscribe.
+4. **Privacy:** the live exam results and any student list show real students' names — blur them in CapCut, or show
+   only the top of the table without names.
+5. Voice: record it separately in a quiet room (phone voice memo is fine), then match the clips to it.
 
 ---
 
