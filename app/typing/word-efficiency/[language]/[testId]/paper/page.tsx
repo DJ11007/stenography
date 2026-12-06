@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { efficiencyPlanLock } from "../../../../_components/plan-locked";
 import { QuestionPaperSheet } from "@/components/efficiency/question-paper-sheet";
 import { loadQuestionPaper } from "@/lib/question-paper";
 
@@ -19,5 +20,7 @@ export default async function WordQuestionPaperPage({ params }: Props) {
   const route = await params;
   const paper = await loadQuestionPaper("word", route.language, route.testId);
   if (!paper) notFound();
+  const planLock = await efficiencyPlanLock("word", route.testId, route.language);
+  if (planLock) return planLock;
   return <QuestionPaperSheet paper={paper} backHref={`/typing/word-efficiency/${route.language}/${route.testId}/instructions`} />;
 }

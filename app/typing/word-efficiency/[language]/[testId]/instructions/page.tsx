@@ -5,6 +5,7 @@ import{SafeInstructions}from"../../../_components/safe-instructions";
 import{formatWordDuration,type WordLanguage}from"@/lib/word-efficiency";
 import{getPublishedWordTest}from"@/lib/word-efficiency-server";
 import{StudentTestLaunch}from"./student-test-launch";
+import{efficiencyPlanLock}from"../../../../_components/plan-locked";
 import{QuestionPaperDownload}from"@/components/efficiency/question-paper-download";
 import{questionPaperReady}from"@/lib/question-paper";
 
@@ -14,6 +15,7 @@ export default async function WordInstructionsPage({params,searchParams}:{params
  const route=await params;const query=await searchParams;const language:WordLanguage=route.language==="hindi"?"Hindi":route.language==="english"?"English":notFound();const item=await getPublishedWordTest(language,route.testId);if(!item)notFound();const{test,version}=item;// Opened from the Live Test page (?live=1) it is the live attempt: its set (first) duration for everyone. From the
  // Efficiency section the same test is practice, any time, with the duration choice.
  const live=Boolean(test.is_live)&&query.live==="1";
+ const planLock=await efficiencyPlanLock("word",test.id,route.language,live);if(planLock)return planLock;
  const selected=Number(query.duration);const duration=!live&&version.duration_options.includes(selected)?selected:version.duration_options[0];const hasPdf=version.delivery_pdf&&Boolean(version.pdf_path);
  // The printable question paper (admin turns it on per test); not offered for the live attempt.
  const paperReady=!live&&await questionPaperReady("word",test.id);

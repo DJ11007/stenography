@@ -8,6 +8,7 @@ const groups = [
     description: "Everything about who is testing and how they're doing.",
     items: [
       ["/admin/students", "Students", "See every student's profile, contact details, test results, and access controls; unblock sign-in issues.", "People →"],
+      ["/admin/plans", "Plans & amounts", "Typing, Stenography and Efficiency plans by days with their amounts -- shown on the Courses page and in the SCTyping app. Activate a student's plan on their Students page.", "Plans →"],
       ["/admin/track", "Track", "Live daily activity tracker: who tested today, scores, validity, and access status at a glance.", "Activity →"],
       ["/admin/recovery-requests", "Account Recovery Requests", "Review students locked out of both email and phone; confirm identity yourself, then approve or reject.", "Review →"],
     ],

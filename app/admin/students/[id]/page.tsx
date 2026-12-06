@@ -7,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { StudentActionButtons } from "../student-action-buttons";
 import { StudentAccessControls } from "../student-access-controls";
 import { AppAccessControls } from "../app-access-controls";
-import { PackageActivation, type PackageActivationRow, type PackageOption } from "../package-activation";
+import { SectionPlanActivation, type PlanPurchaseRow } from "../section-plan-activation";
+import type { SectionPlan, SectionPlanStatus } from "@/lib/section-plans";
 import { AccessStatusBadge, validityLabel, type StudentAccessStatus } from "../access-status-badge";
 import { BackButton } from "../../../_components/back-button";
 import { StudentPhotoUpload } from "@/components/student-photo-upload";
@@ -41,11 +42,12 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   const { data: appAccount } = await supabase.from("app_accounts").select("access_until,bound_at,last_seen_at").eq("user_id", id).maybeSingle();
   // Same: before migration 202612061000 the Formula Practice box shows no progress.
   const { data: formulaRows } = await supabase.from("formula_practice_progress").select("question_id,tries,solved_at").eq("student_id", id);
-  // Before migration 202612061100 the history is just empty (the Activate button then shows the database error).
-  // course_packages has no read policy: the admin list RPC is the way in (hidden packages included, so a teacher can
-  // keep an unlisted offline plan).
-  const { data: packages } = await supabase.rpc("admin_list_course_packages");
-  const { data: activations } = await supabase.from("package_activations").select("id,package_title,days,new_end,created_at").eq("student_id", id).order("created_at", { ascending: false }).limit(10);
+  // Section plans (migration 202612061200; before it the box shows no plans).
+  const [{ data: sectionPlans }, { data: planStatus }, { data: purchases }] = await Promise.all([
+    supabase.from("section_plans").select("*"),
+    supabase.rpc("student_plan_status", { p_student_id: id }),
+    supabase.from("plan_purchases").select("id,items,total,discount,net,created_at").eq("student_id", id).order("created_at", { ascending: false }).limit(10),
+  ]);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6">
@@ -78,7 +80,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             <StudentPhotoUpload studentId={student.id} photoUrl={await studentPhotoUrl(supabase, student.id)} initials={(student.full_name || "S").split(/\s+/u).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join("") || "S"} />
           </div>
           <div className="mt-5">
-            <PackageActivation studentId={student.id} packages={(packages ?? []) as PackageOption[]} history={(activations ?? []) as PackageActivationRow[]} validityEnd={access?.validity_expires_at ?? null} />
+            <SectionPlanActivation studentId={student.id} plans={(sectionPlans ?? []) as SectionPlan[]} status={(planStatus ?? []) as SectionPlanStatus[]} history={(purchases ?? []) as PlanPurchaseRow[]} />
           </div>
           <div className="mt-5">
             <AppAccessControls studentId={student.id} accessUntil={appAccount?.access_until ?? null} boundAt={appAccount?.bound_at ?? null} lastSeenAt={appAccount?.last_seen_at ?? null} />

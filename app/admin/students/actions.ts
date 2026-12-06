@@ -204,21 +204,30 @@ export async function setStudentAppAccess(_: StudentActionState, formData: FormD
   return { success: until ? `App unlocked until ${until.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}. The student signs in inside the app.` : "App access removed." };
 }
 
-// One click = the whole plan: website end date, modules, no free limits, and the app until the same date.
-// Renewing before the end adds the package's days to the current end. See migration 202612061100.
-export async function activateStudentPackage(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+// Section plans the student paid for (one per section). Migration 202612061200.
+export async function activateStudentPlans(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
   await requireAdmin();
   const studentId = String(formData.get("studentId") ?? "");
-  const packageId = String(formData.get("packageId") ?? "");
-  if (!packageId) return { error: "Pick a package." };
+  const planIds = formData.getAll("planId").map(String).filter(Boolean);
+  if (!planIds.length) return { error: "Pick at least one plan." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_activate_package", { p_student_id: studentId, p_package_id: packageId });
+  const { data, error } = await supabase.rpc("admin_activate_section_plans", { p_student_id: studentId, p_plan_ids: planIds, p_note: String(formData.get("note") ?? "") });
   if (error) return { error: error.message };
   revalidatePath("/admin/students");
   revalidatePath(`/admin/students/${studentId}`);
-  const result = data as { package: string; days: number; new_end: string };
-  const end = new Date(result.new_end).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-  return { success: `${result.package} activated (${result.days} days): website and app open until ${end}.` };
+  const result = data as { net: number; items: { section: string; title: string; new_end: string }[] };
+  const show = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  return { success: `Activated (net ₹${result.net}): ${result.items.map((i) => `${i.section} ${i.title} until ${show(i.new_end)}`).join("; ")}.` };
+}
+
+export async function endStudentSectionPlan(_: StudentActionState, formData: FormData): Promise<StudentActionState> {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_end_section_plan", { p_student_id: studentId, p_section: String(formData.get("section") ?? "") });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: "Plan ended." };
 }
 
 export async function resetStudentAppDevice(_: StudentActionState, formData: FormData): Promise<StudentActionState> {

@@ -9,6 +9,7 @@ import { sortExamCategoryNavigatorItems } from "@/lib/exam-category-navigator";
 import { ConfigurableTypingExam, type PracticeNavigation } from "../../_components/configurable-typing-exam";
 import { TypingBrandHeader } from "../../_components/typing-brand";
 import { FreePracticeLimitPaywall } from "./free-limit-paywall";
+import { PlanLocked, allowedTestIds } from "../../_components/plan-locked";
 
 type Params = { input?: string; test?: string; sort?: string; exam?: string };
 
@@ -51,6 +52,11 @@ export async function PracticeNavigator({ mode = "practice", language, params, r
   const items = sortExamCategoryNavigatorItems(await getPracticeSelector({ mode, language, inputSystemId, sort }), sort === "oldest" ? "ascending" : "descending");
 
   if (!items.length) return <main className="min-h-screen bg-slate-100"><TypingBrandHeader/><section className="mx-auto flex max-w-4xl flex-col items-center px-4 py-16 text-center"><div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-xl sm:p-12"><span className="text-5xl" aria-hidden>⌨</span><h1 className="mt-5 text-3xl font-black text-slate-900">No compatible tests yet</h1><p className="mx-auto mt-3 max-w-xl text-slate-600">No compatible published {language.toLowerCase()} {mode} tests are currently available.</p><Link href="/typing/practice" className="mt-7 inline-flex rounded-xl bg-blue-700 px-5 py-3 font-black text-white">Back to Practice Categories</Link></div></section></main>;
+
+  // Section plans: a new student without a Stenography plan has only the first dictation of each group open.
+  const stenoAllowed = mode === "stenography" ? await allowedTestIds(supabase, "steno", items.map((item) => item.id)) : null;
+  const locked = (id: string) => Boolean(stenoAllowed && !stenoAllowed.has(id));
+  const anyLocked = items.some((item) => locked(item.id));
 
   // Stenography: the exam the student is practising for stays with them from test to test (Previous / Next).
   const stenoExam = mode === "stenography" && params.exam && STENOGRAPHY_CATEGORIES.some((category) => category.slug === params.exam) ? params.exam : undefined;
@@ -96,15 +102,16 @@ export async function PracticeNavigator({ mode = "practice", language, params, r
               <Link href={sortHref("oldest")} aria-pressed={sort === "oldest"} className={`px-4 py-1.5 ${sort === "oldest" ? "bg-blue-700 text-white" : "text-slate-600"}`}>Oldest</Link>
             </div>
           </div>
+          {anyLocked && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">🔒 Free: the first dictation of each group. <Link href="/courses" className="underline">Buy a Stenography plan</Link> to open all (₹5 for a 1-day demo).</p>}
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item) => (
               <Link key={item.id} href={queryFor(item.slug)} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-sm font-black text-white">{serialFor(item.title, item.index)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-black text-slate-800">{item.title}</span>
-                  <span className="block text-xs text-slate-600">{Math.max(1, Math.round(item.durationSeconds / 60))} min</span>
+                  <span className="block text-xs text-slate-600">{Math.max(1, Math.round(item.durationSeconds / 60))} min{anyLocked && !locked(item.id) ? " · Free" : ""}</span>
                 </span>
-                <span aria-hidden="true" className="text-xl font-black text-slate-300">→</span>
+                <span aria-hidden="true" className="text-xl font-black text-slate-300">{locked(item.id) ? "🔒" : "→"}</span>
               </Link>
             ))}
           </div>
@@ -115,6 +122,7 @@ export async function PracticeNavigator({ mode = "practice", language, params, r
 
   const { selectedIndex, selected } = resolvePracticeSelection(items, params.test);
   if (params.test !== selected.slug) redirect(queryFor(selected.slug));
+  if (locked(selected.id)) return <PlanLocked section="Stenography" backHref={`/typing/practice/${language === "Hindi" ? "hindi" : "english"}-stenography`} backLabel="All dictations" detail="The first dictation of each group is free." />;
 
   const navigation: PracticeNavigation = {
     currentIndex: selectedIndex,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { efficiencyPlanLock } from "../../../../_components/plan-locked";
 import { TypingBrandHeader } from "../../../../_components/typing-brand";
 import { SafeInstructions } from "../../../../word-efficiency/_components/safe-instructions";
 import { formatExcelDuration, type ExcelLanguage } from "@/lib/excel-efficiency";
@@ -21,6 +22,8 @@ export default async function ExcelInstructionsPage({ params, searchParams }: { 
   // Opened from the Live Test page (?live=1) it is the live attempt: its set (first) duration. From the Efficiency
   // section the same test is practice, any time, with the duration choice.
   const live = Boolean(test.is_live) && query.live === "1";
+  const planLock = await efficiencyPlanLock("excel", test.id, route.language, live);
+  if (planLock) return planLock;
   const hasPdf = Boolean(version.delivery_pdf && version.pdf_path);
   // The printable question paper (admin turns it on per test); not offered for the live attempt.
   const paperReady = !live && await questionPaperReady("excel", test.id);
