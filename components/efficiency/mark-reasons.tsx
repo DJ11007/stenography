@@ -39,7 +39,8 @@ function withBold(text: string): ReactNode[] {
     part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : <span key={index}>{part}</span>);
 }
 
-// The page's one-line note when the reasons exist but are held back (a live exam is still open for others).
+// The page's one-line note when the reasons exist but are held back (a live exam whose result is not open for this
+// student yet: a part still to hand in -- migration 202612061900).
 export function MarkReasonsLater() {
-  return <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Where your marks were cut, and how to do each question, is shown once this live exam has closed for all students. / सभी छात्रों के लिए लाइव टेस्ट बंद होने के बाद यहाँ दिखेगा कि किस प्रश्न में नंबर क्यों कटे और सही तरीका क्या है।</p>;
+  return <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Where your marks were cut, and how to do each question, is shown once your live exam result opens (all parts submitted). / सभी भाग जमा होने पर जब आपका रिज़ल्ट खुलेगा, तब यहाँ दिखेगा कि किस प्रश्न में नंबर क्यों कटे और सही तरीका क्या है।</p>;
 }

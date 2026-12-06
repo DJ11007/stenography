@@ -6,7 +6,7 @@ import { MarkReasons } from "./mark-reasons";
 // Under the question bar of a student's own answer copy (Word / Excel "View your answer", owner 6 Dec 2026): for the
 // question picked, the marks it got and -- when it lost marks -- what is wrong in this copy and how it should be done,
 // so the student reads the mistake right beside their own document or sheet. Live exam attempts get this once the
-// exam has closed for every student (the database holds the reasons back until then: reasons = null).
+// student's own result opens -- every part handed in (migration 202612061900; reasons = null until then).
 export type QuestionMarks = { number: number; awarded: number | null; maximum: number };
 
 export function AnswerMistakes({ kind, number, marks, reasons }: { kind: "word" | "excel"; number: number | undefined; marks: Map<number, QuestionMarks>; reasons: Map<number, QuestionReasons> | null }) {
@@ -22,7 +22,7 @@ export function AnswerMistakes({ kind, number, marks, reasons }: { kind: "word" 
           : <span className={full ? "text-emerald-700" : mark.awarded > 0 ? "text-amber-700" : "text-rose-700"}>{mark.awarded} / {mark.maximum} marks{full ? " -- all correct ✔" : ""}</span>}
       </p>
       {!full && mark?.awarded != null && (reason ? <MarkReasons kind={kind} reasons={reason} />
-        : reasons === null ? <p className="mt-1 text-xs font-bold text-amber-800">What is wrong here, and how to do it, shows once this live exam has closed for all students. / लाइव टेस्ट सबके लिए बंद होने के बाद यहाँ दिखेगा कि क्या गलत है और सही तरीका क्या है।</p>
+        : reasons === null ? <p className="mt-1 text-xs font-bold text-amber-800">What is wrong here, and how to do it, shows once your live exam result opens (all parts submitted). / सभी भाग जमा होने पर जब आपका रिज़ल्ट खुलेगा, तब यहाँ दिखेगा कि क्या गलत है और सही तरीका क्या है।</p>
         : <p className="mt-1 text-xs text-slate-600">Compare your work with the question above.</p>)}
     </div>
   );
