@@ -65,12 +65,25 @@ subscribe to the YouTube channel. One Short = one section of the website.
 
 ---
 
-## Short 2 – Hindi + English Typing Test (exam जैसा, ~1:45)
+## Short 2 – Hindi + English Typing Test (exam जैसा, ~1:06) — made 6 Dec 2026
 
 **Title:** Exam वाला Typing Test घर पर! Hindi Kruti Dev + English | SSC, High Court, LDC | sctyping.com #shorts
 
-| Time | Screen | Voice |
-|---|---|---|
+| Screen | Voice |
+|---|---|
+| Result: net speed, accuracy, full mistakes | "Exam में **कितने नंबर आएँगे** — test देते ही पता चल जाएगा।" |
+| /exams list (SSC, Railway, High Court, RSMSSB) | "sctyping.com पर हर exam का **अपना pattern** है — SSC, Railway, High Court, RSMSSB। Time, word limit, mistake के नियम — सब उसी exam जैसे।" |
+| Hindi test running in Kruti Dev | "Hindi में **Kruti Dev और Unicode**, दोनों में practice। Font और keyboard बिल्कुल exam जैसा।" |
+| Result: Combined Analysis (wrong word + right word) | "Test के बाद हर गलत शब्द के साथ सही शब्द दिखेगा — कौन सा **full mistake**, कौन सा **half**। Net speed और accuracy, exam के formula से।" |
+| "Practice My Errors" drill | "और **Practice My Errors** दबाओ — जो शब्द गलत हुए, वही दोबारा type करो, जब तक सही न हो जाएँ।" |
+| Sign-up page | "Free account बनाओ — **10 practice और 10 exam tests बिल्कुल free।**" (new-student default limits, 6 Dec 2026) |
+| Closing | (same closing) |
+
+**TEXT:** "हर exam का अपना pattern" · "Kruti Dev + Unicode" · "10 + 10 tests FREE"
+
+**Hashtags:** #hinditypingtest #krutidev #ssctyping #highcourtldc #shorts
+
+---|---|---|
 | 0–3 s | Result page: net speed + full/half mistakes in colour | "Exam में **कितने नंबर आएँगे** — test देते ही पता चल जाएगा।" |
 | 3–20 s | Exam list: SSC, Railway, High Court, RSMSSB | "sctyping.com पर हर exam का **अपना pattern** है — time, word limit, mistake के नियम, सब उसी exam जैसे।" |
 | 20–40 s | Hindi test running in Kruti Dev | "**Hindi Kruti Dev और Unicode**, दोनों में practice। Font और keyboard बिल्कुल exam जैसा।" |
