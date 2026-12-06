@@ -174,7 +174,10 @@ export function LiveExamRoom({ initial, instructions, candidate, preview, practi
     setLoggedIn(true);
     return null;
   };
-  if (!loggedIn) return <ExamLogin badge={badge} title={state.title}startsAt={state.startsAt} availableUntil={state.availableUntil} instructions={instructions} candidate={candidate} preview={preview} onLogin={handleLogin} />;
+  // Every part already handed in: nothing left to start, so the result opens without the exam login again (owner,
+  // 6 Dec 2026 -- students come back here for their result and answer copies).
+  const allSubmitted = state.sections.length > 0 && state.sections.every((section) => section.submitted);
+  if (!loggedIn && !allSubmitted) return <ExamLogin badge={badge} title={state.title}startsAt={state.startsAt} availableUntil={state.availableUntil} instructions={instructions} candidate={candidate} preview={preview} onLogin={handleLogin} />;
 
   const running = phase.kind === "section" ? phase.section.label : phase.kind === "gap" ? "Break" : phase.kind === "waiting" ? "Not started" : "Completed";
   return (

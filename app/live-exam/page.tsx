@@ -14,8 +14,7 @@ type Row = { id: string; title: string; pattern: string; starts_at: string; avai
 // ended. An exam with available_until set (the newer per-student-clock mode -- see
 // supabase/migrations/202611141500_live_exam_per_student_window.sql) stays "open" for any student who
 // hasn't yet completed it until that admin-set date, regardless of the pattern's own fixed length; a
-// student who has already completed every section of an exam never sees it again here (they check their
-// result on the separate results page instead).
+// student who has already completed every section of an exam finds it under "My results" instead.
 export default async function LiveExamListPage() {
   const user = await requireUser();
   const supabase = await createClient();
@@ -33,10 +32,14 @@ export default async function LiveExamListPage() {
       const completed = sectionCount > 0 && (attemptCountByExam.get(exam.id) ?? 0) >= sectionCount;
       return { ...exam, legacyEndsAt: new Date(new Date(exam.starts_at).getTime() + lengthMs).toISOString(), minutes: Math.round(lengthMs / 60000), completed };
     })
-    .filter((exam) => !exam.completed);
+    ;
+  // Exams this student finished: listed under "My results" (owner, 6 Dec 2026 -- a finished exam vanished from this
+  // page, so there was no way back to its result and the Word / Excel answer copies).
+  const finished = exams.filter((exam) => exam.completed).reverse().slice(0, 20);
   const nowIso = new Date().toISOString();
   const isOpen = (exam: (typeof exams)[number]) => (exam.available_until ? exam.available_until >= nowIso : exam.legacyEndsAt >= nowIso);
-  const open = exams.filter(isOpen), ended = exams.filter((exam) => !isOpen(exam)).reverse().slice(0, 10);
+  const notDone = exams.filter((exam) => !exam.completed);
+  const open = notDone.filter(isOpen), ended = notDone.filter((exam) => !isOpen(exam)).reverse().slice(0, 10);
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10">
       <div className="mx-auto max-w-3xl">
@@ -67,6 +70,14 @@ export default async function LiveExamListPage() {
             </li>
           ))}
         </ul>
+        {finished.length > 0 && <section className="mt-8">
+          <h2 className="text-lg font-black text-slate-800">My results <span className="text-sm font-bold text-slate-500">/ मेरे परिणाम</span></h2>
+          <p className="text-sm text-slate-600">Exams you finished: your marks, your Word and Excel answer copies, and what went wrong with how to do it.</p>
+          <ul className="mt-3 grid gap-2">{finished.map((exam) => <li key={exam.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
+            <span className="min-w-0 flex-1 text-sm text-slate-700"><span className="font-black text-slate-900">{exam.title}</span> · {formatIST(exam.starts_at)}</span>
+            <Link href={`/live-exam/${exam.id}`} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-black text-white hover:bg-emerald-800">View my result →</Link>
+          </li>)}</ul>
+        </section>}
         <RssbMockInfo />
         {ended.length > 0 && <>
           <h2 className="mt-10 text-lg font-black text-slate-800">Ended</h2>
