@@ -112,6 +112,8 @@ export default async function AdminLiveExamsPage({ searchParams }: { searchParam
 // The exam's results so far: one row per student, each section's marks and the total, with the download.
 async function ExamResults({ examId }: { examId: string }) {
   const supabase = await createClient();
+  // Word / Excel parts whose time is over are handed in from their last autosave first (migration 202612061400).
+  await supabase.rpc("hand_in_overdue_live_efficiency", { p_exam_id: examId });
   const [{ data: sections }, { data: rows, error }] = await Promise.all([
     supabase.from("live_exam_sections").select("label,max_marks").eq("exam_id", examId).order("seq"),
     supabase.rpc("admin_live_exam_results", { p_exam_id: examId }),

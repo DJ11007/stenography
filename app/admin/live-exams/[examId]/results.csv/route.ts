@@ -9,6 +9,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ examId: st
   await requireAdmin();
   const { examId } = await params;
   const supabase = await createClient();
+  // Word / Excel parts whose time is over are handed in from their last autosave first (migration 202612061400).
+  await supabase.rpc("hand_in_overdue_live_efficiency", { p_exam_id: examId });
   const [{ data: exam }, { data: sections }, { data: rows, error }] = await Promise.all([
     supabase.from("live_exams").select("title").eq("id", examId).maybeSingle(),
     supabase.from("live_exam_sections").select("label,max_marks").eq("exam_id", examId).order("seq"),

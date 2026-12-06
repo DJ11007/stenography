@@ -106,6 +106,9 @@ export async function getLiveExamsWithResults(): Promise<LiveExamWithResults[]> 
 
 export async function getLiveExamResults(test: string | null): Promise<LiveExamResultRow[]> {
   const supabase = await createClient();
+  // Word / Excel parts of the last 3 days' exams whose time is over are handed in from their last autosave first
+  // (migration 202612061400). Only here, not on the home page lists, to keep it to result-sheet views.
+  await supabase.rpc("hand_in_overdue_live_efficiency", { p_exam_id: null });
   const { data, error } = await supabase.rpc("public_live_exam_results", { p_test: test });
   if (error) { logRpcFailure("Live exam results listing failed", error); return []; }
   return (data ?? []) as LiveExamResultRow[];
