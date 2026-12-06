@@ -4,9 +4,10 @@ import { formulaPracticeAccess } from "@/lib/formula-practice-access";
 
 // The booklet PDF, only for students who may open Formula Practice (and the admin). It lives outside /public so
 // it cannot be downloaded by its address alone; next.config.ts traces it into the deployment.
-export async function GET(request: Request) {
+export async function GET() {
   const access = await formulaPracticeAccess();
-  if (access.state !== "ok") return Response.redirect(new URL("/typing/formula-practice", request.url), 303);
+  // A relative address: behind nginx, request.url is the server's own http://localhost:3000.
+  if (access.state !== "ok") return new Response(null, { status: 303, headers: { Location: "/typing/formula-practice" } });
   const file = await readFile(path.join(process.cwd(), "private", "formula-practice", "Samradhi-Excel-Formula-Sheet.pdf"));
   return new Response(new Uint8Array(file), {
     headers: {
