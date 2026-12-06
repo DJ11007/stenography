@@ -139,7 +139,7 @@ type SaveAction = (id: string, document: unknown) => Promise<{ ok: boolean; erro
 // (oneTimeSubmit false) and nothing is locked or sent to a results page.
 // memo: the sheet redraws only when its own props change, not on every redraw of the page around it (the exam
 // clock ticks, the Live Exam page). Redrawing the whole grid is the slow part of this workspace.
-export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, original, initialDocument, locked, autoSubmit = false, questionBar, mode = "attempt", autosaveAction, submitAction, submitLabel = "Submit", submitConfirmMessage = "Submit your final sheet? You cannot edit it afterward.", oneTimeSubmit = true, onReady, afterSubmit, submitTriggerRef }: { afterSubmit?: () => void; submitTriggerRef?: { current: (() => void) | null }; attemptId: string; original: ExcelDocument | ExcelDocumentV2; initialDocument?: ExcelDocument | ExcelDocumentV2 | null; locked: boolean; autoSubmit?: boolean; questionBar?: ReactNode; mode?: "attempt" | "authoring"; autosaveAction?: SaveAction; submitAction?: SaveAction; submitLabel?: string; submitConfirmMessage?: string | null; oneTimeSubmit?: boolean; onReady?: (document: ExcelDocument) => void }) {
+export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, original, initialDocument, locked, autoSubmit = false, questionBar, mode = "attempt", autosaveAction, submitAction, submitLabel = "Submit", submitConfirmMessage = "Submit your final sheet? You cannot edit it afterward.", oneTimeSubmit = true, onReady, afterSubmit, submitTriggerRef, goToRef, practiceMarks }: { afterSubmit?: () => void; submitTriggerRef?: { current: (() => void) | null }; goToRef?: { current: ((ref: string) => void) | null }; practiceMarks?: { target: string; bad: string | null } | null; attemptId: string; original: ExcelDocument | ExcelDocumentV2; initialDocument?: ExcelDocument | ExcelDocumentV2 | null; locked: boolean; autoSubmit?: boolean; questionBar?: ReactNode; mode?: "attempt" | "authoring"; autosaveAction?: SaveAction; submitAction?: SaveAction; submitLabel?: string; submitConfirmMessage?: string | null; oneTimeSubmit?: boolean; onReady?: (document: ExcelDocument) => void }) {
   const router = useRouter();
   const start = useMemo(() => toExcelDocumentV3(initialDocument) ?? toExcelDocumentV3(original)!, []); // eslint-disable-line react-hooks/exhaustive-deps -- the starting sheet only
   // The saved sheet never has fewer rows/columns than the starting sheet.
@@ -816,6 +816,12 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     submitTriggerRef.current = () => { if (editing) commitEdit(); setCheckSoon((n) => n + 1); };
     return () => { submitTriggerRef.current = null; };
   });
+  // Formula Practice: its "Go to row" button selects a cell, as the Name Box does.
+  useEffect(() => {
+    if (!goToRef) return;
+    goToRef.current = (ref: string) => { const rect = parseRange(ref); if (rect) { if (editing) commitEdit(); selectRect(rect); setNotice(null); focusGrid(); } };
+    return () => { goToRef.current = null; };
+  });
 
   useEffect(() => {
     if (!autoSubmit || submitted) return;
@@ -1432,6 +1438,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   // keystroke in it (even just clicking in, which focuses and preselects the text) repaint the entire grid.
   const [nameBoxStore] = useState(createTextStore);
   const [nameBoxEditing, setNameBoxEditing] = useState(false);
+  const practiceRect = useMemo(() => (practiceMarks ? parseRange(practiceMarks.target) : null), [practiceMarks]);
   const goToName = (text: string) => {
     // A1 and a1 are the same address, as in Excel: parseRange/parseRef already uppercase before matching.
     const named = Object.entries(sheet.definedNames ?? {}).find(([name]) => name.toUpperCase() === text.trim().toUpperCase())?.[1];
@@ -2129,9 +2136,11 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
                         (merged?.r1 ?? row) === selection.r1 && "inset 0 2px 0 #217346", (merged?.r2 ?? row) === selection.r2 && "inset 0 -2px 0 #217346",
                         (merged?.c1 ?? col) === selection.c1 && "inset 2px 0 0 #217346", (merged?.c2 ?? col) === selection.c2 && "inset -2px 0 0 #217346",
                       ].filter(Boolean) : [];
-                      const selectionShadow = [...edges, ...(inSelection && !isActive ? ["inset 0 0 0 200px rgba(70, 70, 70, 0.22)"] : [])].join(", ");
+                      // Formula Practice: the question's answer cells are tinted and the first wrong one is ringed in red.
+                      const practiceTarget = practiceRect && rectContains(practiceRect, row, col), practiceBad = practiceMarks?.bad === ref;
+                      const selectionShadow = [...edges, ...(practiceBad ? ["inset 0 0 0 2px #dc2626"] : []), ...(inSelection && !isActive ? ["inset 0 0 0 200px rgba(70, 70, 70, 0.22)"] : [])].join(", ");
                       const style: CSSProperties = {
-                        backgroundColor: fill ? `#${fill}` : fillPreview && rectContains(fillPreview, row, col) ? "#e2efda" : frozenRow || frozenCol ? "#ffffff" : undefined,
+                        backgroundColor: practiceBad ? "#fee2e2" : practiceTarget && !cell.fillColor ? "#fffbeb" : fill ? `#${fill}` : fillPreview && rectContains(fillPreview, row, col) ? "#e2efda" : frozenRow || frozenCol ? "#ffffff" : undefined,
                         boxShadow: selectionShadow || undefined,
                         borderRight: sheet.gridlines ? "1px solid #d4d4d4" : "1px solid transparent", borderBottom: sheet.gridlines ? "1px solid #d4d4d4" : "1px solid transparent",
                         ...borderCss(cell.border),

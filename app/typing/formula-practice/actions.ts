@@ -6,9 +6,9 @@ import type { SheetCells } from "@/lib/excel-formula";
 
 /** Saves the questions of a set the student has just got right. The sheet is checked again here, so progress is
  *  saved only for right answers; the database function checks the student's Efficiency access. The sheet itself is
- *  not stored (it stays in the student's browser). The admin's practice is not saved. */
-export async function saveFormulaPracticeSet(setId: string, cells: SheetCells, questionIds: string[], tries: Record<string, number>): Promise<{ saved: string[]; error?: string }> {
-  const set = typeof setId === "string" ? practiceSet(setId) : undefined;
+ *  not stored (it stays in the student's browser); seed says which sheet of an exam-style set it was (New sheet). The admin's practice is not saved. */
+export async function saveFormulaPracticeSet(setId: string, seed: number, cells: SheetCells, questionIds: string[], tries: Record<string, number>): Promise<{ saved: string[]; error?: string }> {
+  const set = typeof setId === "string" ? practiceSet(setId, Number(seed) || 0) : undefined;
   if (!set || !cells || typeof cells !== "object" || !Array.isArray(questionIds)) return { saved: [], error: "Unknown set" };
   const entries = Object.entries(cells);
   if (entries.length > 4000) return { saved: [], error: "Sheet too big" };

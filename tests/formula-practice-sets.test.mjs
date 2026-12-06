@@ -67,3 +67,36 @@ test("a column is right only when every row is", () => {
   sheet.E5 = { value: 0, formula: null };
   assert.ok(checkPracticeSet(set.questions, original, sheet).N1.ok, "typing over the data does not spoil the answers");
 });
+
+test("new sheets (other seeds) give fresh data and every model answer still works", async () => {
+  const { practiceSet } = await import("../lib/formula-practice-sets.ts");
+  for (const id of ["N", "P", "Q", "R"]) {
+    const first = practiceSet(id, 0);
+    for (let seed = 1; seed <= 60; seed++) {
+      const set = practiceSet(id, seed);
+      assert.notDeepEqual(set.document.cells.B3.value, undefined);
+      const original = originalCells(set), values = modelValues(original, set.questions);
+      for (const [ref, v] of Object.entries(values)) assert.ok(!(typeof v === "string" && v.startsWith("#")), `${id} seed ${seed} ${ref} = ${v}`);
+      const result = checkPracticeSet(set.questions, original, solved(set));
+      for (const q of set.questions) assert.ok(result[q.id].ok, `${id} seed ${seed} ${q.id}`);
+    }
+    assert.notEqual(practiceSet(id, 7).document.cells.B2.value + practiceSet(id, 7).document.cells.C2.value, first.document.cells.B2.value + first.document.cells.C2.value);
+  }
+});
+
+test("mistake tips name the usual mistakes", async () => {
+  const { mistakeTip } = await import("../lib/formula-practice-set-check.ts");
+  const set = practiceSets().find((s) => s.id === "N"), original = originalCells(set);
+  const sheet = { ...solved(set) };
+  for (let r = 2; r <= 41; r++) sheet[`M${r}`] = { value: null, formula: `=RANK(I${r},I${r}:I${r + 39})` };
+  const rank = checkPracticeSet(set.questions, original, sheet).N5;
+  assert.match(mistakeTip(rank, set.questions.find((q) => q.id === "N5")), /\$/);
+  sheet.P2 = { value: null, formula: "=MAX(I2:I40)" };
+  const short = checkPracticeSet(set.questions, original, { ...solved(set), P2: sheet.P2 }).N6;
+  if (!short.ok) assert.match(mistakeTip(short, set.questions.find((q) => q.id === "N6")) ?? "", /अधूरी/);
+  const salary = practiceSets().find((s) => s.id === "P"), so = originalCells(salary);
+  const v = checkPracticeSet(salary.questions, so, { ...solved(salary), O5: { value: null, formula: '=VLOOKUP("E1025",A2:B41,2)' } }).P10;
+  if (!v.ok) assert.match(mistakeTip(v, salary.questions.find((q) => q.id === "P10")) ?? "", /FALSE/);
+  const k = checkPracticeSet(set.questions, original, { ...solved(set), K2: { value: null, formula: '=IF(AND(E2>=33,F2>=33,G2>=33,H2>=33),"pass","fail")' } }).N3;
+  assert.match(mistakeTip(k, set.questions.find((q) => q.id === "N3")) ?? "", /capital/);
+});

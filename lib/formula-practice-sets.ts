@@ -38,15 +38,21 @@ const FIRST = ["Rahul", "Priya", "Amit", "Neha", "Suresh", "Kavita", "Manoj", "P
 const LAST = ["Sharma", "Meena", "Gupta", "Bairwa", "Saini", "Yadav", "Jat", "Verma", "Choudhary", "Jain", "Gurjar", "Singh", "Kumawat", "Agarwal", "Mali", "Rathore"];
 const CITIES = ["Jaipur", "Ajmer", "Kota", "Jodhpur", "Udaipur", "Bikaner", "Alwar", "Sikar"];
 const ROWS = 40, LAST_ROW = ROWS + 1;
-const names = (seed: number) => { const rnd = random(seed); return FIRST.map((f) => `${f} ${LAST[Math.floor(rnd() * LAST.length)]}`); };
+// A new sheet (seed > 0) also mixes the first names, so the rows look new; the first sheet (seed 0) stays as it was.
+const names = (base: number, seed: number) => {
+  const rnd = random(base + seed * 7919), first = [...FIRST];
+  if (seed > 0) for (let i = first.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [first[i], first[j]] = [first[j], first[i]]; }
+  return first.map((f) => `${f} ${LAST[Math.floor(rnd() * LAST.length)]}`);
+};
 
 // ---------- N: Marksheet ----------
-function marksheet(): PracticeSet {
+function marksheet(seed: number): PracticeSet {
   const b: Builder = { cells: {}, widths: { B: 130, J: 90, K: 70, O: 190, P: 110 } };
-  const rnd = random(11), list = names(11);
+  const rnd = random(11 + seed * 7919), list = names(11, seed);
   ["Roll No", "Name", "Gender", "City", "Hindi", "English", "Maths", "Science"].forEach((h, i) => head(b, `${"ABCDEFGH"[i]}1`, h));
   ["Total", "Percentage", "Result", "Grade", "Rank"].forEach((h, i) => head(b, `${"IJKLM"[i]}1`, h, ANSWER_FILL));
-  const mark = () => 20 + Math.floor(rnd() * 81);
+  // New sheets spread marks over 20-92 (the first sheet keeps its marks, capped at 92 below).
+  const mark = () => (seed ? 20 + Math.floor(rnd() * 73) : 20 + Math.floor(rnd() * 81));
   for (let i = 0; i < ROWS; i++) {
     const r = i + 2;
     put(b, `A${r}`, 1001 + i); put(b, `B${r}`, list[i]); put(b, `C${r}`, i % 2 ? "F" : "M"); put(b, `D${r}`, CITIES[Math.floor(rnd() * CITIES.length)]);
@@ -70,16 +76,17 @@ function marksheet(): PracticeSet {
 }
 
 // ---------- P: Salary sheet ----------
-function salary(): PracticeSet {
+function salary(seed: number): PracticeSet {
   const b: Builder = { cells: {}, widths: { B: 130, C: 90, F: 95, I: 95, K: 95, N: 230, O: 110 } };
-  const rnd = random(23), list = names(23);
+  const rnd = random(23 + seed * 7919), list = names(23, seed);
   ["Emp ID", "Name", "Department", "Post", "Basic Pay", "Joining Date"].forEach((h, i) => head(b, `${"ABCDEF"[i]}1`, h));
   ["DA", "HRA", "Gross Salary", "PF", "Net Salary", "Experience"].forEach((h, i) => head(b, `${"GHIJKL"[i]}1`, h, ANSWER_FILL));
   const depts = ["Accounts", "Sales", "HR", "IT"], posts = ["Clerk", "Officer", "Manager"];
   for (let i = 0; i < ROWS; i++) {
-    const r = i + 2, post = posts[i % 7 === 0 ? 2 : Math.floor(rnd() * 2)];
+    // Row 2 is always a Sales Officer (so the AVERAGEIFS question always has someone to average); every 7th is a Manager.
+    const r = i + 2, post = i === 0 ? "Officer" : posts[i % 7 === 0 ? 2 : Math.floor(rnd() * 2)];
     const basic = (post === "Manager" ? 45000 : post === "Officer" ? 28000 : 16000) + Math.floor(rnd() * 20) * 500;
-    put(b, `A${r}`, `E${1001 + i}`); put(b, `B${r}`, list[i]); put(b, `C${r}`, depts[Math.floor(rnd() * depts.length)]); put(b, `D${r}`, post);
+    put(b, `A${r}`, `E${1001 + i}`); put(b, `B${r}`, list[i]); put(b, `C${r}`, i === 0 ? "Sales" : depts[Math.floor(rnd() * depts.length)]); put(b, `D${r}`, post);
     put(b, `E${r}`, basic);
     put(b, `F${r}`, serial(1 + Math.floor(rnd() * 28), 1 + Math.floor(rnd() * 12), 2008 + Math.floor(rnd() * 17)), { numberFormat: "ShortDate" });
   }
@@ -101,9 +108,9 @@ function salary(): PracticeSet {
 }
 
 // ---------- Q: Electricity bill ----------
-function electricity(): PracticeSet {
+function electricity(seed: number): PracticeSet {
   const b: Builder = { cells: {}, widths: { B: 130, D: 110, E: 105, G: 105, H: 95, I: 85, K: 100, M: 210, N: 110 } };
-  const rnd = random(37), list = names(37);
+  const rnd = random(37 + seed * 7919), list = names(37, seed);
   ["Consumer No", "Name", "Area", "Previous Reading", "Current Reading"].forEach((h, i) => head(b, `${"ABCDE"[i]}1`, h));
   ["Units", "Energy Charge", "Fixed Charge", "Total Bill", "Status", "Late Payment"].forEach((h, i) => head(b, `${"FGHIJK"[i]}1`, h, ANSWER_FILL));
   for (let i = 0; i < ROWS; i++) {
@@ -129,9 +136,9 @@ function electricity(): PracticeSet {
 }
 
 // ---------- R: Admission register (text and date) ----------
-function admission(): PracticeSet {
+function admission(seed: number): PracticeSet {
   const b: Builder = { cells: {}, widths: { B: 160, C: 95, G: 140, H: 95, I: 95, K: 80, M: 100, O: 230, P: 120 } };
-  const rnd = random(53), list = names(53);
+  const rnd = random(53 + seed * 7919), list = names(53, seed);
   ["Form No", "Student Name", "DOB", "City"].forEach((h, i) => head(b, `${"ABCD"[i]}1`, h));
   ["Proper Name", "First Name", "Name Length", "Birth Year", "Age", "City Code", "User ID"].forEach((h, i) => head(b, `${"GHIJKLM"[i]}1`, h, ANSWER_FILL));
   const messy = (name: string, i: number) => {
@@ -179,13 +186,23 @@ function bookletSet(sectionId: string): PracticeSet {
   return { id: section.id, title: section.title, kind: "booklet", intro, timed: section.timed, page: section.page, questionIds: questions.map((q) => q.id), questions, document: toDocument(b, Math.max(9, list.length + 1), 11, "Sample") };
 }
 
+const EXAM_BUILDERS: Record<string, (seed: number) => PracticeSet> = { N: marksheet, P: salary, Q: electricity, R: admission };
 let cache: PracticeSet[] | null = null;
-/** Every set: the booklet sections first (their old order), then the exam-style sets. */
+/** Every set: the booklet sections first (their old order), then the exam-style sets (their first sheet, seed 0). */
 export function practiceSets(): PracticeSet[] {
-  cache ??= [...PRACTICE_SECTIONS.map((s) => bookletSet(s.id)), marksheet(), salary(), electricity(), admission()];
+  cache ??= [...PRACTICE_SECTIONS.map((s) => bookletSet(s.id)), ...Object.values(EXAM_BUILDERS).map((build) => build(0))];
   return cache;
 }
-export const practiceSet = (id: string) => practiceSets().find((s) => s.id === id);
+/** A set; for an exam-style set, seed > 0 gives a fresh sheet (new names and numbers, same questions). The booklet
+ *  sets keep the booklet's sample sheet. */
+export function practiceSet(id: string, seed = 0): PracticeSet | undefined {
+  const build = EXAM_BUILDERS[id];
+  if (build && Number.isInteger(seed) && seed > 0 && seed <= 999_999) return build(seed);
+  return practiceSets().find((s) => s.id === id);
+}
+/** Test mode (exam-style sets): minutes allowed and marks, as in the RSSB LDC Excel paper (25 marks). */
+export const TEST_MARKS = 25;
+export const testMinutes = (set: PracticeSet) => Math.max(10, Math.round(set.questions.length * 2));
 export const PRACTICE_SET_KINDS: Record<PracticeSetKind, string> = { exam: "Exam-style sheets (like the Excel test)", booklet: "Formula booklet" };
 /** The starting sheet's values, for the checker. */
 export const originalCells = (set: PracticeSet): SheetCells => Object.fromEntries(Object.entries(set.document.cells).map(([ref, c]) => [ref, { value: c.value, formula: c.formula }]));

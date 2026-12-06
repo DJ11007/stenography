@@ -53,7 +53,7 @@ export function modelValues(original: SheetCells, questions: SetQuestion[]): Rec
 export type SetCheckReason = "empty" | "partial" | "not-formula" | "missing-function" | "missing-operator" | "no-reference" | "error" | "wrong";
 export type SetCheck =
   | { ok: true; cells: number }
-  | { ok: false; reason: SetCheckReason; ref: string; cells: number; right: number; value?: number | string | null; expected?: number | string | null; detail?: string };
+  | { ok: false; reason: SetCheckReason; ref: string; cells: number; right: number; value?: number | string | null; expected?: number | string | null; detail?: string; formula?: string; first?: string; model?: string };
 
 /** Checks every question against the student's sheet. The starting data always counts as given (a cell of it typed
  *  over by mistake does not spoil the answers), so only the formulas the student wrote are judged. */
@@ -70,8 +70,10 @@ export function checkPracticeSet(questions: SetQuestion[], original: SheetCells,
     let right = 0;
     let problem: Extract<SetCheck, { ok: false }> | null = null;
     for (const c of cells) {
-      const fail = (reason: SetCheckReason, extra: Partial<Extract<SetCheck, { ok: false }>> = {}) => { problem ??= { ok: false, reason, ref: c.ref, cells: cells.length, right: 0, ...extra }; };
       const cell = sheet[c.ref];
+      const fail = (reason: SetCheckReason, extra: Partial<Extract<SetCheck, { ok: false }>> = {}) => {
+        problem ??= { ok: false, reason, ref: c.ref, cells: cells.length, right: 0, formula: cell?.formula ?? undefined, first: sheet[cells[0].ref]?.formula ?? undefined, model: shiftFormula(q.answer, c.dRow, c.dCol) ?? undefined, ...extra };
+      };
       const formula = cell?.formula?.trim() ?? "";
       if (!cell || (!formula && (cell.value === null || cell.value === ""))) { fail("partial"); continue; }
       if (!formula.startsWith("=")) { fail("not-formula", { value: cell.value }); continue; }
@@ -90,4 +92,78 @@ export function checkPracticeSet(questions: SetQuestion[], original: SheetCells,
     results[q.id] = problem ? { ...(problem as Extract<SetCheck, { ok: false }>), right } : { ok: true, cells: cells.length };
   }
   return results;
+}
+
+// ---------- what went wrong, in the student's words ----------
+const argsOf = (formula: string, fn: string): string[] | null => {
+  const text = formula.toUpperCase(), at = text.search(new RegExp(`\\b${fn}\\s*\\(`));
+  if (at < 0) return null;
+  const args: string[] = [];
+  let depth = 0, quoted = false, current = "";
+  for (let i = text.indexOf("(", at) + 1; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') quoted = !quoted;
+    if (!quoted && ch === "(") depth++;
+    if (!quoted && ch === ")") { if (depth === 0) { args.push(current.trim()); return args; } depth--; }
+    if (!quoted && depth === 0 && ch === ",") { args.push(current.trim()); current = ""; continue; }
+    current += ch;
+  }
+  return args;
+};
+const rangesIn = (formula: string) => [...stripQuoted(formula).toUpperCase().replace(/\$/g, "").matchAll(/([A-Z]{1,3})([0-9]+):([A-Z]{1,3})([0-9]+)/g)].map((m) => ({ c1: m[1], r1: Number(m[2]), c2: m[3], r2: Number(m[4]) }));
+// Rows of the references that move when filled down (no $ before the row number).
+const relativeRows = (formula: string) => [...stripQuoted(formula).toUpperCase().matchAll(/(?<![A-Z$])\$?[A-Z]{1,3}([0-9]+)(?![0-9(])/g)].map((m) => Number(m[1]));
+
+/** A teacher's tip for the most common Excel-test mistakes, worked out from the student's formula and the model. */
+export function mistakeTip(result: SetCheck, question: SetQuestion): string | null {
+  if (result.ok || !result.formula) return null;
+  const mine = result.formula.toUpperCase(), model = (result.model ?? question.answer).toUpperCase();
+  const column = question.range.includes(":");
+  if (result.reason === "error" && result.value === "#NAME?" && model.includes('"')) return 'Text को formula में हमेशा " " (double quotes) में लिखें, जैसे "Pass"।';
+  for (const fn of ["VLOOKUP", "HLOOKUP"]) {
+    const a = argsOf(mine, fn), b = argsOf(model, fn);
+    if (!a || !b) continue;
+    if (a[2] !== undefined && b[2] !== undefined && a[2] !== b[2]) return `${fn} का तीसरा हिस्सा (column/row number) देखें: table के पहले ${fn === "VLOOKUP" ? "column" : "row"} से गिनें, पहला = 1।`;
+    if (b[3] === "FALSE" && !(a[3] === "FALSE" || a[3] === "0")) return `${fn} के आख़िर में FALSE लगाएँ (exact match) — उसके बिना Excel मिलती-जुलती value उठा लेता है।`;
+  }
+  if (column && question.answer.includes("$") && !(result.first ?? mine).includes("$") && (result.reason === "wrong" || result.reason === "error"))
+    return "Range पर $ नहीं लगाया — नीचे fill करने पर range भी खिसक जाती है। Range लिखकर F4 दबाएँ: $I$2:$I$41 जैसा।";
+  const myRanges = rangesIn(mine), modelRanges = rangesIn(model);
+  for (const r of myRanges) {
+    const same = modelRanges.find((m) => m.c1 === r.c1 && m.c2 === r.c2 && m.r1 === r.r1 && m.r2 !== r.r2);
+    if (same) return `Range ${r.c1}${r.r1}:${r.c2}${r.r2} अधूरी है — data row ${same.r2} तक है।`;
+  }
+  if (column && result.reason === "wrong") {
+    const row = Number(result.ref.replace(/^[A-Z]+/, ""));
+    const wantRows = relativeRows(model), myRows = relativeRows(mine);
+    if (wantRows.includes(row) && myRows.length && !myRows.includes(row)) return `${result.ref} का formula row ${row} के cells नहीं पढ़ रहा (row ${myRows[0]} पढ़ रहा है)। Formula row 2 से शुरू करके नीचे fill करें।`;
+  }
+  const v = result.value, e = result.expected;
+  if (typeof v === "number" && typeof e === "number" && e !== 0) {
+    if (Math.abs(v / 100 - e) < 1e-6 || Math.abs(v * 100 - e) < 1e-6) return "Answer 100 गुना छोटा/बड़ा है — % वाला हिसाब देखें (×100 या % sign)।";
+    if (Math.abs(v - e) < 1 && /ROUND/.test(model)) return "Answer लगभग सही है — ROUND में decimal places की गिनती देखें।";
+  }
+  if (typeof v === "string" && typeof e === "string") {
+    if (v.toLowerCase() === e.toLowerCase()) return `Spelling सही है पर capital/small letters नहीं — "${e}" ठीक ऐसे ही लिखें।`;
+    if (v.trim() === e.trim()) return "Quotes के अंदर फ़ालतू space है।";
+  }
+  if (/[<>]=?/.test(model) && result.reason === "wrong") return "शर्त (>, >=, <, <=) और कौन-सी value पहले आती है, फिर से देखें।";
+  return null;
+}
+
+const FUNCTION_MEANING: Record<string, string> = {
+  SUM: "जोड़", AVERAGE: "औसत", MAX: "सबसे बड़ा", MIN: "सबसे छोटा", ROUND: "दशमलव ठीक करना", IF: "शर्त पूरी हो तो एक, वरना दूसरा", AND: "सारी शर्तें सही", OR: "कोई एक शर्त सही",
+  RANK: "क्रम (1 = सबसे बड़ा)", COUNTIF: "शर्त वाले cells गिनना", COUNTIFS: "कई शर्तों से गिनना", SUMIF: "शर्त वाले cells का जोड़", SUMIFS: "कई शर्तों से जोड़", AVERAGEIF: "शर्त वाला औसत", AVERAGEIFS: "कई शर्तों से औसत",
+  INDEX: "range में n-वीं value", MATCH: "value की position", VLOOKUP: "पहले column में ढूँढकर उसी row की value", HLOOKUP: "पहली row में ढूँढकर उसी column की value", IFERROR: "error हो तो दूसरी value",
+  PROPER: "हर शब्द का पहला अक्षर बड़ा", UPPER: "सब capital", LOWER: "सब small", TRIM: "फ़ालतू spaces हटाना", LEFT: "बाएँ से अक्षर", RIGHT: "दाएँ से अक्षर", MID: "बीच से अक्षर", LEN: "अक्षर गिनना", FIND: "अक्षर की position",
+  YEAR: "तारीख़ से साल", MONTH: "तारीख़ से महीना", DAY: "तारीख़ से दिन", DATE: "साल, महीना, दिन से तारीख़", DATEDIF: "दो तारीख़ों के बीच साल/महीने/दिन", TODAY: "आज की तारीख़",
+  COUNT: "numbers गिनना", COUNTA: "भरे cells गिनना", COUNTBLANK: "खाली cells गिनना", LARGE: "n-वाँ सबसे बड़ा", SMALL: "n-वाँ सबसे छोटा", PRODUCT: "गुणा", MOD: "शेषफल", ABS: "हमेशा positive",
+};
+/** After a right answer: what each part of the model formula does, in Hindi. */
+export function formulaParts(question: SetQuestion): string[] {
+  const parts = functionsIn(question.answer).filter((fn) => FUNCTION_MEANING[fn]).map((fn) => `${fn} = ${FUNCTION_MEANING[fn]}`);
+  if (question.answer.includes("$")) parts.push("$ = fill करने पर range अपनी जगह रहे");
+  if (stripQuoted(question.answer).includes("&")) parts.push("& = text जोड़ना");
+  if (stripQuoted(question.answer).includes("%")) parts.push("% = 100 से भाग");
+  return parts;
 }
