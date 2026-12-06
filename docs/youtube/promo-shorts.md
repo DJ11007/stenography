@@ -17,7 +17,7 @@ subscribe to the YouTube channel. One Short = one section of the website.
 
 | Screen | Voice |
 |---|---|
-| sctyping.com home page, then the YouTube Subscribe button with 🔔 | "Free में शुरू करो — **sctyping.com**, link description में है। और ऐसी ही exam tips के लिए **Samradhi Classes** channel को **Subscribe** करो, bell 🔔 दबाओ।" |
+| sctyping.com home page, then the YouTube Subscribe button with 🔔 | "Free में शुरू करो — Google पर लिखो **sctyping.com**। और ऐसी ही exam tips के लिए **Samradhi Classes** channel को **Subscribe** करो, bell 🔔 दबाओ।" |
 
 **TEXT:** "🌐 sctyping.com" · "▶️ Subscribe: @samradhiclasses"
 
