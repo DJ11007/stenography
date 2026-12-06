@@ -110,7 +110,38 @@ export async function POST(request: NextRequest) {
   const answer: Record<string, unknown> = { status, name: profile.full_name ?? "", email: profile.email ?? "", accountToken };
   if (accessUntil) answer.accessUntil = accessUntil;
   if (status === "ok" && accessUntil) {
-    answer.key = signPayload({ machineId, issuedAt: new Date().toISOString(), note: `account ${userId}`, expiresAt: new Date(accessUntil).toISOString() }, signingKey);
+    const sections = await appSections(admin, userId);
+    if (sections) answer.sections = sections;
+    answer.key = signPayload({ machineId, issuedAt: new Date().toISOString(), note: `account ${userId}`, expiresAt: new Date(accessUntil).toISOString(), ...(sections ? { sections } : {}) }, signingKey);
   }
   return reply(answer);
+}
+
+// Section plans (migrations 202612061200 / 202612061300): each section opens in the app until its own end date; the
+// Efficiency 10 / 20-test plans open only the first 10 / 20 Word and Excel tests. The older whole-app "App access until"
+// date (Admin > Students) still opens every section until that date. No section plan at all = no `sections`, which the
+// app reads as "every section" (the key's own end date applies), exactly as before plans existed.
+type AppSections = { typing?: string; stenography?: string; efficiency?: string; wordTests?: number | null; excelTests?: number | null };
+async function appSections(admin: NonNullable<ReturnType<typeof createAdminClient>>, userId: string): Promise<AppSections | null> {
+  const [{ data: rows }, { data: app }] = await Promise.all([
+    admin.from("student_section_access").select("section,access_until,word_tests,excel_tests").eq("student_id", userId),
+    admin.from("app_accounts").select("access_until").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (!rows?.length) return null;
+  const now = Date.now();
+  const manual = app?.access_until && Date.parse(app.access_until) > now ? Date.parse(app.access_until) : 0;
+  const sections: AppSections = {};
+  for (const section of ["typing", "stenography", "efficiency"] as const) {
+    const row = rows.find((item) => item.section === section);
+    const planEnd = row && Date.parse(row.access_until) > now ? Date.parse(row.access_until) : 0;
+    const end = Math.max(manual, planEnd);
+    if (!end) continue;
+    sections[section] = new Date(end).toISOString();
+    if (section === "efficiency") {
+      // Test limits only while the Efficiency plan itself is what opens the section.
+      sections.wordTests = planEnd >= manual ? row?.word_tests ?? null : null;
+      sections.excelTests = planEnd >= manual ? row?.excel_tests ?? null : null;
+    }
+  }
+  return sections;
 }
