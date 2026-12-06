@@ -13,7 +13,7 @@ import { AccessStatusBadge, validityLabel, type StudentAccessStatus } from "../a
 import { BackButton } from "../../../_components/back-button";
 import { StudentPhotoUpload } from "@/components/student-photo-upload";
 import { studentPhotoUrl } from "@/lib/student-photo";
-import { PRACTICE_QUESTIONS, PRACTICE_SECTIONS } from "@/lib/formula-practice";
+import { allPracticeQuestionIds, practiceSets } from "@/lib/formula-practice-sets";
 import { formatIST } from "@/lib/format-datetime";
 
 export const metadata: Metadata = { title: "Student Profile | Admin" };
@@ -97,21 +97,21 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   );
 }
 
-/** Formula Practice progress by booklet section: where the student is, and where they needed many tries. */
+/** Formula Practice progress by set (booklet sections and exam-style sheets): where the student is, and where they needed many tries. */
 function FormulaPracticeProgress({ rows }: { rows: { question_id: string; tries: number; solved_at: string }[] }) {
   const byId = new Map(rows.map((row) => [row.question_id, row]));
   const last = rows.reduce<string | null>((latest, row) => (!latest || row.solved_at > latest ? row.solved_at : latest), null);
   return (
     <div className="rounded-xl border border-violet-200 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-violet-700">Formula Practice (Excel booklet)</p>
-        <p className="text-sm font-black text-slate-800">{rows.length} / {PRACTICE_QUESTIONS.length} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-violet-700">Formula Practice (Excel)</p>
+        <p className="text-sm font-black text-slate-800">{rows.length} / {allPracticeQuestionIds().length} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {PRACTICE_SECTIONS.map((section) => {
-          const list = PRACTICE_QUESTIONS.filter((q) => q.section === section.id);
-          const done = list.filter((q) => byId.has(q.id));
-          const hard = done.filter((q) => (byId.get(q.id)?.tries ?? 1) >= 3).map((q) => q.id);
+        {practiceSets().map((section) => {
+          const list = section.questionIds;
+          const done = list.filter((id) => byId.has(id));
+          const hard = done.filter((id) => (byId.get(id)?.tries ?? 1) >= 3);
           return (
             <div key={section.id} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
               <div className="flex items-center justify-between gap-2"><span className="font-bold text-slate-700">{section.id}. {section.title}</span><span className={`shrink-0 font-black ${done.length === list.length ? "text-emerald-700" : "text-slate-600"}`}>{done.length}/{list.length}</span></div>

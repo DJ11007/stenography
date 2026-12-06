@@ -1,18 +1,37 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import { PRACTICE_QUESTIONS, checkPracticeAnswer } from "@/lib/formula-practice";
+import { originalCells, practiceSet } from "@/lib/formula-practice-sets";
+import { checkPracticeSet } from "@/lib/formula-practice-set-check";
+import type { SheetCells } from "@/lib/excel-formula";
 
-/** Saves a solved question. The formula is checked again here, so progress is saved only for a right answer;
- *  the database function checks the student's Efficiency access. The admin's practice is not saved. */
-export async function saveFormulaPracticeSolved(questionId: string, formula: string, tries: number): Promise<{ saved: boolean; error?: string }> {
-  const question = PRACTICE_QUESTIONS.find((q) => q.id === questionId);
-  if (!question || typeof formula !== "string" || formula.length > 500) return { saved: false, error: "Unknown question" };
-  if (!checkPracticeAnswer(question, formula).ok) return { saved: false, error: "Not correct" };
+/** Saves the questions of a set the student has just got right. The sheet is checked again here, so progress is
+ *  saved only for right answers; the database function checks the student's Efficiency access. The sheet itself is
+ *  not stored (it stays in the student's browser). The admin's practice is not saved. */
+export async function saveFormulaPracticeSet(setId: string, cells: SheetCells, questionIds: string[], tries: Record<string, number>): Promise<{ saved: string[]; error?: string }> {
+  const set = typeof setId === "string" ? practiceSet(setId) : undefined;
+  if (!set || !cells || typeof cells !== "object" || !Array.isArray(questionIds)) return { saved: [], error: "Unknown set" };
+  const entries = Object.entries(cells);
+  if (entries.length > 4000) return { saved: [], error: "Sheet too big" };
+  const sheet: SheetCells = {};
+  for (const [ref, cell] of entries) {
+    if (!/^[A-Z]{1,3}[0-9]{1,5}$/.test(ref) || !cell) continue;
+    const formula = typeof cell.formula === "string" ? cell.formula.slice(0, 500) : null;
+    const value = typeof cell.value === "number" || typeof cell.value === "string" ? cell.value : null;
+    sheet[ref] = { value: typeof value === "string" ? value.slice(0, 500) : value, formula };
+  }
+  const results = checkPracticeSet(set.questions, originalCells(set), sheet);
+  const right = questionIds.filter((id) => set.questionIds.includes(id) && results[id]?.ok);
+  if (!right.length) return { saved: [] };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { saved: false, error: "Sign in to save your progress" };
+  if (!user) return { saved: [], error: "Sign in to save your progress" };
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (profile?.role !== "student") return { saved: false };
-  const { error } = await supabase.rpc("formula_practice_mark_solved", { p_question_id: questionId, p_tries: Math.max(1, Math.min(99, Math.floor(tries) || 1)) });
-  return error ? { saved: false, error: error.message } : { saved: true };
+  if (profile?.role !== "student") return { saved: [] };
+  const saved: string[] = [];
+  for (const id of right) {
+    const { error } = await supabase.rpc("formula_practice_mark_solved", { p_question_id: id, p_tries: Math.max(1, Math.min(99, Math.floor(Number(tries?.[id])) || 1)) });
+    if (error) return { saved, error: error.message };
+    saved.push(id);
+  }
+  return { saved };
 }

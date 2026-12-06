@@ -139,7 +139,7 @@ type SaveAction = (id: string, document: unknown) => Promise<{ ok: boolean; erro
 // (oneTimeSubmit false) and nothing is locked or sent to a results page.
 // memo: the sheet redraws only when its own props change, not on every redraw of the page around it (the exam
 // clock ticks, the Live Exam page). Redrawing the whole grid is the slow part of this workspace.
-export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, original, initialDocument, locked, autoSubmit = false, questionBar, mode = "attempt", autosaveAction, submitAction, submitLabel = "Submit", submitConfirmMessage = "Submit your final sheet? You cannot edit it afterward.", oneTimeSubmit = true, onReady, afterSubmit }: { afterSubmit?: () => void; attemptId: string; original: ExcelDocument | ExcelDocumentV2; initialDocument?: ExcelDocument | ExcelDocumentV2 | null; locked: boolean; autoSubmit?: boolean; questionBar?: ReactNode; mode?: "attempt" | "authoring"; autosaveAction?: SaveAction; submitAction?: SaveAction; submitLabel?: string; submitConfirmMessage?: string | null; oneTimeSubmit?: boolean; onReady?: (document: ExcelDocument) => void }) {
+export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, original, initialDocument, locked, autoSubmit = false, questionBar, mode = "attempt", autosaveAction, submitAction, submitLabel = "Submit", submitConfirmMessage = "Submit your final sheet? You cannot edit it afterward.", oneTimeSubmit = true, onReady, afterSubmit, submitTriggerRef }: { afterSubmit?: () => void; submitTriggerRef?: { current: (() => void) | null }; attemptId: string; original: ExcelDocument | ExcelDocumentV2; initialDocument?: ExcelDocument | ExcelDocumentV2 | null; locked: boolean; autoSubmit?: boolean; questionBar?: ReactNode; mode?: "attempt" | "authoring"; autosaveAction?: SaveAction; submitAction?: SaveAction; submitLabel?: string; submitConfirmMessage?: string | null; oneTimeSubmit?: boolean; onReady?: (document: ExcelDocument) => void }) {
   const router = useRouter();
   const start = useMemo(() => toExcelDocumentV3(initialDocument) ?? toExcelDocumentV3(original)!, []); // eslint-disable-line react-hooks/exhaustive-deps -- the starting sheet only
   // The saved sheet never has fewer rows/columns than the starting sheet.
@@ -806,6 +806,17 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       return fail("Submission failed. Check your internet connection and try again.");
     }
   };
+  // Formula Practice: its own "Check" button presses this sheet's button (the last cell being typed is entered first;
+  // the check runs after that redraw, so it sees the entry).
+  const [checkSoon, setCheckSoon] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- runs once per press, after the entry is in
+  useEffect(() => { if (checkSoon) void submitNow(false); }, [checkSoon]);
+  useEffect(() => {
+    if (!submitTriggerRef) return;
+    submitTriggerRef.current = () => { if (editing) commitEdit(); setCheckSoon((n) => n + 1); };
+    return () => { submitTriggerRef.current = null; };
+  });
+
   useEffect(() => {
     if (!autoSubmit || submitted) return;
     let cancelled = false;
