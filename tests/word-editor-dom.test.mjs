@@ -66,3 +66,14 @@ test("the Font dialog's choices win over the selected runs' own inline styles",(
 // Real reported bug (EFFICIENCY TEST 2): a border on a bulleted paragraph went onto the whole
 // <ul>, so every item got it on screen and it vanished on save (items are saved one by one).
 test("paragraph tools on a list target the list items the selection covers, not the whole list",()=>{const window=new Window(),document=window.document;document.body.innerHTML='<div id="editor"><ul id="u"><li id="a">Alpha one</li><li id="b">Beta two</li><li id="c">Gamma</li></ul><p id="p">Para</p></div>';const editor=document.querySelector("#editor");const one=document.createRange();one.setStart(document.querySelector("#a").firstChild,0);one.setEnd(document.querySelector("#a").firstChild,9);assert.deepEqual(expandListBlocks(selectedEditorBlocks(editor,one),one).map(block=>block.id),["a"]);const two=document.createRange();two.setStart(document.querySelector("#b").firstChild,2);two.setEnd(document.querySelector("#p").firstChild,2);assert.deepEqual(expandListBlocks(selectedEditorBlocks(editor,two),two).map(block=>block.id),["b","c","p"]);const caret=document.createRange();caret.setStart(document.querySelector("#c").firstChild,1);caret.collapse(true);assert.deepEqual(expandListBlocks(selectedEditorBlocks(editor,caret),caret).map(block=>block.id),["c"])});
+
+// Real report (Word Practice task 7, 7 Dec 2026): a selection over paragraphs AND a table (Ctrl+A, or
+// "from the second paragraph to the end") changed the font of the table cells only.
+test("a selection over paragraphs and a table formats the paragraphs and every cell, nothing outside it",()=>{const window=new Window(),document=window.document;document.body.innerHTML='<div id="editor" contenteditable="true"><p id="p1">Notice</p><p id="p2">Alpha</p><p id="p3">Beta</p><table><tbody><tr><td id="c1">One</td><td id="c2">Two</td></tr></tbody></table><p id="p4"></p></div>';
+ const range=document.createRange();range.setStart(document.querySelector("#p2").firstChild,0);range.setEnd(document.querySelector("#editor"),5);
+ const wrapped=wrapEditorRange(range,{fontFamily:"Times New Roman"});assert.ok(wrapped);
+ assert.deepEqual(wrapped.spans.map(span=>span.textContent),["Alpha","Beta","One","Two"]);
+ for(const id of ["p2","p3","c1","c2"])assert.match(document.querySelector(`#${id} span`)?.style.fontFamily??"",/Times New Roman/,id);
+ assert.equal(document.querySelector("#p1 span"),null);
+ assert.equal(document.querySelector("table").rows[0].cells.length,2);
+});

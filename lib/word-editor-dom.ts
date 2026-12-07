@@ -234,7 +234,10 @@ export function wrapEditorRange(range:Range,styles:EditorRunStyles,attributes:Re
  const startCell=cellOf(range.startContainer),endCell=cellOf(range.endContainer);
  if(startCell!==endCell||(startCell===null&&rangeTouchesCells(range))){
   const root=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer as Element:range.commonAncestorContainer.parentElement;
-  const cells=root?[...root.querySelectorAll("td,th")].filter(cell=>range.intersectsNode(cell)):[];
+  // The paragraphs selected outside the table are wrapped too, each on its own, in document order
+  // (Ctrl+A or "NOTICE के बाद से अंत तक" over paragraphs and a table used to change only the table:
+  // Word Practice task 7, 7 Dec 2026).
+  const cells=root?[...root.querySelectorAll("td,th,p,li")].filter(unit=>range.intersectsNode(unit)&&(/^T[DH]$/.test(unit.tagName)||(!unit.closest("td,th")&&!unit.querySelector("p,li,td,th")))):[];
   const spans:HTMLElement[]=[];
   for(const cell of cells){
    const part=document.createRange();part.selectNodeContents(cell);
