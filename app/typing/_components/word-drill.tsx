@@ -49,9 +49,10 @@ export function Stat({ label, value }: { label: string; value: string }) {
 
 export type DrillDone = { result: TypingResult; typed: string; wordTimes: number[] }; // typed: decoded to Unicode
 
-export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metronomeWpm = 0, onDone, hint, ownFullScreen = true }: {
+export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metronomeWpm = 0, onDone, hint, ownFullScreen = true, fill = false }: {
   target: string; kit: Kit; timeLimitSec?: number; readAhead?: boolean; metronomeWpm?: number; onDone: (done: DrillDone) => void; hint?: string;
   ownFullScreen?: boolean; // false: the page puts a bigger box (drill + result + next round) in full screen itself
+  fill?: boolean; // the page's full-screen box: text and typing area share the height equally, each with its own scroll bar
 }) {
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -119,11 +120,20 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
   const currentIndex = typed.trim() ? typedWords.length - 1 : 0;
   const startedCurrent = !typed.endsWith(" ") && typed.length > 0;
   const hindi = kit.lang === "hi";
-  const full = useFullScreenBox();
+  const { ref: fullRef, isFull: fullIsFull, toggle: fullToggle, boxClass: fullBoxClass } = useFullScreenBox();
+  const tall = fill || fullIsFull; // text and typing area split the screen, like the typing test
+  // Keep the word being typed in view inside the text box (owner, 7 Dec 2026: long drills ran out of sight).
+  const passageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = passageRef.current;
+    const word = box?.querySelector<HTMLElement>("[data-current='true']");
+    if (!box || !word) return;
+    if (word.offsetTop < box.scrollTop || word.offsetTop + word.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, word.offsetTop - box.clientHeight / 3);
+  }, [currentIndex]);
 
-  return <div ref={full.ref} lang={hindi ? "hi" : "en"} className={full.boxClass}>
-    {ownFullScreen && <div className="mb-2 flex justify-end"><FullScreenButton isFull={full.isFull} onToggle={() => { full.toggle(); window.setTimeout(() => inputRef.current?.focus(), 100); }} /></div>}
-    <p className="rounded-xl border border-slate-200 bg-white p-4 leading-10 text-slate-900" style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "24px" : "20px" }} aria-label="Text to type">
+  return <div ref={fullRef} lang={hindi ? "hi" : "en"} className={`${fullBoxClass} ${tall ? "flex h-full min-h-0 flex-col" : ""}`}>
+    {ownFullScreen && <div className="mb-2 flex justify-end"><FullScreenButton isFull={fullIsFull} onToggle={() => { fullToggle(); window.setTimeout(() => inputRef.current?.focus(), 100); }} /></div>}
+    <div ref={passageRef} className={`relative rounded-xl border border-slate-200 bg-white p-4 leading-10 text-slate-900 ${tall ? "min-h-0 flex-1 overflow-y-auto" : ""}`} style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "24px" : "20px" }} aria-label="Text to type">
       {displayWords.map((word, index) => {
         const done = index < currentIndex || finished;
         const typedWord = typedWords[index];
@@ -131,16 +141,16 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
         const currentWrong = isCurrent && startedCurrent && typedWord !== undefined && !(targetWords[index] ?? "").startsWith(kit.decode(typedWord));
         const color = done && typedWord !== undefined ? (kit.decode(typedWord) === targetWords[index] ? "text-green-700" : "bg-red-100 text-red-700") : "";
         const hidden = readAhead && isCurrent && startedCurrent;
-        return <span key={index}><span className={`${color} ${isCurrent ? (currentWrong ? "rounded bg-red-200 px-0.5 text-red-800 underline decoration-2" : "rounded bg-yellow-100 px-0.5 underline decoration-2") : ""}`}>
+        return <span key={index}><span data-current={isCurrent ? "true" : undefined} className={`${color} ${isCurrent ? (currentWrong ? "rounded bg-red-200 px-0.5 text-red-800 underline decoration-2" : "rounded bg-yellow-100 px-0.5 underline decoration-2") : ""}`}>
           {hidden ? <span style={{ fontFamily: ARIAL }}>{"•".repeat(Math.max(2, [...(targetWords[index] ?? word)].length))}</span> : word}</span>{" "}</span>;
       })}
-    </p>
+    </div>
     {hint && <p className="mt-2 text-xs font-bold text-slate-500">{hint}</p>}
     <textarea ref={inputRef} autoFocus value={typed} disabled={finished} onChange={(event) => change(event.target.value)}
       onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); finish(typed.trimEnd()); } }}
       onPaste={(event) => event.preventDefault()} spellCheck={false} aria-label="Type here" rows={3}
       placeholder={hindi ? "यहाँ टाइप करें -- पहली कुंजी दबाते ही समय शुरू होगा। जल्दी समाप्त करने के लिए Enter दबाएँ।" : "Start typing -- the timer starts with your first key. Press Enter to finish early."}
-      className="mt-3 w-full resize-none rounded-xl border-2 border-blue-300 p-3 outline-none focus:border-blue-600" style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "22px" : "18px" }} />
+      className={`mt-3 w-full resize-none overflow-y-auto rounded-xl border-2 border-blue-300 p-3 outline-none focus:border-blue-600 ${tall ? "min-h-0 flex-1" : ""}`} style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "22px" : "18px" }} />
     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-700">
       <span>Time: {elapsedSec.toFixed(1)}s{timeLimitSec ? ` / ${timeLimitSec}s` : ""}</span>
       {live && <span>Speed: <strong className="text-blue-700">{live.netWpm} WPM</strong></span>}
