@@ -6,6 +6,8 @@ import type { AttemptSummary } from "@/lib/student-progress";
 import { istDay, lastPracticeDay, priorities, shortDate, stenoPace } from "@/lib/improvement-plan";
 import { ENGLISH_KIT, hindiKit } from "../_components/word-drill";
 import { DayDrill } from "./day-drill";
+import { SpacingHelp } from "../_components/spacing-help";
+import { EMPTY_SPACING, mergeSpacing, spacingTotal } from "@/lib/spacing-mistakes";
 
 // My Improvement Plan (owner's request, 5 Dec 2026; changed 6 Dec 2026): the student's own mistakes only -- every word
 // typed wrong or missed in all the tests of their last practice day, drilled again and again in full screen -- plus
@@ -22,6 +24,9 @@ export function ImprovePlan({ attempts, initialLanguage, stenoStudent }: { attem
   const day = useMemo(() => lastPracticeDay(list), [list]);
   const plan = useMemo(() => priorities(list, language, stenoStudent, day?.attempts ?? []), [list, language, stenoStudent, day]);
   const hasSteno = stenoStudent && list.some((attempt) => attempt.stenography);
+  // Space mistakes of the last practice day (owner, 7 Dec 2026), with a space drill made from those passages' words.
+  const spacing = useMemo(() => (day ? mergeSpacing(day.attempts.map((attempt) => attempt.spacing ?? EMPTY_SPACING)) : null), [day]);
+  const spaceWords = useMemo(() => [...new Set((day?.attempts ?? []).flatMap((attempt) => attempt.sampleWords ?? []))], [day]);
 
   if (attempts === null) return <p className="mt-6 rounded-2xl bg-amber-50 p-5 font-bold text-amber-900">Please sign in: your plan is made from your own test results.</p>;
   if (!own.length) return <p className="mt-6 rounded-2xl bg-white p-5 font-bold text-slate-700 shadow-sm">Take a few typing tests first -- your plan is made from your own results.</p>;
@@ -33,6 +38,8 @@ export function ImprovePlan({ attempts, initialLanguage, stenoStudent }: { attem
 
     {day ? <DayDrill key={`${language}:${day.day}`} day={day.day} attempts={day.attempts} language={language} kit={kit} today={day.day === istDay(new Date().toISOString())} />
       : <p className="rounded-2xl bg-white p-5 font-bold text-slate-700 shadow-sm">Take a {language} test: the words you type wrong are drilled here.</p>}
+
+    {spacing && spacingTotal(spacing) > 0 && <div className="[&>section]:mt-0"><SpacingHelp summary={spacing} words={spaceWords} kit={kit} scope={`Your last practice day (${day?.attempts.length ?? 0} test${day?.attempts.length === 1 ? "" : "s"})`} /></div>}
 
     {plan.length > 0 && <section className="rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="text-lg font-black text-slate-950">What your mistakes say <span className="text-sm font-bold text-slate-500">/ आपकी गलतियाँ क्या बताती हैं</span></h2>

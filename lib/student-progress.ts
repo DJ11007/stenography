@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { mistakePairsFromResult, type MistakePair } from "@/lib/typing-error-patterns";
+import { EMPTY_SPACING, spacingFromEntries, type SpacingEntry, type SpacingSummary } from "@/lib/spacing-mistakes";
 
 // The signed-in student's recent typing and stenography results, cut down to what "My Improvement Plan"
 // (/typing/improve) and the Speed Booster's "Fix My Mistakes" need: scores, how much of the passage was reached,
@@ -29,9 +30,11 @@ export type AttemptSummary = {
   pairs: MistakePair[];
   missed: string[]; // passage words left out in the middle (not the untyped ending)
   detailed: boolean; // false = only the score line is kept (older than the latest 5 tests)
+  spacing: SpacingSummary; // extra / missing spaces and broken words (lib/spacing-mistakes.ts)
+  sampleWords: string[]; // up to 80 plain words of the passage, for the space drill
 };
 
-type Entry = { status?: string; original?: string };
+type Entry = SpacingEntry;
 type Row = {
   id: string; submitted_at: string; title: string | null; language: string | null; mode: string | null; input: string | null;
   required_wpm: string | number | null; required_accuracy: string | number | null; duration: string | number | null;
@@ -61,7 +64,7 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
       } as const;
       if (!Array.isArray(row.entries)) {
         if (base.netWpm === null && base.accuracy === null) return null;
-        return { ...base, passageWords: num(row.passageWordCount) ?? 0, notTyped: 0, missing: 0, wrong: num(row.fullErrors) ?? 0, half: num(row.halfErrors) ?? 0, pairs: [], missed: [], detailed: false };
+        return { ...base, passageWords: num(row.passageWordCount) ?? 0, notTyped: 0, missing: 0, wrong: num(row.fullErrors) ?? 0, half: num(row.halfErrors) ?? 0, pairs: [], missed: [], detailed: false, spacing: EMPTY_SPACING, sampleWords: [] };
       }
       const entries = row.entries as Entry[];
       const count = (status: string) => entries.filter((entry) => entry.status === status).length;
@@ -71,6 +74,7 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
         notTyped: count("remaining"), missing: count("missing"), wrong: count("substituted"), half: count("half-error"),
         pairs: mistakePairsFromResult({ score: { analysis: { entries } } }, language),
         missed: entries.filter((entry) => entry.status === "missing" && entry.original?.trim()).map((entry) => entry.original!.trim()), detailed: true,
+        spacing: spacingFromEntries(entries), sampleWords: [...new Set(entries.map((entry) => entry.original ?? "").filter((word) => /^[\p{L}\p{M}]+$/u.test(word)))].slice(0, 80),
       };
     }).filter((attempt): attempt is AttemptSummary => attempt !== null);
   } catch {

@@ -10,6 +10,9 @@ import { buildResultSummary, calculateConfiguredRssbMarks, calculateSpeedBandMar
 import { ACCURACY_METHOD_FORMULAS, accuracyMethodOf, ALL_HALF_ERROR_CATEGORIES, activeHalfErrorCategories, calculateTypingScore, entryMistakeUnits, HALF_ERROR_CATEGORY_LABELS as CATEGORY_LABELS, type TypingScore, type WordAnalysisEntry } from "@/lib/typing-test";
 import { TypingBrandHeader } from "./typing-brand";
 import { PracticeErrors } from "./practice-errors";
+import { SpacingHelp } from "./spacing-help";
+import { ENGLISH_KIT, hindiKit } from "./word-drill";
+import { spacingFromEntries } from "@/lib/spacing-mistakes";
 import { useTypingStudent } from "./typing-student-provider";
 import { WordLengthTag } from "./word-length-tag";
 import { wordLengthStatsFromText } from "@/lib/word-length-stats";
@@ -50,6 +53,10 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
   const mistakes = useMemo(() => displayEntries.filter((entry) => entry.status !== "correct" && entry.status !== "remaining"), [displayEntries]);
   const weakWords = useMemo(() => repeatedWords(mistakes), [mistakes]);
   const weakCharacters = useMemo(() => repeatedCharacters(mistakes), [mistakes]);
+  // Space mistakes (owner, 7 Dec 2026): what kind, why, and a space drill made from this passage's words.
+  const spacing = useMemo(() => spacingFromEntries(displayEntries), [displayEntries]);
+  const spaceWords = useMemo(() => displayEntries.map((entry) => entry.original ?? "").filter((word) => /^[\p{L}\p{M}]+$/u.test(word)), [displayEntries]);
+  const spaceKit = inputSystem.language === "Hindi" ? hindiKit(inputSystem.inputEncoding === "krutidev-legacy" ? "kruti" : "unicode") : ENGLISH_KIT;
   const fontFamily = inputSystem.inputEncoding === "krutidev-legacy" ? '"Nirmala UI", Mangal, "Noto Sans Devanagari", sans-serif' : inputSystem.fontStack;
   const textLanguage = inputSystem.language === "Hindi" ? "hi" : "en";
   const marksResult = preset.marksMethod ? calculateConfiguredRssbMarks(score, preset.marksMethod) : null;
@@ -77,6 +84,7 @@ export function AdvancedTypingResults({ preset, inputSystem, passage, typedText,
   const actions = <>
     <section aria-label="Result actions" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden"><button type="button" onClick={onRestart} className="rounded-xl bg-blue-700 px-5 py-3 font-black text-white">Try Again</button><button type="button" onClick={openPractice} className="rounded-xl bg-purple-700 px-5 py-3 font-black text-white">Practice My Errors</button><button type="button" onClick={printAll} className="rounded-xl bg-slate-800 px-5 py-3 font-black text-white">Print / Save PDF</button><Link href={returnHref} className="rounded-xl border border-blue-700 bg-white px-5 py-3 text-center font-black text-blue-800">{returnLabel}</Link></section>
     <p className="mt-3 text-center text-sm text-slate-600 print:hidden">What to improve first, from all your recent results: <Link href={`/typing/improve?lang=${inputSystem.language === "Hindi" ? "hi" : "en"}`} className="font-black text-blue-700 underline">My Improvement Plan →</Link></p>
+    <SpacingHelp summary={spacing} words={spaceWords} kit={spaceKit} scope="This test" />
     {showPractice && <div ref={practiceRef} className="scroll-mt-4"><PracticeErrors entries={displayEntries} inputSystem={inputSystem}/></div>}
   </>;
   return <main className="min-h-screen bg-slate-100 text-slate-950 print:bg-white"><TypingBrandHeader/><section className="mx-auto max-w-[1500px] px-3 py-6 sm:px-5 sm:py-8 print:max-w-none print:p-0 [&>:first-child]:mt-0">
