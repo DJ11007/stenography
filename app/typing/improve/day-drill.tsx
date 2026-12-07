@@ -54,10 +54,11 @@ export function DayDrill({ day, attempts, language, kit, today, weak = null, can
   const begin = () => { start(all, 1); if (!isFull) toggle(); void loadWordBank(language).then(setBank); };
   const done = (result: TypingResult, typed: string) => {
     if (!round) return;
-    const target = round.text.split(/s+/u), typedWords = typed.trim().split(/s+/u);
+    // `typed` comes back from TypingDrill already decoded to Unicode (Kruti Dev included): compare it as it is.
+    const target = round.text.split(/\s+/u), typedWords = typed.trim().split(/\s+/u);
     // A word counts as right only if every time it came up in the round it was typed right.
     const wrong = new Map<string, string>();
-    target.forEach((word, index) => { const got = kit.decode(typedWords[index] ?? ""); if (got !== word && !wrong.has(word)) wrong.set(word, got); });
+    target.forEach((word, index) => { const got = (typedWords[index] ?? "").normalize("NFC"); if (got !== word && !wrong.has(word)) wrong.set(word, got); });
     const stillWrong = [...wrong].map(([word, got]) => ({ word, typed: got }));
     const right = [...new Set(target)].filter((word) => !wrong.has(word) && mistakeWords.has(word));
     // Next round: the words still wrong, plus 2 new words with the same tricky part for each (when the bank has them).

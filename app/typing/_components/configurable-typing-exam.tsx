@@ -605,9 +605,9 @@ function ExamWorkspace({ hideBack = false, preset, passage, roundPassage, inputS
   const spaceHint = useMemo(() => {
     if (!spaceHints || !typedText) return null;
     // Shown while the student is on the word right after the double space, so it can still be fixed with Backspace.
-    if (/ {2,}S*$/.test(typedText)) return "Double space typed -- press Backspace to remove one. / दो स्पेस -- Backspace से एक हटाएँ।";
-    const typedWords = typedText.split(/s+/); const current = typedWords.at(-1) ?? "";
-    const passageWords = passage.trim().split(/s+/);
+    if (/ {2,}\S*$/.test(typedText)) return "Double space typed -- press Backspace to remove one. / दो स्पेस -- Backspace से एक हटाएँ।";
+    const typedWords = typedText.split(/\s+/); const current = typedWords.at(-1) ?? "";
+    const passageWords = passage.trim().split(/\s+/);
     const target = passageWords[typedWords.length - 1] ?? "", next = passageWords[typedWords.length] ?? "";
     // The word typed on into the start of the next passage word ("theor" for "the or..."): the space was skipped.
     if (current && target && next && current.length > target.length && current.startsWith(target) && next.startsWith(current.slice(target.length))) return "Space missing after the last word -- go back and tap space once. / पिछले शब्द के बाद स्पेस छूटा।";
