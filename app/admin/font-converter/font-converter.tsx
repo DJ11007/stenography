@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { convertHindiTextWithMarker, countHindiText, detectHindiTextFormat, type ConvertedHindiText, type HindiTextFormat } from "@/lib/hindi-font-converter";
 
 const unicodeFont = 'Mangal, "Nirmala UI", "Noto Sans Devanagari", sans-serif';
@@ -37,9 +37,11 @@ export function FontConverter({ initialText = "", initialSource = "unicode", exp
   // direction, where the corruption risk actually lives, is blocked.
   const convert=()=>{try{const detected=detectHindiTextFormat(text);if(detected!=="empty"&&detected!=="unknown"&&detected!==source)throw new Error(`Source text appears to be ${detected === "krutidev" ? "Kruti Dev 010" : "Unicode Hindi"}. Select the matching source format.`);if(source==="unicode"&&detected==="unknown")throw new Error("This doesn't look like Hindi text -- no Devanagari characters found. If you're testing Kruti Dev keystrokes directly, switch Source format to \"Kruti Dev 010\" instead.");setConverted(convertHindiTextWithMarker(text,source,output).text);setError("");}catch(reason){setError(reason instanceof Error?reason.message:"Conversion failed.");}};
   const swap=()=>{setSource(output);setOutput(source);setText(converted||text);setConverted("");setError("");};
-  const reset=()=>{setText(initialText);setConverted("");setSource(initialSource);setOutput(expectedOutput??(initialSource==="unicode"?"krutidev":"unicode"));setError("");};
+  // Reset always returns to the default direction (Unicode in, Kruti Dev out)
+  // with both boxes empty, whatever format the dialog was opened with.
+  const reset=()=>{setText("");setConverted("");setSource("unicode");setOutput("krutidev");setError("");};
   const download=()=>{const blob=new Blob([converted],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download=output==="krutidev"?"krutidev-010.txt":"unicode-hindi.txt";anchor.click();URL.revokeObjectURL(url);};
-  const rawIsLegacy=output==="krutidev";
+  const rawIsLegacy=output==="krutidev"; const outputRef=useRef<HTMLTextAreaElement>(null);
   return <div className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow">
     <div className="flex flex-wrap items-center gap-3 border-b border-violet-100 bg-violet-50/60 p-4">
       <button type="button" onClick={convert} className="rounded-xl bg-violet-700 px-6 py-3 font-black text-white hover:bg-violet-800">Convert</button>
@@ -54,10 +56,10 @@ export function FontConverter({ initialText = "", initialSource = "unicode", exp
         <div className="flex items-center justify-between gap-3 border-b border-violet-100 bg-violet-50/40 p-4"><h2 className="font-black">Converted Text</h2><select aria-label="Output format" className="input max-w-56" value={output} onChange={e=>setOutput(e.target.value as HindiTextFormat)}><option value="unicode">Unicode Hindi — Mangal</option><option value="krutidev">Kruti Dev 010</option></select></div>
         <div className="p-4">
           <div className="flex items-center justify-between gap-3"><FontBadge format={output}/><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">{outputCount.characters} characters · {outputCount.words} words</span></div>
-          <label className="mt-3 block text-sm font-black text-slate-700">{rawIsLegacy?"Raw encoded text":"Unicode output"}<textarea aria-label={rawIsLegacy?"Raw encoded text":"Converted text"} readOnly value={converted} data-encoding={output} style={{fontFamily:rawIsLegacy?'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace':unicodeFont}} className={`input mt-2 min-h-48 resize-y ${rawIsLegacy?"text-lg leading-8":unicodeTextClass}`}/></label>
+          <label className="mt-3 block text-sm font-black text-slate-700">{rawIsLegacy?"Raw encoded text":"Unicode output"}<textarea ref={outputRef} aria-label={rawIsLegacy?"Raw encoded text":"Converted text"} value={converted} onChange={e=>setConverted(e.target.value)} data-encoding={output} style={{fontFamily:rawIsLegacy?'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace':unicodeFont}} className={`input mt-2 min-h-48 resize-y ${rawIsLegacy?"text-lg leading-8":unicodeTextClass}`}/></label>
           {rawIsLegacy&&<section aria-label="Rendered Kruti Dev preview" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4"><h3 className="text-sm font-black text-amber-950">Rendered Kruti Dev preview</h3><p className={`mt-3 min-h-24 whitespace-pre-wrap text-slate-950 ${krutiTextClass}`} style={{fontFamily:krutiFont}}>{converted||"The Hindi preview will appear here."}</p><p className="mt-3 text-xs text-amber-900">Display only. Copy and Use in Test always use the raw encoded text above.</p></section>}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={!converted} onClick={()=>navigator.clipboard.writeText(converted)} className="rounded-lg bg-slate-900 px-4 py-2 font-bold text-white disabled:opacity-40">Copy raw value</button>
+            <TextActions textRef={outputRef} value={converted} onPaste={setConverted}/>
             <button type="button" disabled={!converted} onClick={download} className="rounded-lg border px-4 py-2 font-bold disabled:opacity-40">Download .txt</button>
             {onUse&&<button type="button" disabled={!converted} onClick={()=>onUse({text:converted,encoding:output})} className="rounded-lg bg-green-700 px-4 py-2 font-black text-white disabled:opacity-40">Use converted text in test</button>}
           </div>
@@ -68,14 +70,21 @@ export function FontConverter({ initialText = "", initialSource = "unicode", exp
 }
 
 function ConverterPanel({heading,format,onFormat,text,onText,counts,borderClass}:{heading:string;format:HindiTextFormat;onFormat:(value:HindiTextFormat)=>void;text:string;onText:(value:string)=>void;counts:ReturnType<typeof countHindiText>;borderClass:string}){
-  const isKruti = format==="krutidev";
+  const isKruti = format==="krutidev"; const ref=useRef<HTMLTextAreaElement>(null);
   return <section className={borderClass}>
     <div className="flex items-center justify-between gap-3 border-b border-violet-100 bg-violet-50/40 p-4"><h2 className="font-black">{heading}</h2><select aria-label="Source format" className="input max-w-48" value={format} onChange={e=>onFormat(e.target.value as HindiTextFormat)}><option value="unicode">Unicode Hindi</option><option value="krutidev">Kruti Dev 010</option></select></div>
     <div className="p-4">
       <div className="flex items-center justify-between gap-3"><FontBadge format={format}/><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">{counts.characters} characters · {counts.words} words</span></div>
-      <textarea aria-label={heading} value={text} onChange={e=>onText(e.target.value)} style={{fontFamily:isKruti?krutiFont:unicodeFont}} className={`input mt-3 min-h-80 resize-y ${isKruti?krutiTextClass:unicodeTextClass}`}/>
-      <div className="mt-4 flex gap-2"><button type="button" onClick={async()=>{const value=await navigator.clipboard.readText();onText(value)}} className="rounded-lg bg-blue-700 px-4 py-2 font-bold text-white">Paste</button><button type="button" onClick={()=>onText("")} className="rounded-lg border px-4 py-2 font-bold">Clear</button></div>
+      <textarea ref={ref} aria-label={heading} value={text} onChange={e=>onText(e.target.value)} style={{fontFamily:isKruti?krutiFont:unicodeFont}} className={`input mt-3 min-h-80 resize-y ${isKruti?krutiTextClass:unicodeTextClass}`}/>
+      <div className="mt-4 flex flex-wrap gap-2"><TextActions textRef={ref} value={text} onPaste={onText}/><button type="button" onClick={()=>onText("")} className="rounded-lg border px-4 py-2 font-bold">Clear</button></div>
     </div>
   </section>;
+}
+// Select all / Copy / Paste, shown under both the source and converted boxes.
+function TextActions({textRef,value,onPaste}:{textRef:RefObject<HTMLTextAreaElement|null>;value:string;onPaste:(value:string)=>void}){
+  const selectAll=()=>{const box=textRef.current;if(!box)return;box.focus();box.select();};
+  const copy=async()=>{if(!value)return;await navigator.clipboard.writeText(value);selectAll();};
+  const paste=async()=>{try{onPaste(await navigator.clipboard.readText());}catch{textRef.current?.focus();}};
+  return <><button type="button" disabled={!value} onClick={selectAll} className="rounded-lg border border-slate-300 px-4 py-2 font-bold disabled:opacity-40">Select all</button><button type="button" disabled={!value} onClick={copy} className="rounded-lg bg-slate-900 px-4 py-2 font-bold text-white disabled:opacity-40">Copy</button><button type="button" onClick={paste} className="rounded-lg bg-blue-700 px-4 py-2 font-bold text-white">Paste</button></>;
 }
 function FontBadge({format}:{format:HindiTextFormat}){return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-black ${format==="krutidev"?"bg-amber-100 text-amber-900":"bg-emerald-100 text-emerald-900"}`}>{format==="krutidev"?"Kruti Dev 010 · Legacy encoded text":"Unicode Hindi · Mangal display"}</span>}
