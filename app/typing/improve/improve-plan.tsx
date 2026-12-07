@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { AttemptSummary } from "@/lib/student-progress";
+import type { AttemptSummary, WeakWord } from "@/lib/student-progress";
 import { istDay, lastPracticeDay, priorities, shortDate, stenoPace } from "@/lib/improvement-plan";
 import { ENGLISH_KIT, hindiKit } from "../_components/word-drill";
 import { DayDrill } from "./day-drill";
@@ -15,7 +15,7 @@ import { EMPTY_SPACING, mergeSpacing, spacingTotal } from "@/lib/spacing-mistake
 // live in the Speed Booster, so they are not repeated here. Steno parts are shown to steno students only.
 
 type Lang = "English" | "Hindi";
-export function ImprovePlan({ attempts, initialLanguage, stenoStudent }: { attempts: AttemptSummary[] | null; initialLanguage: Lang | null; stenoStudent: boolean }) {
+export function ImprovePlan({ attempts, initialLanguage, stenoStudent, weakWords = null, canRecord = false }: { attempts: AttemptSummary[] | null; initialLanguage: Lang | null; stenoStudent: boolean; weakWords?: WeakWord[] | null; canRecord?: boolean }) {
   const own = useMemo(() => (attempts ?? []).filter((attempt) => stenoStudent || !attempt.stenography), [attempts, stenoStudent]);
   const languages = useMemo(() => (["Hindi", "English"] as Lang[]).filter((language) => own.some((attempt) => attempt.language === language)), [own]);
   const [language, setLanguage] = useState<Lang>(initialLanguage && languages.includes(initialLanguage) ? initialLanguage : own[0]?.language ?? "English");
@@ -36,7 +36,7 @@ export function ImprovePlan({ attempts, initialLanguage, stenoStudent }: { attem
       {languages.map((item) => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)} className={`rounded-lg px-4 py-1.5 text-sm font-black ${language === item ? "bg-blue-700 text-white" : "text-slate-700 hover:bg-slate-50"}`}>{item === "Hindi" ? "हिन्दी (Hindi)" : "English"}</button>)}
     </div>}
 
-    {day ? <DayDrill key={`${language}:${day.day}`} day={day.day} attempts={day.attempts} language={language} kit={kit} today={day.day === istDay(new Date().toISOString())} />
+    {day ? <DayDrill key={`${language}:${day.day}`} day={day.day} attempts={day.attempts} language={language} kit={kit} today={day.day === istDay(new Date().toISOString())} weak={weakWords ? weakWords.filter((item) => item.language === language) : null} canRecord={canRecord} />
       : <p className="rounded-2xl bg-white p-5 font-bold text-slate-700 shadow-sm">Take a {language} test: the words you type wrong are drilled here.</p>}
 
     {spacing && spacingTotal(spacing) > 0 && <div className="[&>section]:mt-0"><SpacingHelp summary={spacing} words={spaceWords} kit={kit} scope={`Your last practice day (${day?.attempts.length ?? 0} test${day?.attempts.length === 1 ? "" : "s"})`} /></div>}

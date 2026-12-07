@@ -82,6 +82,24 @@ export async function recentAttemptSummaries(limit = 20, studentId?: string): Pr
   }
 }
 
+export type WeakWord = { language: "Hindi" | "English"; word: string; typed: string | null; rightDays: number; lastWrongAt: string | null };
+
+/** Words from the Improvement Plan drill that are not strong yet (migration 202612071000): typed right on fewer than
+ *  3 different days since last typed wrong. null when the migration is not applied yet. */
+export async function weakWords(studentId?: string): Promise<WeakWord[] | null> {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase.from("student_weak_words").select("language,word,typed,right_days,last_wrong_at")
+      .eq("student_id", studentId ?? user.id).order("last_wrong_at", { ascending: false, nullsFirst: false }).limit(2000);
+    if (error) return null;
+    return (data ?? []).map((row) => ({ language: row.language === "Hindi" ? "Hindi" : "English", word: row.word, typed: row.typed, rightDays: row.right_days, lastWrongAt: row.last_wrong_at }));
+  } catch {
+    return null;
+  }
+}
+
 /** Steno student (migration 202612061800): a Stenography plan, the admin's "Steno student" tick, or 3+ steno tests.
  *  null when the database can't tell (migration not applied yet). */
 export async function isStenoStudent(studentId?: string): Promise<boolean | null> {
