@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>MS Word 2013 Efficiency Booklet - Samradhi Classes</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", "Nirmala UI", sans-serif; color: #1e1b3a; font-size: 10.4px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+.page { width: 210mm; height: 297mm; padding: 11mm 12mm 12mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.top { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: #4338ca; margin-bottom: 6px; }
+.top span:last-child { color: #64748b; }
+.num { position: absolute; bottom: 6mm; left: 0; right: 0; text-align: center; font-size: 9px; color: #64748b; }
+h2.band { margin: 0 0 8px; padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 17px; font-weight: 800; background: linear-gradient(90deg, #4338ca, #7c3aed); }
+h3 { margin: 0; font-size: 12.5px; font-weight: 800; color: #312e81; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.card { border: 1px solid #e2e0f5; border-left: 4px solid #6366f1; border-radius: 8px; padding: 6px 8px 7px; margin-bottom: 7px; break-inside: avoid; background: #fff; }
+.card .head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+.where { font-size: 9.4px; color: #475569; margin-bottom: 3px; }
+.where b { color: #1e1b3a; }
+.badge { display: inline-block; font-size: 8px; font-weight: 800; padding: 1px 6px; border-radius: 10px; white-space: nowrap; margin-left: 3px; }
+.fav { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.ok { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+.kbd { display: inline-block; font-family: Consolas, monospace; font-size: 9px; font-weight: 700; background: #1e1b4b; color: #fff; padding: 0 5px; border-radius: 4px; white-space: nowrap; }
+.code { font-family: Consolas, monospace; font-size: 9.5px; background: #1e1b4b; color: #e0e7ff; padding: 3px 7px; border-radius: 5px; margin: 3px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9.6px; }
+th { text-align: left; font-size: 8.4px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; padding: 2px 4px; border-bottom: 1px solid #e2e8f0; }
+td { padding: 2.5px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+td.c { font-family: Consolas, monospace; font-size: 9px; color: #3730a3; white-space: nowrap; }
+td.r { font-weight: 800; color: #166534; }
+.note { background: #fefce8; border-radius: 5px; padding: 3px 6px; margin-top: 4px; font-size: 9.4px; }
+.note b:first-child { color: #92400e; }
+.tip { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 6px 9px; margin-bottom: 7px; font-size: 10px; }
+.tip b:first-child { color: #4338ca; }
+.sample { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; background: #f8fafc; font-family: Calibri, "Segoe UI", sans-serif; font-size: 10.5px; }
+.sample p { margin: 2px 0; }
+table.doc th, table.doc td { border: 1px solid #94a3b8; padding: 2px 6px; font-size: 10px; text-transform: none; letter-spacing: 0; color: #1e1b3a; }
+table.doc th { background: #e0e7ff; }
+table.doc th, table.doc td { white-space: nowrap; }
+table.doc td.n { text-align: right; }
+table.doc .rc { background: #f1f5f9; color: #64748b; font-size: 8.5px; text-align: center; font-weight: 700; width: 18px; }
+ol.tasks { margin: 0; padding-left: 20px; }
+ol.tasks li { margin: 0 0 2.5px; }
+.sec { font-size: 10px; font-weight: 800; color: #fff; background: #6366f1; display: inline-block; padding: 1px 8px; border-radius: 4px; margin: 5px 0 3px; }
+.mcq p { margin: 0 0 3px; }
+.toc li { margin: 3px 0; font-size: 12px; }
+.small { font-size: 9px; color: #64748b; }
+/* cover */
+.cover { padding: 14mm; }
+.frame { height: 100%; border: 2.5px solid #4f46e5; border-radius: 16px; background: radial-gradient(circle at 50% 30%, #eef2ff 0, #fff 60%); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22mm 14mm 10mm; }
+.frame img { width: 115px; height: 115px; }
+.brand { font-size: 27px; font-weight: 900; letter-spacing: .08em; color: #1e1b4b; margin-top: 10px; }
+.sub { font-size: 10.5px; color: #475569; margin-top: 3px; }
+.title { font-size: 40px; font-weight: 900; color: #4338ca; margin-top: 26px; line-height: 1.1; }
+.title2 { font-size: 15px; font-weight: 700; color: #1e1b3a; margin-top: 10px; }
+.stats { display: flex; gap: 10px; margin-top: 22px; width: 100%; }
+.stat { flex: 1; border: 1.5px solid #c7d2fe; border-radius: 10px; padding: 9px 6px; background: #fff; }
+.stat b { display: block; font-size: 22px; color: #6d28d9; }
+.addr { margin-top: auto; border-top: 1.5px dashed #c7d2fe; padding-top: 10px; font-size: 10px; color: #334155; width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<div class="page cover"><div class="frame">
+  <img src="../../public/samradhi-classes-logo.png" alt="">
+  <div class="brand">SAMRADHI CLASSES</div>
+  <div class="sub">Typing · Stenography · Efficiency (Word &amp; Excel) · SCTyping App</div>
+  <div class="title">MS Word 2013<br>Efficiency Booklet</div>
+  <div class="title2">हिंदी में आसान समझ + Exam वाले examples<br>RSSB LDC / Junior Assistant · Efficiency Test · Computer Exams</div>
+  <div class="stats">
+    <div class="stat"><b>7</b>exam tabs — हर option<br>Word 2013 जैसा</div>
+    <div class="stat"><b>1</b>sample document —<br>हर task इसी पर</div>
+    <div class="stat"><b>50</b>practice tasks<br>+ answers</div>
+    <div class="stat"><b>15</b>MCQ + answer key</div>
+  </div>
+  <div style="margin-top:16px;font-size:10px;color:#334155"><span class="badge ok">✔ Word 2013</span> Word 2013 के नाम और तरीके — LDC exam (Word 2013) के लिए &nbsp; <span class="badge fav">★ Exam favourite</span> RSSB-pattern Word tests में बार-बार आने वाले</div>
+  <div class="addr"><b>Samradhi Classes</b>, 26, Bairwa Colony, near Shri Ram Marriage Garden, near Sanganer Airport, Sanganer, Jaipur – 302029<br>Call / WhatsApp: <b>70143 71324</b> · Online tests: <b>sctyping.com</b> · Offline practice: <b>SCTyping app</b> (Windows)</div>
+</div></div>
+
+<!-- 2 CONTENTS -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">विषय-सूची</h2>
+  <ol class="toc">
+    <li>बुनियादी बातें — Word की screen, selection, Sample Document</li>
+    <li>HOME tab — Clipboard, Font, Paragraph, Styles, Editing</li>
+    <li>INSERT tab — Pages, Tables, Links, Header &amp; Footer, Text, Symbols</li>
+    <li>DESIGN tab — Watermark, Page Color, Page Borders</li>
+    <li>PAGE LAYOUT tab — Margins, Orientation, Size, Columns, Breaks, Line Numbers</li>
+    <li>TABLE TOOLS — DESIGN (Styles, Shading, Borders)</li>
+    <li>TABLE TOOLS — LAYOUT (Rows &amp; Columns, Merge, Cell Size, Alignment, Data)</li>
+    <li>Table में Formula — SUM(ABOVE), cell address, functions</li>
+    <li>VIEW tab — Views, Show, Zoom</li>
+    <li>Shortcuts — एक page पर सब</li>
+    <li>Exam में होने वाली आम गलतियाँ</li>
+    <li>MCQ Quiz (15 सवाल)</li>
+    <li>Practice Tasks (50) — Sample Document पर</li>
+    <li>Answer Key — Tasks + MCQ</li>
+  </ol>
+  <div class="tip" style="margin-top:14px"><b>Exam Tip — Word version:</b> RSSB LDC exam में MS Word <b>2013</b> होता है। इस booklet में सारे नाम Word 2013 वाले हैं — जैसे VIEW में <b>Read Mode</b>, <b>Navigation Pane</b>, <b>Multiple Pages</b>; Watermark / Page Color / Page Borders <b>DESIGN</b> tab में। Word 2010 में ये PAGE LAYOUT में थे, और Word 2016/365 में PAGE LAYOUT का नाम <b>LAYOUT</b> हो गया — exam में 2013 वाले नाम ही दिखेंगे।</div>
+  <div class="tip"><b>इस booklet को कैसे पढ़ें:</b> हर card में — command का नाम, <b>कहाँ है</b> (Tab → Group), shortcut <span class="kbd">Ctrl+B</span>, क्या करता है, और <b>ध्यान दें</b> वाली exam की बात। पहले page 3 का Sample Document Word में type करें, फिर हर command उसी पर करके देखें। आख़िर में 50 practice tasks और answer key है।</div>
+  <div class="tip"><b>Exam का सबसे बड़ा नियम:</b> पहले <b>select</b> करें, फिर command दें — और सवाल में <b>जितना कहा है, उतना ही</b> बदलें। दूसरे paragraph या पूरे document की formatting बिना कहे बदलने पर marks कटते हैं।</div>
+  <div class="tip"><b>Online practice:</b> sctyping.com पर Efficiency section में Word 2013 जैसे editor पर पूरे Word tests (Hindi + English) — submit करते ही marks और "marks क्यों कटे"। Offline: SCTyping app (Windows 7/8/10/11)।</div>
+  <div class="num">2</div>
+</div>
+
+<!-- 3 BASICS -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">0. बुनियादी बातें</h2>
+  <div class="grid2">
+    <div class="card"><h3>Word 2013 की screen</h3>
+      <p style="margin:3px 0">Title bar → <b>Quick Access Toolbar</b> (Save, Undo, Redo) → <b>Ribbon</b>। Ribbon के tabs: FILE, HOME, INSERT, DESIGN, PAGE LAYOUT, REFERENCES, MAILINGS, REVIEW, VIEW।</p>
+      <p style="margin:3px 0">हर tab में <b>groups</b> (जैसे HOME → Font), हर group में <b>commands</b>। Group के कोने का छोटा तीर ↘ = <b>dialog box launcher</b> — पूरा dialog खोलता है।</p>
+      <div class="note"><b>ध्यान दें:</b> Ribbon छुपाना/दिखाना: <span class="kbd">Ctrl+F1</span>। Status bar (नीचे) में page number, words, zoom।</div>
+    </div>
+    <div class="card"><h3>Contextual tabs</h3>
+      <p style="margin:3px 0">Table के अंदर click → <b>TABLE TOOLS</b> (DESIGN + LAYOUT) दिखते हैं।</p>
+      <p style="margin:3px 0">Header / Footer में → <b>HEADER &amp; FOOTER TOOLS – DESIGN</b>।</p>
+      <p style="margin:3px 0">बाहर click करते ही ये tabs छुप जाते हैं।</p>
+      <div class="note"><b>ध्यान दें:</b> Exam में "Table Tools Layout" कहा हो तो पहले table के अंदर click करें — वरना वह tab दिखेगा ही नहीं।</div>
+    </div>
+  </div>
+  <div class="card"><div class="head"><h3>Selection — exam में सबसे ज़रूरी</h3><span class="badge fav">★ Exam favourite</span></div>
+    <table><tr><th>कैसे</th><th>क्या select होगा</th><th>कैसे</th><th>क्या select होगा</th></tr>
+      <tr><td>शब्द पर double-click</td><td>एक शब्द</td><td>Left margin में एक click</td><td>एक line</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> + click</td><td>पूरा sentence</td><td>Left margin में double-click</td><td>पूरा paragraph</td></tr>
+      <tr><td>Paragraph में triple-click</td><td>पूरा paragraph</td><td>Left margin में triple-click / <span class="kbd">Ctrl+A</span></td><td>पूरा document</td></tr>
+      <tr><td><span class="kbd">Shift</span> + तीर</td><td>अक्षर / line बढ़ाते हुए</td><td><span class="kbd">Ctrl+Shift+→</span></td><td>शब्द-दर-शब्द</td></tr>
+      <tr><td><span class="kbd">Shift+End</span> / <span class="kbd">Shift+Home</span></td><td>cursor से line के अंत / शुरू तक</td><td><span class="kbd">Alt</span> + drag</td><td>खड़ा (vertical) block</td></tr>
+    </table>
+  </div>
+  <div class="card" style="border-left-color:#16a34a"><h3>हमारा Sample Document — इस पूरी booklet के tasks इसी पर हैं</h3>
+    <p class="small" style="margin:2px 0 5px">Word में यही type करें (font Calibri 11)। नीचे की table: INSERT → Table → 5 columns × 6 rows।</p>
+    <div class="sample">
+      <p><b>NOTICE</b></p>
+      <p>Annual Sports Day 2026</p>
+      <p>All students are informed that the annual sports day will be held on 15 January 2026 in the school ground. Students who want to take part must give their names to the class teacher before 5 January 2026.</p>
+      <p>The programme will start at 9 am. Parents are also invited.</p>
+      <p>Events: race, long jump, kho-kho, kabaddi, chess</p>
+      <p>Principal</p>
+      <table class="doc" style="margin-top:6px;width:auto">
+        <tr><td class="rc"></td><td class="rc">A</td><td class="rc">B</td><td class="rc">C</td><td class="rc">D</td><td class="rc">E</td></tr>
+        <tr><td class="rc">1</td><th>Roll No</th><th>Name</th><th>Hindi</th><th>English</th><th>Total</th></tr>
+        <tr><td class="rc">2</td><td>101</td><td>Rahul Sharma</td><td class="n">72</td><td class="n">65</td><td></td></tr>
+        <tr><td class="rc">3</td><td>102</td><td>Priya Meena</td><td class="n">85</td><td class="n">91</td><td></td></tr>
+        <tr><td class="rc">4</td><td>103</td><td>Amit Kumar</td><td class="n">38</td><td class="n">55</td><td></td></tr>
+        <tr><td class="rc">5</td><td>104</td><td>Neha Gupta</td><td class="n">64</td><td class="n">47</td><td></td></tr>
+        <tr><td class="rc">6</td><td>Total</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+    <div class="note"><b>ध्यान दें:</b> Table के नाम और marks Excel Formula Sheet वाले ही हैं — दोनों booklets साथ में पढ़ सकते हैं। Grey A-E / 1-6 सिर्फ़ cell address समझाने के लिए हैं, type न करें।</div>
+  </div>
+  <div class="num">3</div>
+</div>
+
+<!-- 4 HOME 1 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">1. HOME tab — Clipboard और Font</h2>
+  <div class="grid2">
+    <div class="card"><div class="head"><h3>Paste · Cut · Copy</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>HOME → Clipboard</b></div>
+      <table><tr><th>Command</th><th>Shortcut</th></tr>
+        <tr><td>Copy</td><td><span class="kbd">Ctrl+C</span></td></tr>
+        <tr><td>Cut (हटाकर clipboard में)</td><td><span class="kbd">Ctrl+X</span></td></tr>
+        <tr><td>Paste</td><td><span class="kbd">Ctrl+V</span></td></tr>
+        <tr><td>Clipboard pane (24 items तक)</td><td>Clipboard का ↘</td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> Paste Options: <b>Keep Source Formatting</b>, <b>Merge Formatting</b>, <b>Keep Text Only</b> — "बिना formatting" paste = Keep Text Only।</div>
+    </div>
+    <div class="card"><div class="head"><h3>Format Painter</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+      <div class="where">कहाँ: <b>HOME → Clipboard</b> (ब्रश icon)</div>
+      <p style="margin:2px 0">एक जगह की formatting (font, size, color, bold…) उठाकर दूसरी जगह लगाता है।</p>
+      <table><tr><td>Format copy / paste</td><td><span class="kbd">Ctrl+Shift+C</span> / <span class="kbd">Ctrl+Shift+V</span></td></tr>
+        <tr><td>एक बार लगाने के लिए</td><td>single click</td></tr>
+        <tr><td>कई जगह लगाने के लिए</td><td><b>double-click</b>, बंद करने को <span class="kbd">Esc</span></td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> पहले उस text में click करें जिसकी formatting चाहिए, फिर Format Painter, फिर नया text select करें।</div>
+    </div>
+  </div>
+  <div class="card"><div class="head"><h3>Font group — font, size और style</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: <b>HOME → Font</b> · पूरा Font dialog: <span class="kbd">Ctrl+D</span> या Font का ↘ · Default font: <b>Calibri (Body), 11</b></div>
+    <table><tr><th>Command</th><th>Shortcut</th><th>क्या करता है / ध्यान दें</th></tr>
+      <tr><td>Font name</td><td><span class="kbd">Ctrl+Shift+F</span></td><td>Times New Roman, Arial, Mangal, Kruti Dev 010…</td></tr>
+      <tr><td>Font size</td><td><span class="kbd">Ctrl+Shift+P</span></td><td>Box में 1 से 1638 तक, आधा भी (10.5) — list में न हो तो type करके Enter</td></tr>
+      <tr><td>Grow Font / Shrink Font</td><td><span class="kbd">Ctrl+Shift+&gt;</span> / <span class="kbd">Ctrl+Shift+&lt;</span></td><td>List के अगले / पिछले size पर (11 → 12 → 14 → 16…)</td></tr>
+      <tr><td>1 point बड़ा / छोटा</td><td><span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span></td><td>11 → 12 → 13</td></tr>
+      <tr><td>Bold / Italic / Underline</td><td><span class="kbd">Ctrl+B</span> <span class="kbd">Ctrl+I</span> <span class="kbd">Ctrl+U</span></td><td>Underline के तीर से: Double, Thick, Dotted, Dashed, Wave… + Underline Color</td></tr>
+      <tr><td>Double underline</td><td><span class="kbd">Ctrl+Shift+D</span></td><td></td></tr>
+      <tr><td>Words only underline</td><td><span class="kbd">Ctrl+Shift+W</span></td><td>Spaces के नीचे line नहीं</td></tr>
+      <tr><td>Strikethrough</td><td>—</td><td>शब्द के बीच से एक line (abc)</td></tr>
+      <tr><td>Double strikethrough</td><td><span class="kbd">Ctrl+D</span> → Effects</td><td>Ribbon पर button नहीं — सिर्फ़ Font dialog में</td></tr>
+      <tr><td>Subscript / Superscript</td><td><span class="kbd">Ctrl+=</span> / <span class="kbd">Ctrl+Shift+=</span></td><td>H<sub>2</sub>O · x<sup>2</sup> · 9 a<sup>m</sup></td></tr>
+      <tr><td>Clear All Formatting</td><td><span class="kbd">Ctrl+Space</span></td><td>Font की formatting हटाकर Normal जैसा</td></tr>
+      <tr><td>Text Highlight Color</td><td>—</td><td>Marker जैसा; default <b>Yellow</b>; No Color से हटाएँ</td></tr>
+      <tr><td>Font Color</td><td>—</td><td>Default <b>Automatic</b> (काला); More Colors → Standard / Custom</td></tr>
+      <tr><td>Text Effects and Typography</td><td>—</td><td>Outline, Shadow, Reflection, Glow</td></tr>
+      <tr><td>Hidden / Small caps / All caps</td><td><span class="kbd">Ctrl+D</span> → Effects</td><td>All caps: <span class="kbd">Ctrl+Shift+A</span> · Small caps: <span class="kbd">Ctrl+Shift+K</span></td></tr>
+    </table>
+  </div>
+  <div class="card"><div class="head"><h3>Change Case</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: <b>HOME → Font → Aa</b> · Shortcut <span class="kbd">Shift+F3</span> (बार-बार दबाने पर lowercase → UPPERCASE → Capitalize Each Word)</div>
+    <table><tr><th>Option</th><th>"annual sports day" बनेगा</th></tr>
+      <tr><td>Sentence case.</td><td>Annual sports day</td></tr>
+      <tr><td>lowercase</td><td>annual sports day</td></tr>
+      <tr><td>UPPERCASE</td><td>ANNUAL SPORTS DAY</td></tr>
+      <tr><td>Capitalize Each Word</td><td>Annual Sports Day</td></tr>
+      <tr><td>tOGGLE cASE</td><td>ANNUAL SPORTS DAY → aNNUAL… (हर अक्षर उल्टा)</td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> "Title case" माँगा हो = <b>Capitalize Each Word</b>। "Proper case" Excel का शब्द है।</div>
+  </div>
+  <div class="num">4</div>
+</div>
+
+<!-- 5 HOME 2 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">1. HOME tab — Paragraph, Styles, Editing</h2>
+  <div class="card"><div class="head"><h3>Paragraph group</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: <b>HOME → Paragraph</b> · पूरा Paragraph dialog: Paragraph का ↘ (Indents and Spacing, Line and Page Breaks)</div>
+    <table><tr><th>Command</th><th>Shortcut</th><th>ध्यान दें</th></tr>
+      <tr><td>Bullets</td><td>—</td><td>● ○ ■ ◆ ✓ ➢; Define New Bullet → Symbol / Font</td></tr>
+      <tr><td>Numbering</td><td>—</td><td>1. 2. 3. · 1) 2) · I. II. · A. B. · a) b) · i. ii.; Set Numbering Value (कहाँ से शुरू)</td></tr>
+      <tr><td>Multilevel List</td><td>—</td><td>1 → 1.1 → 1.1.1; Tab से level नीचे, Shift+Tab से ऊपर</td></tr>
+      <tr><td>Decrease / Increase Indent</td><td><span class="kbd">Ctrl+Shift+M</span> / <span class="kbd">Ctrl+M</span></td><td>हर बार 0.5" (left indent)</td></tr>
+      <tr><td>Hanging indent</td><td><span class="kbd">Ctrl+T</span></td><td>पहली line छोड़कर बाकी अंदर</td></tr>
+      <tr><td>Sort</td><td>—</td><td>Paragraphs / list को A→Z (Ascending) या Z→A; Type: Text, Number, Date</td></tr>
+      <tr><td>Show/Hide ¶</td><td><span class="kbd">Ctrl+Shift+8</span></td><td>Space (·), Enter (¶), Tab (→) दिखाता है — ये print नहीं होते</td></tr>
+      <tr><td>Align Left / Center / Right / Justify</td><td><span class="kbd">Ctrl+L</span> <span class="kbd">Ctrl+E</span> <span class="kbd">Ctrl+R</span> <span class="kbd">Ctrl+J</span></td><td>Justify = दोनों तरफ़ सीधा किनारा</td></tr>
+      <tr><td>Line and Paragraph Spacing</td><td><span class="kbd">Ctrl+1</span> <span class="kbd">Ctrl+5</span> <span class="kbd">Ctrl+2</span></td><td>1.0 · 1.15 · 1.5 · 2.0 · 2.5 · 3.0 · Line Spacing Options · Add Space Before / After Paragraph</td></tr>
+      <tr><td>Shading</td><td>—</td><td>Paragraph (या चुने text) के पीछे रंग</td></tr>
+      <tr><td>Borders</td><td>—</td><td>Bottom, Top, Left, Right, No Border, All, Outside, Inside, Horizontal Line · <b>Borders and Shading…</b> (style, color, width)</td></tr>
+      <tr><td>Remove paragraph formatting</td><td><span class="kbd">Ctrl+Q</span></td><td>Alignment, indent, spacing हटाता है</td></tr>
+    </table>
+    <div class="note"><b>ध्यान दें:</b> <b>Line spacing</b> = एक paragraph की lines के बीच (1.5, 2.0)। <b>Spacing Before / After</b> = दो paragraphs के बीच, <b>pt</b> में (6 pt, 12 pt)। "Line spacing 1.5" माँगा हो तो After 1.5 pt न डालें। Paragraph <b>border</b> HOME में है, <b>Page border</b> DESIGN में।</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="head"><h3>Styles</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>HOME → Styles</b> · Styles pane: <span class="kbd">Ctrl+Alt+Shift+S</span></div>
+      <table><tr><td>Normal</td><td><span class="kbd">Ctrl+Shift+N</span></td></tr>
+        <tr><td>Heading 1 / 2 / 3</td><td><span class="kbd">Ctrl+Alt+1</span> / <span class="kbd">2</span> / <span class="kbd">3</span></td></tr>
+        <tr><td>No Spacing, Title, Subtitle, Emphasis, Strong, Quote…</td><td>Gallery से</td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> Heading style लगाने पर ही वह heading <b>Navigation Pane</b> में दिखती है।</div>
+    </div>
+    <div class="card"><div class="head"><h3>Editing — Find, Replace, Select</h3><span><span class="badge fav">★ Exam favourite</span></span></div>
+      <div class="where">कहाँ: <b>HOME → Editing</b></div>
+      <table><tr><td>Find (Navigation Pane खुलता है)</td><td><span class="kbd">Ctrl+F</span></td></tr>
+        <tr><td>Replace</td><td><span class="kbd">Ctrl+H</span></td></tr>
+        <tr><td>Go To (Page, Line, Bookmark)</td><td><span class="kbd">Ctrl+G</span> / <span class="kbd">F5</span></td></tr>
+        <tr><td>Select All</td><td><span class="kbd">Ctrl+A</span></td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> Replace dialog: Find what · Replace with · <b>Replace</b> (एक) · <b>Replace All</b> (सब) · More &gt;&gt; → <b>Match case</b>, <b>Find whole words only</b>। "students" बदलते समय "Students" भी बदलना है या नहीं — Match case से तय होता है।</div>
+    </div>
+  </div>
+  <div class="num">5</div>
+</div>
+
+<!-- 6 INSERT -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">2. INSERT tab</h2>
+  <div class="grid2">
+    <div class="card"><div class="head"><h3>Pages</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>INSERT → Pages</b></div>
+      <table><tr><td>Cover Page</td><td>Built-in designs: Austin, Banded, Facet, Filigree, Grid, Integral, Ion, Motion, Retrospect, Semaphore, Sideline, Slice, ViewMaster, Whisp — हमेशा <b>पहले page</b> पर; Remove Current Cover Page</td></tr>
+        <tr><td>Blank Page</td><td>Cursor की जगह एक पूरा खाली page</td></tr>
+        <tr><td>Page Break</td><td><span class="kbd">Ctrl+Enter</span> — cursor के बाद का text अगले page पर</td></tr></table>
+    </div>
+    <div class="card"><div class="head"><h3>Tables</h3><span><span class="badge fav">★ Exam favourite</span></span></div>
+      <div class="where">कहाँ: <b>INSERT → Tables → Table</b></div>
+      <table><tr><td>Grid से</td><td>अधिकतम <b>10 columns × 8 rows</b></td></tr>
+        <tr><td>Insert Table…</td><td>Number of columns / rows; AutoFit: Fixed column width, AutoFit to contents, AutoFit to window</td></tr>
+        <tr><td>Draw Table</td><td>Pencil से खुद बनाएँ</td></tr>
+        <tr><td>Convert Text to Table</td><td>Tabs / commas / paragraphs से अलग text को table में</td></tr>
+        <tr><td>Excel Spreadsheet, Quick Tables</td><td>Excel sheet / तैयार calendar, matrix</td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> Grid में पहले <b>columns</b> फिर rows लिखे होते हैं: "5 × 6 Table" = 5 columns, 6 rows।</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="head"><h3>Links</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>INSERT → Links</b></div>
+      <table><tr><td>Hyperlink</td><td><span class="kbd">Ctrl+K</span> — Text to display + Address (website / file / Place in This Document / E-mail)</td></tr>
+        <tr><td>Bookmark</td><td><span class="kbd">Ctrl+Shift+F5</span> — नाम अक्षर से शुरू, space नहीं (Sports_Day); Add / Delete / Go To</td></tr>
+        <tr><td>Cross-reference</td><td>Bookmark / Heading / Table की ओर link; Insert reference to: Page number, Bookmark text…</td></tr></table>
+    </div>
+    <div class="card"><div class="head"><h3>Header &amp; Footer</h3><span><span class="badge fav">★ Exam favourite</span></span></div>
+      <div class="where">कहाँ: <b>INSERT → Header &amp; Footer</b></div>
+      <table><tr><td>Header / Footer</td><td>Blank, Blank (Three Columns), Austin…; Edit Header; Remove Header। Page के ऊपर/नीचे <b>double-click</b> से भी खुलता है</td></tr>
+        <tr><td>Page Number</td><td>Top of Page · Bottom of Page · Page Margins · Current Position (Plain Number 1/2/3 = left/center/right)</td></tr>
+        <tr><td>Format Page Numbers</td><td>1, 2, 3 · i, ii, iii · A, B, C · Start at</td></tr></table>
+      <div class="note"><b>ध्यान दें:</b> HEADER &amp; FOOTER TOOLS में: <b>Different First Page</b>, <b>Different Odd &amp; Even Pages</b>, Close Header and Footer (<span class="kbd">Esc</span>)।</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="head"><h3>Text — Drop Cap, Date &amp; Time</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>INSERT → Text</b></div>
+      <table><tr><td>Drop Cap</td><td>None · <b>Dropped</b> · <b>In margin</b> · Drop Cap Options: Font, <b>Lines to drop (default 3)</b>, Distance from text</td></tr>
+        <tr><td>Date &amp; Time</td><td><span class="kbd">Alt+Shift+D</span> (date) · <span class="kbd">Alt+Shift+T</span> (time) · Available formats; <b>Update automatically</b> ✔ हो तो field बनता है</td></tr>
+        <tr><td>Text Box, Quick Parts, WordArt, Signature Line, Object</td><td>इसी group में</td></tr></table>
+    </div>
+    <div class="card"><div class="head"><h3>Symbols</h3><span class="badge ok">✔ Word 2013</span></div>
+      <div class="where">कहाँ: <b>INSERT → Symbols</b></div>
+      <table><tr><td>Symbol</td><td>हाल के 20 symbols; <b>More Symbols…</b> → Font (Symbol, Wingdings), Special Characters</td></tr>
+        <tr><td>© ® ™</td><td><span class="kbd">Alt+Ctrl+C</span> · <span class="kbd">Alt+Ctrl+R</span> · <span class="kbd">Alt+Ctrl+T</span></td></tr>
+        <tr><td>₹ (Rupee)</td><td><span class="kbd">Ctrl+Alt+4</span> (English (India) keyboard पर) या More Symbols</td></tr>
+        <tr><td>Equation</td><td><span class="kbd">Alt+=</span></td></tr></table>
+    </div>
+  </div>
+  <div class="tip"><b>Exam में नहीं:</b> Pictures, Online Pictures, Shapes, SmartArt, Chart, Screenshot — exam में computer से picture नहीं माँगी जाती, इसलिए यह booklet इन्हें छोड़ती है।</div>
+  <div class="num">6</div>
+</div>
+
+<!-- 7 DESIGN + PAGE LAYOUT -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">3. DESIGN tab — Page Background</h2>
+  <div class="card"><div class="head"><h3>Watermark · Page Color · Page Borders</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: <b>DESIGN → Page Background</b> (Word 2010 में ये PAGE LAYOUT में थे)</div>
+    <table><tr><th>Command</th><th>Options / ध्यान दें</th></tr>
+      <tr><td>Watermark</td><td>Built-in: CONFIDENTIAL, DO NOT COPY, ASAP, URGENT, DRAFT, SAMPLE · <b>Custom Watermark…</b>: Picture watermark / <b>Text watermark</b> → Language, Text, Font, Size, Color, <b>Semitransparent</b>, Layout: <b>Diagonal</b> (default) / <b>Horizontal</b> · Remove Watermark</td></tr>
+      <tr><td>Page Color</td><td>पूरे page का background (Theme Colors, Standard Colors, More Colors, Fill Effects) — print में default नहीं छपता</td></tr>
+      <tr><td>Page Borders</td><td>Borders and Shading → <b>Page Border</b> tab: Setting (None, <b>Box</b>, Shadow, 3-D, Custom) · Style · Color · Width (½ – 6 pt) · <b>Art</b> · Apply to: Whole document / This section</td></tr>
+      <tr><td>Document Formatting</td><td>Themes, Style Set, Colors, Fonts, Paragraph Spacing, Effects, Set as Default</td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> Horizontal watermark माँगा हो तो Custom Watermark में Layout बदलना न भूलें — default Diagonal है। Paragraph के चारों ओर border = HOME → Borders; पूरे page के चारों ओर = DESIGN → Page Borders।</div>
+  </div>
+  <h2 class="band">4. PAGE LAYOUT tab</h2>
+  <div class="card"><div class="head"><h3>Page Setup</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: <b>PAGE LAYOUT → Page Setup</b> · पूरा dialog: Page Setup का ↘ (Margins, Paper, Layout tabs)</div>
+    <table><tr><th>Command</th><th>Options</th></tr>
+      <tr><td>Margins</td><td><b>Normal</b> 1" सब तरफ़ · <b>Narrow</b> 0.5" सब तरफ़ · <b>Moderate</b> 1" ऊपर-नीचे, 0.75" दाएँ-बाएँ · <b>Wide</b> 1" ऊपर-नीचे, 2" दाएँ-बाएँ · Mirrored (Inside/Outside) · Office 2003 Default 1" / 1.25" · <b>Custom Margins…</b> (Top, Bottom, Left, Right, Gutter)</td></tr>
+      <tr><td>Orientation</td><td>Portrait (खड़ा, default) / Landscape (आड़ा)</td></tr>
+      <tr><td>Size</td><td><b>Letter 8.5" × 11"</b> (default) · <b>A4 8.27" × 11.69"</b> · Legal 8.5" × 14" · Executive · More Paper Sizes</td></tr>
+      <tr><td>Columns</td><td>One, Two, Three, Left, Right · More Columns: Number of columns, Width and spacing, <b>Line between</b>, Apply to</td></tr>
+      <tr><td>Breaks</td><td>Page Breaks: <b>Page</b>, <b>Column</b> (<span class="kbd">Ctrl+Shift+Enter</span>), Text Wrapping · Section Breaks: <b>Next Page</b>, <b>Continuous</b>, Even Page, Odd Page</td></tr>
+      <tr><td>Line Numbers</td><td>None · Continuous · Restart Each Page · Restart Each Section · Suppress for Current Paragraph · Line Numbering Options</td></tr>
+      <tr><td>Hyphenation</td><td>None · Automatic · Manual</td></tr></table>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Paragraph group (PAGE LAYOUT में)</h3>
+      <p style="margin:3px 0"><b>Indent</b> Left / Right और <b>Spacing</b> Before / After — ribbon पर सीधे number डालें। HOME के Paragraph dialog जैसा ही काम।</p></div>
+    <div class="card"><h3>एक paragraph को 2 columns में</h3>
+      <p style="margin:3px 0">पहले वही paragraph select करें → Columns → Two। Word अपने-आप उसके ऊपर-नीचे <b>Continuous</b> section break लगा देता है, बाकी document एक column में रहता है।</p></div>
+  </div>
+  <div class="num">7</div>
+</div>
+
+<!-- 8 TABLE TOOLS -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">5. TABLE TOOLS — DESIGN</h2>
+  <div class="card"><div class="head"><h3>Table Style Options · Table Styles · Borders</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: Table में click → <b>TABLE TOOLS → DESIGN</b></div>
+    <table><tr><th>Group</th><th>Commands</th></tr>
+      <tr><td>Table Style Options</td><td>✔/✘ Header Row · Total Row · Banded Rows · First Column · Last Column · Banded Columns</td></tr>
+      <tr><td>Table Styles</td><td>Gallery: <b>Plain Tables</b>, <b>Grid Tables</b> (Grid Table 4 – Accent 1…), <b>List Tables</b> · Modify Table Style · Clear · New Table Style · <b>Shading</b></td></tr>
+      <tr><td>Borders</td><td>Border Styles · Line Style · <b>Line Weight</b> (¼, ½, ¾, 1, 1½, 2¼, 3, 4½, 6 pt) · <b>Pen Color</b> · Borders: Bottom, Top, Left, Right, No Border, All Borders, Outside, Inside, Inside Horizontal, Inside Vertical, Diagonal Down, Diagonal Up · Border Painter</td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> पहले Line Style / Weight / Pen Color चुनें, <b>फिर</b> Borders से कहाँ लगाना है — उल्टा करने पर पुराना border ही लगता है।</div>
+  </div>
+  <h2 class="band">6. TABLE TOOLS — LAYOUT</h2>
+  <div class="card"><div class="head"><h3>Rows &amp; Columns · Merge · Cell Size · Alignment · Data</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: Table में click → <b>TABLE TOOLS → LAYOUT</b></div>
+    <table><tr><th>Group</th><th>Commands</th><th>ध्यान दें</th></tr>
+      <tr><td>Table</td><td>Select (Cell, Column, Row, Table) · View Gridlines · Properties</td><td>Properties: Table / Row / Column / Cell tabs, alignment, height, width</td></tr>
+      <tr><td>Draw</td><td>Draw Table · Eraser</td><td>Eraser से cells की line मिटाकर merge</td></tr>
+      <tr><td>Rows &amp; Columns</td><td>Delete (Cells, Columns, Rows, Table) · Insert Above · Insert Below · Insert Left · Insert Right</td><td>आख़िरी cell में <span class="kbd">Tab</span> = नीचे नई row</td></tr>
+      <tr><td>Merge</td><td>Merge Cells · Split Cells (Number of columns / rows) · Split Table</td><td>Merge के लिए पहले 2+ cells select करें</td></tr>
+      <tr><td>Cell Size</td><td>AutoFit: <b>AutoFit Contents</b>, <b>AutoFit Window</b>, Fixed Column Width · Height · Width · <b>Distribute Rows</b> · <b>Distribute Columns</b></td><td>Distribute = सब rows / columns बराबर</td></tr>
+      <tr><td>Alignment</td><td>9 buttons (Top / Center / Bottom × Left / Center / Right) · <b>Text Direction</b> · <b>Cell Margins</b></td><td>"बीच में" = Align Center (बीच वाला button)</td></tr>
+      <tr><td>Data</td><td><b>Sort</b> · <b>Repeat Header Rows</b> · <b>Convert to Text</b> · <b>Formula</b></td><td>Sort में "My list has: Header row" चुनें</td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> Repeat Header Rows तभी दिखता है जब table अगले page पर जाए — header row में cursor रखकर लगाएँ। Convert to Text में Separate text with: Paragraph marks, <b>Tabs</b>, Commas, Other।</div>
+  </div>
+  <div class="num">8</div>
+</div>
+
+<!-- 9 FORMULA -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">7. Table में Formula (fx)</h2>
+  <div class="card"><div class="head"><h3>Formula dialog</h3><span><span class="badge fav">★ Exam favourite</span><span class="badge ok">✔ Word 2013</span></span></div>
+    <div class="where">कहाँ: Table के cell में click → <b>TABLE TOOLS → LAYOUT → Data → Formula</b></div>
+    <table><tr><th>भाग</th><th>क्या करता है</th></tr>
+      <tr><td>Formula box</td><td>हमेशा <b>=</b> से शुरू। Word अपने-आप सुझाता है: ऊपर numbers हों तो <span class="c">=SUM(ABOVE)</span>, वरना बाएँ हों तो <span class="c">=SUM(LEFT)</span></td></tr>
+      <tr><td>Number format</td><td><span class="c">0</span> · <span class="c">0.00</span> · <span class="c">#,##0</span> · <span class="c">#,##0.00</span> · <span class="c">0%</span> · <span class="c">0.00%</span> · <span class="c">$#,##0.00;($#,##0.00)</span> — ₹ के लिए $ की जगह ₹ लिखें</td></tr>
+      <tr><td>Paste function</td><td>18 functions: ABS, AND, AVERAGE, COUNT, DEFINED, FALSE, IF, INT, MAX, MIN, MOD, NOT, OR, PRODUCT, ROUND, SIGN, SUM, TRUE</td></tr>
+      <tr><td>Paste bookmark</td><td>Bookmark किए हुए number को formula में</td></tr></table>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Range बताने के 2 तरीके</h3>
+      <p style="margin:3px 0"><b>1. Position words:</b> ABOVE, BELOW, LEFT, RIGHT</p>
+      <div class="code">=SUM(ABOVE)   =AVERAGE(LEFT)   =MAX(ABOVE)</div>
+      <p style="margin:3px 0"><b>2. Cell address (Excel जैसा):</b> column = A, B, C…, row = 1, 2, 3…</p>
+      <div class="code">=C2+D2   =SUM(C2:D2)   =AVERAGE(D2:D5)</div>
+    </div>
+    <div class="card"><h3>Field — F9 ज़रूरी</h3>
+      <p style="margin:3px 0">Result एक <b>field</b> है — Excel की तरह numbers बदलने पर अपने-आप <b>नहीं</b> बदलता।</p>
+      <table><tr><td>Result update</td><td><span class="kbd">F9</span> (पूरी table select करके F9 = सब)</td></tr>
+        <tr><td>सब field codes दिखाएँ/छुपाएँ</td><td><span class="kbd">Alt+F9</span></td></tr>
+        <tr><td>सिर्फ़ चुना field</td><td><span class="kbd">Shift+F9</span></td></tr>
+        <tr><td>खाली field { }</td><td><span class="kbd">Ctrl+F9</span></td></tr></table>
+    </div>
+  </div>
+  <div class="card" style="border-left-color:#16a34a"><h3>Sample table पर examples</h3>
+    <table><tr><th>कहाँ</th><th>Formula</th><th>Result</th></tr>
+      <tr><td>Rahul का Total (E2)</td><td class="c">=SUM(C2:D2) &nbsp;या&nbsp; =C2+D2</td><td class="r">137</td></tr>
+      <tr><td>Priya का Total (E3)</td><td class="c">=SUM(C3:D3)</td><td class="r">176</td></tr>
+      <tr><td>Hindi का कुल (C6)</td><td class="c">=SUM(ABOVE)</td><td class="r">259</td></tr>
+      <tr><td>English का कुल (D6)</td><td class="c">=SUM(ABOVE)</td><td class="r">258</td></tr>
+      <tr><td>English का औसत, format 0.00</td><td class="c">=AVERAGE(D2:D5)</td><td class="r">64.50</td></tr>
+      <tr><td>सबसे ज़्यादा / कम Hindi</td><td class="c">=MAX(C2:C5) &nbsp; =MIN(C2:C5)</td><td class="r">85 · 38</td></tr>
+      <tr><td>कितने students</td><td class="c">=COUNT(C2:C5)</td><td class="r">4</td></tr>
+      <tr><td>Neha का Hindi − English, हमेशा positive</td><td class="c">=ABS(C5-D5)</td><td class="r">17</td></tr>
+      <tr><td>Amit Hindi में pass? (40+ = 1, वरना 0)</td><td class="c">=IF(C4&gt;=40,1,0)</td><td class="r">0</td></tr>
+      <tr><td>Hindi का औसत, round</td><td class="c">=ROUND(AVERAGE(C2:C5),0)</td><td class="r">65</td></tr>
+      <tr><td>Roll No 101 odd/even (शेषफल)</td><td class="c">=MOD(A2,2)</td><td class="r">1</td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> Rahul के Total में <span class="c">=SUM(LEFT)</span> लगाया तो Roll No <b>101</b> भी जुड़ जाता है (101 + 72 + 65 = <b>238</b>) — इसलिए जब बाईं ओर Roll No जैसे numbers हों, cell address वाला formula लिखें। Position word वाला range बीच में <b>खाली cell</b> आने पर रुक जाता है — खाली cell में 0 लिखें।</div>
+  </div>
+  <div class="num">9</div>
+</div>
+
+<!-- 10 VIEW + SHORTCUTS -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">8. VIEW tab</h2>
+  <div class="card"><div class="head"><h3>Views · Show · Zoom · Window</h3><span class="badge ok">✔ Word 2013</span></div>
+    <div class="where">कहाँ: <b>VIEW</b> tab · Status bar (नीचे दाएँ) में भी Read Mode, Print Layout, Web Layout और zoom slider</div>
+    <table><tr><th>Group</th><th>Commands</th><th>ध्यान दें</th></tr>
+      <tr><td>Views</td><td><b>Read Mode</b> · <b>Print Layout</b> (default) · Web Layout · Outline · Draft</td><td>Read Mode में typing नहीं होती; <span class="kbd">Esc</span> से बाहर</td></tr>
+      <tr><td>Show</td><td>✔/✘ <b>Ruler</b> · <b>Gridlines</b> · <b>Navigation Pane</b></td><td>Navigation Pane = Headings, Pages, Results</td></tr>
+      <tr><td>Zoom</td><td><b>Zoom</b> (dialog: 200%, 100%, 75%, Page width, Text width, Whole page, Many pages, Percent) · <b>100%</b> · <b>One Page</b> · <b>Multiple Pages</b> · <b>Page Width</b></td><td><span class="kbd">Ctrl</span> + mouse wheel भी</td></tr>
+      <tr><td>Window</td><td>New Window · Arrange All · Split · View Side by Side · Synchronous Scrolling · Switch Windows</td><td></td></tr>
+      <tr><td>Macros</td><td>View Macros · Record Macro</td><td></td></tr></table>
+    <div class="note"><b>ध्यान दें:</b> Word 2010 के "Full Screen Reading" का नाम 2013 में <b>Read Mode</b> है, "Document Map" का <b>Navigation Pane</b>, "Two Pages" का <b>Multiple Pages</b>।</div>
+  </div>
+  <h2 class="band">9. Shortcuts — एक नज़र में</h2>
+  <div class="card"><table>
+    <tr><th>File</th><th></th><th>Font</th><th></th><th>Paragraph</th><th></th></tr>
+    <tr><td>New / Open</td><td><span class="kbd">Ctrl+N</span> <span class="kbd">Ctrl+O</span></td><td>Bold / Italic / Underline</td><td><span class="kbd">Ctrl+B</span> <span class="kbd">I</span> <span class="kbd">U</span></td><td>Left / Center</td><td><span class="kbd">Ctrl+L</span> <span class="kbd">Ctrl+E</span></td></tr>
+    <tr><td>Save / Save As</td><td><span class="kbd">Ctrl+S</span> <span class="kbd">F12</span></td><td>Double underline</td><td><span class="kbd">Ctrl+Shift+D</span></td><td>Right / Justify</td><td><span class="kbd">Ctrl+R</span> <span class="kbd">Ctrl+J</span></td></tr>
+    <tr><td>Print</td><td><span class="kbd">Ctrl+P</span></td><td>Words underline</td><td><span class="kbd">Ctrl+Shift+W</span></td><td>Spacing 1 / 1.5 / 2</td><td><span class="kbd">Ctrl+1</span> <span class="kbd">5</span> <span class="kbd">2</span></td></tr>
+    <tr><td>Close</td><td><span class="kbd">Ctrl+W</span></td><td>Subscript / Superscript</td><td><span class="kbd">Ctrl+=</span> <span class="kbd">Ctrl+Shift+=</span></td><td>Indent / back</td><td><span class="kbd">Ctrl+M</span> <span class="kbd">Ctrl+Shift+M</span></td></tr>
+    <tr><td>Undo / Redo</td><td><span class="kbd">Ctrl+Z</span> <span class="kbd">Ctrl+Y</span></td><td>Change case</td><td><span class="kbd">Shift+F3</span></td><td>Hanging indent</td><td><span class="kbd">Ctrl+T</span></td></tr>
+    <tr><th>Editing</th><th></th><td>Font dialog</td><td><span class="kbd">Ctrl+D</span></td><td>Show/Hide ¶</td><td><span class="kbd">Ctrl+Shift+8</span></td></tr>
+    <tr><td>Cut / Copy / Paste</td><td><span class="kbd">Ctrl+X</span> <span class="kbd">C</span> <span class="kbd">V</span></td><td>Size bigger / smaller</td><td><span class="kbd">Ctrl+Shift+&gt;</span> <span class="kbd">&lt;</span></td><td>Clear para format</td><td><span class="kbd">Ctrl+Q</span></td></tr>
+    <tr><td>Format copy / paste</td><td><span class="kbd">Ctrl+Shift+C</span> <span class="kbd">V</span></td><td>Clear char format</td><td><span class="kbd">Ctrl+Space</span></td><td>Heading 1 / 2 / 3</td><td><span class="kbd">Ctrl+Alt+1</span> <span class="kbd">2</span> <span class="kbd">3</span></td></tr>
+    <tr><td>Find / Replace / Go To</td><td><span class="kbd">Ctrl+F</span> <span class="kbd">H</span> <span class="kbd">G</span></td><td>All caps / Small caps</td><td><span class="kbd">Ctrl+Shift+A</span> <span class="kbd">K</span></td><td>Normal style</td><td><span class="kbd">Ctrl+Shift+N</span></td></tr>
+    <tr><td>Select all</td><td><span class="kbd">Ctrl+A</span></td><th>Insert</th><th></th><th>Fields &amp; tools</th><th></th></tr>
+    <tr><td>Document शुरू / अंत</td><td><span class="kbd">Ctrl+Home</span> <span class="kbd">End</span></td><td>Page break</td><td><span class="kbd">Ctrl+Enter</span></td><td>Update field</td><td><span class="kbd">F9</span></td></tr>
+    <tr><td>शब्द-दर-शब्द</td><td><span class="kbd">Ctrl+←</span> <span class="kbd">→</span></td><td>Column break</td><td><span class="kbd">Ctrl+Shift+Enter</span></td><td>Field codes</td><td><span class="kbd">Alt+F9</span></td></tr>
+    <tr><td>Paragraph ऊपर / नीचे</td><td><span class="kbd">Ctrl+↑</span> <span class="kbd">↓</span></td><td>Hyperlink</td><td><span class="kbd">Ctrl+K</span></td><td>Spelling &amp; Grammar</td><td><span class="kbd">F7</span></td></tr>
+    <tr><td>Page ऊपर / नीचे</td><td><span class="kbd">PgUp</span> <span class="kbd">PgDn</span></td><td>Date / Time</td><td><span class="kbd">Alt+Shift+D</span> <span class="kbd">T</span></td><td>Thesaurus</td><td><span class="kbd">Shift+F7</span></td></tr>
+    <tr><td>Line break (same para)</td><td><span class="kbd">Shift+Enter</span></td><td>Bookmark</td><td><span class="kbd">Ctrl+Shift+F5</span></td><td>Repeat last action</td><td><span class="kbd">F4</span></td></tr>
+    <tr><td>Ribbon छुपाएँ</td><td><span class="kbd">Ctrl+F1</span></td><td>Comment</td><td><span class="kbd">Ctrl+Alt+M</span></td><td>Help</td><td><span class="kbd">F1</span></td></tr>
+  </table></div>
+  <div class="num">10</div>
+</div>
+
+<!-- 11 MISTAKES + MCQ -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">10. Exam में होने वाली आम गलतियाँ</h2>
+  <div class="card"><ol class="tasks" style="columns:2;column-gap:18px">
+    <li>Select किए बिना command — सिर्फ़ cursor वाले शब्द / paragraph पर लगता है।</li>
+    <li>Paragraph border (HOME) की जगह Page Border (DESIGN), या उल्टा।</li>
+    <li>Horizontal watermark माँगा, default Diagonal छोड़ दिया।</li>
+    <li>"Narrow" margin की जगह Custom में गलत numbers।</li>
+    <li>Table formula में <span class="c">=SUM(LEFT)</span> से Roll No भी जुड़ गया।</li>
+    <li>Numbers बदलने के बाद <span class="kbd">F9</span> नहीं दबाया — पुराना total।</li>
+    <li>Line spacing 1.5 की जगह Spacing After 1.5 pt।</li>
+    <li>Size A4 नहीं किया — default Letter रहता है।</li>
+    <li>"Capitalize Each Word" की जगह "Sentence case"।</li>
+    <li>जितना कहा उससे ज़्यादा बदल दिया — दूसरे हिस्से की formatting भी।</li>
+    <li>Replace All में Match case / whole words का ध्यान नहीं — गलत शब्द भी बदल गए।</li>
+    <li>Header में text लिखकर Close Header and Footer नहीं किया।</li>
+  </ol></div>
+  <h2 class="band">11. MCQ Quiz</h2>
+  <div class="card mcq">
+    <p><b>1.</b> Word 2013 में Watermark किस tab में है? (a) PAGE LAYOUT (b) DESIGN (c) INSERT (d) VIEW</p>
+    <p><b>2.</b> Page Break का shortcut? (a) Shift+Enter (b) Ctrl+Enter (c) Alt+Enter (d) Ctrl+Shift+Enter</p>
+    <p><b>3.</b> Change Case का shortcut? (a) Shift+F3 (b) Ctrl+F3 (c) Alt+F3 (d) F3</p>
+    <p><b>4.</b> INSERT → Table के grid से सबसे बड़ी table? (a) 8 × 10 (b) 10 × 8 (c) 10 × 10 (d) 12 × 8</p>
+    <p><b>5.</b> Table formula का result update करने की key? (a) F5 (b) F7 (c) F9 (d) F12</p>
+    <p><b>6.</b> "Narrow" margin हर तरफ़ कितना है? (a) 1" (b) 0.75" (c) 0.5" (d) 0.25"</p>
+    <p><b>7.</b> A4 page का size? (a) 8.5" × 11" (b) 8.27" × 11.69" (c) 8.5" × 14" (d) 7.25" × 10.5"</p>
+    <p><b>8.</b> Justify का shortcut? (a) Ctrl+J (b) Ctrl+Shift+J (c) Ctrl+E (d) Ctrl+R</p>
+    <p><b>9.</b> Double underline का shortcut? (a) Ctrl+U (b) Ctrl+Shift+U (c) Ctrl+Shift+D (d) Ctrl+D</p>
+    <p><b>10.</b> Navigation Pane किस tab से चालू होता है? (a) HOME (b) VIEW (c) REVIEW (d) DESIGN</p>
+    <p><b>11.</b> Repeat Header Rows कहाँ है? (a) TABLE TOOLS DESIGN (b) TABLE TOOLS LAYOUT → Data (c) INSERT → Tables (d) HOME → Paragraph</p>
+    <p><b>12.</b> Drop Cap में "Lines to drop" default? (a) 2 (b) 3 (c) 4 (d) 5</p>
+    <p><b>13.</b> Subscript का shortcut? (a) Ctrl+= (b) Ctrl+Shift+= (c) Ctrl+- (d) Alt+=</p>
+    <p><b>14.</b> Line spacing 1.5 का shortcut? (a) Ctrl+1 (b) Ctrl+5 (c) Ctrl+2 (d) Ctrl+15</p>
+    <p><b>15.</b> Word table formula के Paste function में कौन-सा <u>नहीं</u> है? (a) ROUND (b) MOD (c) VLOOKUP (d) SIGN</p>
+    <p class="small">Answers: page 15 पर।</p>
+  </div>
+  <div class="num">11</div>
+</div>
+
+<!-- 12 TASKS 1 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">12. Practice Tasks (Sample Document पर) — 1 से 25</h2>
+  <div class="tip"><b>कैसे करें:</b> हर group से पहले page 3 का Sample Document fresh type करें (या पहले से save की copy खोलें)। हर task खुद करें, फिर page 14-15 पर answer मिलाएँ। Online: sctyping.com → Efficiency → Word tests।</div>
+  <div class="card">
+    <span class="sec">HOME</span>
+    <ol class="tasks">
+      <li>"NOTICE" को Bold, font size 20 और Center करें।</li>
+      <li>"Annual Sports Day 2026" को UPPERCASE करें।</li>
+      <li>पहले paragraph (All students…) को Justify करें, line spacing 1.5।</li>
+      <li>"15 January 2026" पर Double underline।</li>
+      <li>"Parents are also invited." पर Strikethrough।</li>
+      <li>"Events" वाली line के पाँचों events को अलग-अलग line में लिखकर ● Bullets लगाएँ।</li>
+      <li>पूरे document का font Times New Roman, size 12 करें (NOTICE छोड़कर)।</li>
+      <li>"Principal" को Right align और Italic करें।</li>
+      <li>"NOTICE" की formatting Format Painter से "Principal" पर लगाएँ।</li>
+      <li>दूसरे paragraph (The programme…) पर Bottom border और Yellow shading।</li>
+      <li>"9 am" में "am" को Superscript करें।</li>
+      <li>पूरे document में "students" को "pupils" से बदलें (Replace All, Match case)।</li>
+      <li>पहले paragraph में Spacing After 12 pt।</li>
+      <li>"Annual Sports Day 2026" पर Yellow highlight और font color Red।</li>
+    </ol>
+    <span class="sec">INSERT</span>
+    <ol class="tasks" start="15">
+      <li>"Principal" से पहले Page Break लगाएँ।</li>
+      <li>Header में "Samradhi Public School" और Footer में page number — Bottom of Page, Plain Number 2।</li>
+      <li>पहले paragraph के पहले अक्षर पर Drop Cap — Dropped, 2 lines।</li>
+      <li>"Principal" के नीचे आज की date dd-mm-yyyy format में।</li>
+      <li>Document के अंत में "sctyping.com" लिखकर उस पर Hyperlink https://sctyping.com।</li>
+      <li>"Annual Sports Day 2026" पर Bookmark "SportsDay"।</li>
+      <li>"NOTICE" के बाद © symbol।</li>
+      <li>कोई भी built-in Cover Page लगाएँ।</li>
+      <li>Document के अंत में 3 columns × 4 rows की table।</li>
+    </ol>
+    <span class="sec">DESIGN</span>
+    <ol class="tasks" start="24">
+      <li>Watermark "CONFIDENTIAL" — Horizontal layout में।</li>
+      <li>Custom text watermark "SAMRADHI", color Red, Diagonal।</li>
+    </ol>
+  </div>
+  <div class="num">12</div>
+</div>
+
+<!-- 13 TASKS 2 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">12. Practice Tasks — 26 से 50</h2>
+  <div class="card">
+    <span class="sec">DESIGN</span>
+    <ol class="tasks" start="26">
+      <li>Page Color: Light Green।</li>
+      <li>Page Border: Box, double line, 3 pt।</li>
+    </ol>
+    <span class="sec">PAGE LAYOUT</span>
+    <ol class="tasks" start="28">
+      <li>Margins: Narrow।</li>
+      <li>Custom margins: Top 1", Bottom 1", Left 1.5", Right 1"।</li>
+      <li>Orientation: Landscape।</li>
+      <li>Paper size: A4।</li>
+      <li>पहले paragraph को Two columns में, Line between के साथ।</li>
+      <li>Line Numbers: Restart Each Page।</li>
+      <li>"Events" वाली line से पहले Section Break (Next Page)।</li>
+    </ol>
+    <span class="sec">TABLE TOOLS</span>
+    <ol class="tasks" start="35">
+      <li>Marks table पर style "Grid Table 4 – Accent 1" लगाएँ और Banded Rows हटाएँ।</li>
+      <li>Header row (Roll No … Total) को Repeat Header Rows।</li>
+      <li>Neha Gupta (row 5) के नीचे नई row: 105, Suresh Bairwa, 91, 88।</li>
+      <li>"Total" वाली आख़िरी row के पहले दो cells Merge करें।</li>
+      <li>हर student का Total — Formula से (Rahul: <span class="c">=SUM(C2:D2)</span> …)।</li>
+      <li>आख़िरी row में Hindi और English का कुल — Formula से।</li>
+      <li>आख़िरी row के नीचे नई row "Average" — English का औसत, format 0.00।</li>
+      <li>सिर्फ़ students वाली rows select करके Name के हिसाब से A → Z Sort करें।</li>
+      <li>पूरी table के cells: Align Center (बीच वाला button)।</li>
+      <li>Table: AutoFit Contents, फिर Distribute Columns।</li>
+      <li>Header row की height 0.5", shading Dark Blue, font White।</li>
+      <li>Table के बाहर के borders 1½ pt, Inside borders हटाएँ।</li>
+      <li>"Roll No" column delete करें।</li>
+      <li>Table को Convert to Text — Tabs से।</li>
+    </ol>
+    <span class="sec">VIEW</span>
+    <ol class="tasks" start="49">
+      <li>Document को Read Mode में खोलें, फिर वापस Print Layout।</li>
+      <li>Ruler और Navigation Pane चालू करें; Zoom 150%।</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Timed practice (exam जैसी):</b> 15 मिनट में किसी भी 15 tasks — हर tab से 2-3। Online Word tests में timer, autosave, submit के बाद marks और "marks क्यों कटे" मिलता है।</div>
+  <div class="num">13</div>
+</div>
+
+<!-- 14 ANSWERS 1 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">13. Answer Key — Tasks 1 से 25</h2>
+  <div class="card"><table>
+    <tr><th>#</th><th>कैसे करें</th></tr>
+    <tr><td>1</td><td>NOTICE select → <span class="kbd">Ctrl+B</span> → Font Size box में 20 → <span class="kbd">Ctrl+E</span></td></tr>
+    <tr><td>2</td><td>Line select → HOME → Font → Aa → UPPERCASE (या <span class="kbd">Shift+F3</span> दो बार)</td></tr>
+    <tr><td>3</td><td>Paragraph में triple-click → <span class="kbd">Ctrl+J</span> → <span class="kbd">Ctrl+5</span> (या Line and Paragraph Spacing → 1.5)</td></tr>
+    <tr><td>4</td><td>"15 January 2026" select → <span class="kbd">Ctrl+Shift+D</span> (या Underline ▾ → Double)</td></tr>
+    <tr><td>5</td><td>Sentence select (<span class="kbd">Ctrl</span>+click) → HOME → Font → Strikethrough (abc)</td></tr>
+    <tr><td>6</td><td>हर event के बाद Enter → पाँचों lines select → HOME → Paragraph → Bullets ▾ → ●</td></tr>
+    <tr><td>7</td><td>NOTICE के बाद से अंत तक select (<span class="kbd">Ctrl+Shift+End</span>) → Font: Times New Roman → Size 12</td></tr>
+    <tr><td>8</td><td>Principal में click → <span class="kbd">Ctrl+R</span> → select → <span class="kbd">Ctrl+I</span></td></tr>
+    <tr><td>9</td><td>NOTICE में click → HOME → Clipboard → Format Painter → "Principal" पर drag</td></tr>
+    <tr><td>10</td><td>Paragraph में click → Borders ▾ → Bottom Border → Shading ▾ → Yellow</td></tr>
+    <tr><td>11</td><td>"am" select → <span class="kbd">Ctrl+Shift+=</span></td></tr>
+    <tr><td>12</td><td><span class="kbd">Ctrl+H</span> → Find what: students → Replace with: pupils → More &gt;&gt; → ✔ Match case → Replace All</td></tr>
+    <tr><td>13</td><td>Paragraph में click → Paragraph ↘ → Spacing After: 12 pt → OK (या PAGE LAYOUT → Spacing After 12)</td></tr>
+    <tr><td>14</td><td>Line select → Text Highlight Color ▾ → Yellow → Font Color ▾ → Red</td></tr>
+    <tr><td>15</td><td>"Principal" से ठीक पहले click → <span class="kbd">Ctrl+Enter</span> (या INSERT → Page Break)</td></tr>
+    <tr><td>16</td><td>INSERT → Header → Blank → type → INSERT → Page Number → Bottom of Page → Plain Number 2 → Close Header and Footer</td></tr>
+    <tr><td>17</td><td>Paragraph में click → INSERT → Drop Cap → Drop Cap Options → Dropped → Lines to drop: 2 → OK</td></tr>
+    <tr><td>18</td><td>Principal के बाद Enter → INSERT → Date &amp; Time → dd-mm-yyyy वाला format → OK</td></tr>
+    <tr><td>19</td><td>"sctyping.com" select → <span class="kbd">Ctrl+K</span> → Address: https://sctyping.com → OK</td></tr>
+    <tr><td>20</td><td>Line select → INSERT → Bookmark → नाम SportsDay → Add</td></tr>
+    <tr><td>21</td><td>NOTICE के बाद click → INSERT → Symbol → © (या <span class="kbd">Alt+Ctrl+C</span>)</td></tr>
+    <tr><td>22</td><td>INSERT → Cover Page → कोई design (जैसे Austin)</td></tr>
+    <tr><td>23</td><td><span class="kbd">Ctrl+End</span> → INSERT → Table → grid में 3 × 4 (3 columns, 4 rows)</td></tr>
+    <tr><td>24</td><td>DESIGN → Watermark → Custom Watermark → Text watermark → Text: CONFIDENTIAL → Layout: Horizontal → OK</td></tr>
+    <tr><td>25</td><td>DESIGN → Watermark → Custom Watermark → Text: SAMRADHI → Color: Red → Diagonal → OK</td></tr>
+  </table></div>
+  <div class="num">14</div>
+</div>
+
+<!-- 15 ANSWERS 2 -->
+<div class="page">
+  <div class="top"><span>SAMRADHI CLASSES · MS Word 2013 Booklet</span><span>sctyping.com · 70143 71324</span></div>
+  <h2 class="band">13. Answer Key — Tasks 26 से 50 + MCQ</h2>
+  <div class="card"><table>
+    <tr><th>#</th><th>कैसे करें</th></tr>
+    <tr><td>26</td><td>DESIGN → Page Color → Light Green</td></tr>
+    <tr><td>27</td><td>DESIGN → Page Borders → Setting: Box → Style: double line → Width: 3 pt → OK</td></tr>
+    <tr><td>28</td><td>PAGE LAYOUT → Margins → Narrow</td></tr>
+    <tr><td>29</td><td>PAGE LAYOUT → Margins → Custom Margins → Top 1, Bottom 1, Left 1.5, Right 1 → OK</td></tr>
+    <tr><td>30</td><td>PAGE LAYOUT → Orientation → Landscape</td></tr>
+    <tr><td>31</td><td>PAGE LAYOUT → Size → A4</td></tr>
+    <tr><td>32</td><td>Paragraph select → PAGE LAYOUT → Columns → More Columns → Two → ✔ Line between → OK</td></tr>
+    <tr><td>33</td><td>PAGE LAYOUT → Line Numbers → Restart Each Page</td></tr>
+    <tr><td>34</td><td>"Events" से पहले click → PAGE LAYOUT → Breaks → Section Breaks: Next Page</td></tr>
+    <tr><td>35</td><td>Table में click → TABLE TOOLS DESIGN → Table Styles → Grid Table 4 – Accent 1 → Banded Rows ✘</td></tr>
+    <tr><td>36</td><td>Header row में click → TABLE TOOLS LAYOUT → Data → Repeat Header Rows</td></tr>
+    <tr><td>37</td><td>Neha वाली row में click → LAYOUT → Insert Below → 105, Suresh Bairwa, 91, 88 type करें</td></tr>
+    <tr><td>38</td><td>Total row के पहले दो cells select → LAYOUT → Merge Cells</td></tr>
+    <tr><td>39</td><td>E2 में click → LAYOUT → Formula → <span class="c">=SUM(C2:D2)</span> → OK; हर row में row number बदलकर (E3: <span class="c">=SUM(C3:D3)</span> …) → 137, 176, 93, 111, 179</td></tr>
+    <tr><td>40</td><td>Total row के Hindi cell में → Formula → <span class="c">=SUM(ABOVE)</span> → 350; English → 346 (Suresh जोड़ने के बाद)</td></tr>
+    <tr><td>41</td><td>Average row के English cell → Formula → <span class="c">=AVERAGE(D2:D6)</span> → Number format 0.00 → 69.20</td></tr>
+    <tr><td>42</td><td>Student rows select → LAYOUT → Data → Sort → Sort by: Name (Column 2), Text, Ascending → My list has: Header row → OK</td></tr>
+    <tr><td>43</td><td>पूरी table select → LAYOUT → Alignment → Align Center (बीच वाला)</td></tr>
+    <tr><td>44</td><td>LAYOUT → AutoFit → AutoFit Contents → फिर Distribute Columns</td></tr>
+    <tr><td>45</td><td>Header row select → LAYOUT → Height 0.5" → DESIGN → Shading → Dark Blue → HOME → Font Color → White</td></tr>
+    <tr><td>46</td><td>Table select → DESIGN → Borders → No Border → Line Weight 1½ pt → Borders → Outside Borders</td></tr>
+    <tr><td>47</td><td>Roll No column में click → LAYOUT → Delete → Delete Columns</td></tr>
+    <tr><td>48</td><td>Table में click → LAYOUT → Data → Convert to Text → Tabs → OK</td></tr>
+    <tr><td>49</td><td>VIEW → Read Mode → <span class="kbd">Esc</span> (या VIEW → Print Layout)</td></tr>
+    <tr><td>50</td><td>VIEW → ✔ Ruler, ✔ Navigation Pane → Zoom → Percent: 150% → OK</td></tr>
+  </table></div>
+  <div class="card" style="border-left-color:#16a34a"><h3>MCQ Answers</h3>
+    <p style="margin:3px 0;font-size:11px">1-(b) DESIGN · 2-(b) Ctrl+Enter · 3-(a) Shift+F3 · 4-(b) 10 × 8 · 5-(c) F9 · 6-(c) 0.5" · 7-(b) 8.27" × 11.69" · 8-(a) Ctrl+J · 9-(c) Ctrl+Shift+D · 10-(b) VIEW · 11-(b) TABLE TOOLS LAYOUT → Data · 12-(b) 3 · 13-(a) Ctrl+= · 14-(b) Ctrl+5 · 15-(c) VLOOKUP (Excel का function है)</p>
+  </div>
+  <div class="num">15</div>
+</div>
+
+<!-- 16 BACK -->
+<div class="page cover"><div class="frame" style="justify-content:center;padding-top:0">
+  <img src="../../public/samradhi-classes-logo.png" alt="">
+  <div class="brand">SAMRADHI CLASSES</div>
+  <div class="sub">Typing · Stenography · Efficiency (Word &amp; Excel) · SCTyping App</div>
+  <div class="title2" style="margin-top:22px;font-size:14px;line-height:1.8">
+    ✔ RSSB LDC / Junior Assistant · SSC · High Court · CPCT typing और stenography<br>
+    ✔ Word और Excel efficiency tests — Word 2013 / Excel 2013 जैसी screen पर<br>
+    ✔ Excel Formula Sheet + Formula Practice<br>
+    ✔ Live exams, My Improvement Plan, Speed Booster<br>
+    ✔ SCTyping app — बिना internet के practice (Windows 7/8/10/11)
+  </div>
+  <div class="title" style="font-size:26px;margin-top:26px">sctyping.com</div>
+  <div class="title2">Call / WhatsApp: 70143 71324</div>
+  <div class="addr" style="margin-top:26px"><b>Samradhi Classes</b>, 26, Bairwa Colony, near Shri Ram Marriage Garden, near Sanganer Airport, Sanganer, Jaipur – 302029</div>
+</div></div>
+
+<script>
+// Overflow check for the build script: marks pages whose content runs past the bottom.
+window.addEventListener("load", () => {
+  const bad = [...document.querySelectorAll(".page")].map((p, i) => [i + 1, p]).filter(([, p]) => {
+    const limit = p.getBoundingClientRect().bottom - 16;
+    return [...p.querySelectorAll(".card, .tip, h2, .frame > *")].some((el) => el.getBoundingClientRect().bottom > limit + 1);
+  }).map(([n]) => n);
+  document.body.setAttribute("data-overflow", bad.join(",") || "none");
+});
+</script>
+</body>
+</html>
