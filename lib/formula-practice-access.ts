@@ -7,7 +7,8 @@ export type FormulaPracticeAccess =
   | { state: "locked"; message: string }
   | { state: "ok"; userId: string; isAdmin: boolean; name: string };
 
-export async function formulaPracticeAccess(): Promise<FormulaPracticeAccess> {
+// Word Practice (the Word booklet) follows the same rule; only the messages name it.
+export async function formulaPracticeAccess(product: "Formula Practice" | "Word Practice" = "Formula Practice"): Promise<FormulaPracticeAccess> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { state: "signin" };
@@ -23,12 +24,12 @@ export async function formulaPracticeAccess(): Promise<FormulaPracticeAccess> {
   if (access.status === "locked") {
     return { state: "locked", message: access.telegram_locked ? "Join our Telegram channel and tap \"I've Joined\" on your dashboard to unlock." : "Your access is locked. Contact your teacher to renew it." };
   }
-  if (access.can_access_efficiency === false) return { state: "locked", message: "Formula Practice comes with the Efficiency (Word / Excel) package. Contact your teacher to add it." };
+  if (access.can_access_efficiency === false) return { state: "locked", message: `${product} comes with the Efficiency (Word / Excel) package. Contact your teacher to add it.` };
   // Section plans (migration 202612061200): a new student needs the complete Efficiency plan (or its ₹5 demo).
   const { data: plans } = await supabase.rpc("student_plan_status");
   const efficiency = ((plans ?? []) as { section: string; plan_rules: boolean; active: boolean; formula_practice: boolean }[]).find((row) => row.section === "efficiency");
   if (efficiency?.plan_rules && !(efficiency.active && efficiency.formula_practice)) {
-    return { state: "locked", message: "Formula Practice and the booklet PDF come with the complete Efficiency plan. See Plans (Courses page) — or try it for 1 day for ₹5." };
+    return { state: "locked", message: `${product} and the booklet PDF come with the complete Efficiency plan. See Plans (Courses page) — or try it for 1 day for ₹5.` };
   }
   return { state: "ok", userId: user.id, isAdmin: false, name };
 }

@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
       "node_modules/pdfjs-dist/wasm/**/*",
     ],
     "/typing/formula-practice/booklet": ["private/formula-practice/*.pdf"],
+    "/typing/word-practice/booklet": ["private/word-booklet/*.pdf"],
   },
   turbopack: {
     root: projectRoot,

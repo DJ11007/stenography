@@ -17,6 +17,7 @@ import { StudentPhotoUpload } from "@/components/student-photo-upload";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { allPracticeQuestionIds, practiceSets } from "@/lib/formula-practice-sets";
 import { formatIST } from "@/lib/format-datetime";
+import { WORD_PRACTICE_TABS, WORD_PRACTICE_TASKS, tasksOfTab } from "@/lib/word-practice-tasks";
 
 export const metadata: Metadata = { title: "Student Profile | Admin" };
 
@@ -44,6 +45,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   const { data: appAccount } = await supabase.from("app_accounts").select("access_until,bound_at,last_seen_at").eq("user_id", id).maybeSingle();
   // Same: before migration 202612061000 the Formula Practice box shows no progress.
   const { data: formulaRows } = await supabase.from("formula_practice_progress").select("question_id,tries,solved_at").eq("student_id", id);
+  // Same: before migration 202612071200 the Word Practice box shows no progress.
+  const { data: wordRows } = await supabase.from("word_practice_progress").select("task_id,tries,solved_at").eq("student_id", id);
   // Steno student tick (migration 202612061800; before it the box says "not known yet").
   const [{ data: stenoRow, error: stenoError }, stenoStudent] = await Promise.all([
     supabase.from("profiles").select("is_steno_student").eq("id", id).maybeSingle(),
@@ -95,6 +98,9 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             <AppAccessControls studentId={student.id} accessUntil={appAccount?.access_until ?? null} boundAt={appAccount?.bound_at ?? null} lastSeenAt={appAccount?.last_seen_at ?? null} />
           </div>
           <div className="mt-5">
+            <WordPracticeProgress rows={(wordRows ?? []) as { task_id: string; tries: number; solved_at: string }[]} />
+          </div>
+          <div className="mt-5">
             <FormulaPracticeProgress rows={(formulaRows ?? []) as { question_id: string; tries: number; solved_at: string }[]} />
           </div>
           <div className="mt-5">
@@ -103,6 +109,33 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
         </section>
       </div>
     </main>
+  );
+}
+
+/** Word Practice progress by ribbon tab (booklet tasks W01-W50), and the tasks that needed many tries. */
+function WordPracticeProgress({ rows }: { rows: { task_id: string; tries: number; solved_at: string }[] }) {
+  const byId = new Map(rows.map((row) => [row.task_id, row]));
+  const last = rows.reduce<string | null>((latest, row) => (!latest || row.solved_at > latest ? row.solved_at : latest), null);
+  return (
+    <div className="rounded-xl border border-blue-200 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-blue-700">Word Practice (Word 2013)</p>
+        <p className="text-sm font-black text-slate-800">{rows.length} / {WORD_PRACTICE_TASKS.length} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {WORD_PRACTICE_TABS.map((tab) => {
+          const list = tasksOfTab(tab.id);
+          const done = list.filter((task) => byId.has(task.id));
+          const hard = done.filter((task) => (byId.get(task.id)?.tries ?? 1) >= 3);
+          return (
+            <div key={tab.id} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+              <div className="flex items-center justify-between gap-2"><span className="font-bold text-slate-700">{tab.title}</span><span className={`shrink-0 font-black ${done.length === list.length ? "text-emerald-700" : "text-slate-600"}`}>{done.length}/{list.length}</span></div>
+              {hard.length > 0 && <p className="mt-0.5 text-xs font-semibold text-amber-700">Needed 3+ tries: {hard.map((task) => `Task ${task.number}`).join(", ")}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
