@@ -27,7 +27,10 @@ export type JourneyReport = {
   weeks: { week: string; series: Record<string, { net: number | null; accuracy: number | null; tests: number }> }[];
 };
 
-type TypingRow = { submitted_at: string; mode: string | null; language: string | null; net: string | number | null; accuracy: string | number | null; fullNet: string | number | null; fullAccuracy: string | number | null };
+type TypingRow = { submitted_at: string; mode: string | null; language: string | null; net: string | number | null; accuracy: string | number | null; fullNet: string | number | null; fullAccuracy: string | number | null; elapsed: string | number | null };
+// A test stopped within its first minute (owner, 7 Dec 2026: a 34-second Hindi test showed as 706 WPM and pushed the
+// "latest" Hindi speed to 259.7 WPM) still counts as a test taken, but not for speed and accuracy.
+const MIN_SECONDS_FOR_SPEED = 60;
 type EfficiencyRow = { submitted_at: string; percent: string | number | null; passed: string | boolean | null };
 
 const num = (value: unknown) => (value === null || value === undefined || value === "" || Number.isNaN(Number(value)) ? null : Number(value));
@@ -60,7 +63,7 @@ export async function studentJourney(studentId?: string): Promise<JourneyReport 
     const [{ data: profile }, typingRows, wordRows, excelRows] = await Promise.all([
       supabase.from("profiles").select("created_at").eq("id", id).maybeSingle(),
       allRows<TypingRow>((from, to) => supabase.from("test_attempts")
-        .select("submitted_at,mode:snapshot->>mode,language:snapshot->>language,net:result_summary->>netWpm,accuracy:result_summary->>accuracy,fullNet:result->score->>netWpm,fullAccuracy:result->score->>accuracy")
+        .select("submitted_at,mode:snapshot->>mode,language:snapshot->>language,net:result_summary->>netWpm,accuracy:result_summary->>accuracy,fullNet:result->score->>netWpm,fullAccuracy:result->score->>accuracy,elapsed:result->>elapsedSeconds")
         .eq("student_id", id).not("submitted_at", "is", null).order("submitted_at").range(from, to)),
       allRows<EfficiencyRow>((from, to) => supabase.from("word_efficiency_attempts").select(efficiencyColumns)
         .eq("student_id", id).not("submitted_at", "is", null).order("submitted_at").range(from, to)),
@@ -87,7 +90,10 @@ export async function studentJourney(studentId?: string): Promise<JourneyReport 
       for (let index = days.length - 1; index > 0 && dayNumber(days[index]) - dayNumber(days[index - 1]) === 1; index -= 1) currentStreak += 1;
     }
 
-    const typing = typingRows.map((row) => ({ day: istDay(row.submitted_at), steno: row.mode === "stenography", language: row.language === "Hindi" ? "Hindi" : "English", net: num(row.net) ?? num(row.fullNet), accuracy: num(row.accuracy) ?? num(row.fullAccuracy) }));
+    const typing = typingRows.map((row) => {
+      const tooShort = (num(row.elapsed) ?? MIN_SECONDS_FOR_SPEED) < MIN_SECONDS_FOR_SPEED;
+      return { day: istDay(row.submitted_at), steno: row.mode === "stenography", language: row.language === "Hindi" ? "Hindi" : "English", net: tooShort ? null : num(row.net) ?? num(row.fullNet), accuracy: tooShort ? null : num(row.accuracy) ?? num(row.fullAccuracy) };
+    });
     const tracks: Track[] = [];
     for (const steno of [false, true]) for (const language of ["English", "Hindi"]) {
       const list = typing.filter((item) => item.steno === steno && item.language === language);
