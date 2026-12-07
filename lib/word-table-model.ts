@@ -458,27 +458,126 @@ export function paragraphsToTable(paragraphs: HTMLElement[], separator: string, 
 
 // ---------- formula ----------
 
-export const FORMULA_FUNCTIONS = ["SUM", "AVERAGE", "COUNT", "MAX", "MIN", "PRODUCT"] as const;
+// The 18 functions of Word 2013's Formula dialog (Paste function list).
+export const FORMULA_FUNCTIONS = ["ABS", "AND", "AVERAGE", "COUNT", "DEFINED", "FALSE", "IF", "INT", "MAX", "MIN", "MOD", "NOT", "OR", "PRODUCT", "ROUND", "SIGN", "SUM", "TRUE"] as const;
 const numberIn = (text: string) => { const match = text.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/); return match ? Number(match[0]) : null; };
 
-/** Formula: =SUM(ABOVE), =AVERAGE(LEFT), ... on the numbers next to the cell. Returns the result, or an error message. */
-export function evaluateFormula(table: HTMLTableElement, cell: HTMLTableCellElement, formula: string): { value: number } | { error: string } {
-  const match = formula.trim().toUpperCase().match(/^=\s*(SUM|AVERAGE|COUNT|MAX|MIN|PRODUCT)\s*\(\s*(ABOVE|BELOW|LEFT|RIGHT)\s*\)$/);
-  if (!match) return { error: "Use a formula like =SUM(ABOVE), =AVERAGE(LEFT), =MAX(BELOW) or =COUNT(RIGHT)." };
-  const [, fn, direction] = match;
+/** The numbers a formula reads from a table: by cell address (A1 = first column, first row), a range (A1:B3) or a
+ * position word (ABOVE, BELOW, LEFT, RIGHT -- every number on that side of the formula cell, as before). */
+export function formulaCellReader(table: HTMLTableElement, cell: HTMLTableCellElement) {
   const grid = tableGrid(table);
   const slot = slotOf(grid, cell);
-  if (!slot) return { error: "Place the cursor in a table cell." };
-  const values: number[] = [];
-  const seen = new Set<HTMLTableCellElement>();
-  const take = (r: number, c: number) => { const other = grid.at[r]?.[c]; if (other && other.cell !== cell && !seen.has(other.cell)) { seen.add(other.cell); const value = numberIn(other.cell.textContent ?? ""); if (value !== null) values.push(value); } };
-  if (direction === "ABOVE") for (let r = slot.row - 1; r >= 0; r--) take(r, slot.col);
-  if (direction === "BELOW") for (let r = slot.row + slot.rowSpan; r < grid.rows; r++) take(r, slot.col);
-  if (direction === "LEFT") for (let c = slot.col - 1; c >= 0; c--) take(slot.row, c);
-  if (direction === "RIGHT") for (let c = slot.col + slot.colSpan; c < grid.cols; c++) take(slot.row, c);
-  const sum = values.reduce((total, value) => total + value, 0);
-  const value = fn === "SUM" ? sum : fn === "AVERAGE" ? (values.length ? sum / values.length : 0) : fn === "COUNT" ? values.length : fn === "MAX" ? (values.length ? Math.max(...values) : 0) : fn === "MIN" ? (values.length ? Math.min(...values) : 0) : values.reduce((total, v) => total * v, 1);
-  return { value: Math.round(value * 100) / 100 };
+  const at = (r: number, c: number) => grid.at[r]?.[c];
+  const valueAt = (r: number, c: number) => { const other = at(r, c); return other ? numberIn(other.cell.textContent ?? "") : null; };
+  const range = (r1: number, c1: number, r2: number, c2: number) => {
+    const values: number[] = [], seen = new Set<HTMLTableCellElement>();
+    for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+      const other = at(r, c); if (!other || other.cell === cell || seen.has(other.cell)) continue;
+      seen.add(other.cell); const value = numberIn(other.cell.textContent ?? ""); if (value !== null) values.push(value);
+    }
+    return values;
+  };
+  const position = (word: string) => {
+    if (!slot) return [];
+    if (word === "ABOVE") return slot.row > 0 ? range(0, slot.col, slot.row - 1, slot.col) : [];
+    if (word === "BELOW") return slot.row + slot.rowSpan < grid.rows ? range(slot.row + slot.rowSpan, slot.col, grid.rows - 1, slot.col) : [];
+    if (word === "LEFT") return slot.col > 0 ? range(slot.row, 0, slot.row, slot.col - 1) : [];
+    return slot.col + slot.colSpan < grid.cols ? range(slot.row, slot.col + slot.colSpan, slot.row, grid.cols - 1) : [];
+  };
+  return { inTable: Boolean(slot), rows: grid.rows, cols: grid.cols, valueAt, range, position };
+}
+
+type Reader = ReturnType<typeof formulaCellReader>;
+const cellRef = (text: string) => { const match = /^([A-Z]{1,2})(\d{1,3})$/.exec(text); if (!match) return null; const col = [...match[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; return { row: Number(match[2]) - 1, col }; };
+
+/** Word 2013 table formula: =SUM(ABOVE), =C2+D2, =SUM(C2:D2), =AVERAGE(D2:D5), =ABS(C5-D5), =IF(C4>=40,1,0),
+ * =ROUND(AVERAGE(C2:C5),0), =MOD(A2,2) ... with + - * / ^ %, comparisons and the 18 functions. */
+export function evaluateWordFormula(formula: string, reader: Reader): { value: number } | { error: string } {
+  const source = formula.trim().replace(/^=/, "").toUpperCase();
+  if (!source) return { error: "Type a formula that starts with =, like =SUM(ABOVE) or =C2+D2." };
+  const tokens = source.match(/\d+(?:\.\d+)?|[A-Z]+\d*(?::[A-Z]{1,2}\d{1,3})?|<=|>=|<>|[-+*/^%(),=<>]|\S/g) ?? [];
+  let index = 0;
+  const peek = () => tokens[index], take = () => tokens[index++];
+  const fail = (message: string): never => { throw new Error(message); };
+  const expect = (token: string) => { if (take() !== token) fail(`Missing "${token}" in the formula.`); };
+  const truth = (value: number) => (value !== 0 ? 1 : 0);
+  // An argument list: numbers, cells, ranges and position words each give one or more values.
+  const listArg = (): number[] => {
+    const token = peek();
+    if (token && ["ABOVE", "BELOW", "LEFT", "RIGHT"].includes(token)) { take(); return reader.position(token); }
+    if (token && /^[A-Z]{1,2}\d{1,3}:[A-Z]{1,2}\d{1,3}$/.test(token)) {
+      take(); const [from, to] = token.split(":").map(cellRef);
+      if (!from || !to) fail(`${token} is not a cell range.`);
+      return reader.range(from!.row, from!.col, to!.row, to!.col);
+    }
+    return [comparison()];
+  };
+  const args = (fn: string, many: boolean): number[] => {
+    expect("("); const values: number[] = [];
+    if (peek() !== ")") for (;;) { values.push(...(many ? listArg() : [comparison()])); if (peek() === ",") { take(); continue; } break; }
+    expect(")"); if (!values.length && !["COUNT"].includes(fn)) fail(`${fn} needs a value inside the brackets.`);
+    return values;
+  };
+  const call = (fn: string): number => {
+    if (fn === "TRUE" || fn === "FALSE") { if (peek() === "(") { take(); expect(")"); } return fn === "TRUE" ? 1 : 0; }
+    if (fn === "DEFINED") { expect("("); const start = index; try { comparison(); expect(")"); return 1; } catch { index = start; let depth = 1; while (index < tokens.length && depth) { const t = take(); if (t === "(") depth++; if (t === ")") depth--; } return 0; } }
+    const many = ["SUM", "AVERAGE", "COUNT", "MAX", "MIN", "PRODUCT", "AND", "OR"].includes(fn);
+    const values = args(fn, many);
+    const need = (n: number) => { if (values.length !== n) fail(`${fn} takes ${n} value${n === 1 ? "" : "s"}.`); };
+    switch (fn) {
+      case "SUM": return values.reduce((a, b) => a + b, 0);
+      case "AVERAGE": return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+      case "COUNT": return values.length;
+      case "MAX": return values.length ? Math.max(...values) : 0;
+      case "MIN": return values.length ? Math.min(...values) : 0;
+      case "PRODUCT": return values.reduce((a, b) => a * b, 1);
+      case "AND": return values.every((v) => v !== 0) ? 1 : 0;
+      case "OR": return values.some((v) => v !== 0) ? 1 : 0;
+      case "ABS": need(1); return Math.abs(values[0]);
+      case "INT": need(1); return Math.floor(values[0]);
+      case "SIGN": need(1); return Math.sign(values[0]);
+      case "NOT": need(1); return values[0] === 0 ? 1 : 0;
+      case "MOD": need(2); if (values[1] === 0) fail("MOD cannot divide by 0."); return values[0] - values[1] * Math.floor(values[0] / values[1]);
+      case "ROUND": need(2); { const f = 10 ** Math.trunc(values[1]); return Math.sign(values[0]) * Math.round(Math.abs(values[0]) * f) / f; }
+      case "IF": need(3); return values[0] !== 0 ? values[1] : values[2];
+      default: return fail(`${fn} is not a Word formula function. Use one from the Paste function list.`);
+    }
+  };
+  const primary = (): number => {
+    const token = take();
+    if (token === undefined) return fail("The formula ends too early.");
+    if (token === "(") { const value = comparison(); expect(")"); return value; }
+    if (token === "-") return -power();
+    if (token === "+") return power();
+    if (/^\d/.test(token)) return Number(token);
+    const ref = cellRef(token);
+    if (ref && peek() !== "(") { if (ref.row >= reader.rows || ref.col >= reader.cols) fail(`${token} is outside the table.`); return reader.valueAt(ref.row, ref.col) ?? 0; }
+    if (/^[A-Z]+$/.test(token)) return call(token);
+    return fail(`"${token}" cannot be used in a formula.`);
+  };
+  const percent = (): number => { let value = primary(); while (peek() === "%") { take(); value /= 100; } return value; };
+  const power = (): number => { const base = percent(); if (peek() === "^") { take(); return base ** power(); } return base; };
+  const product = (): number => { let value = power(); while (peek() === "*" || peek() === "/") { const op = take(), right = power(); if (op === "/" && right === 0) fail("Cannot divide by 0."); value = op === "*" ? value * right : value / right; } return value; };
+  const sum = (): number => { let value = product(); while (peek() === "+" || peek() === "-") { const op = take(), right = product(); value = op === "+" ? value + right : value - right; } return value; };
+  function comparison(): number {
+    const left = sum(); const op = peek();
+    if (op && ["=", "<", ">", "<=", ">=", "<>"].includes(op)) { take(); const right = sum(); return truth(op === "=" ? +(left === right) : op === "<" ? +(left < right) : op === ">" ? +(left > right) : op === "<=" ? +(left <= right) : op === ">=" ? +(left >= right) : +(left !== right)); }
+    return left;
+  }
+  try {
+    const value = comparison();
+    if (index < tokens.length) fail(`Something is wrong near "${tokens[index]}".`);
+    if (!Number.isFinite(value)) fail("The formula does not give a number.");
+    // With no number format Word shows at most 2 decimals (=1/3 gives 0.33), as this editor always did.
+    return { value: Math.round(value * 100) / 100 };
+  } catch (error) { return { error: `Syntax Error: ${(error as Error).message}` }; }
+}
+
+/** Formula in a table cell (Table Tools Layout > Data > Formula). Returns the result, or an error message. */
+export function evaluateFormula(table: HTMLTableElement, cell: HTMLTableCellElement, formula: string): { value: number } | { error: string } {
+  const reader = formulaCellReader(table, cell);
+  if (!reader.inTable) return { error: "Place the cursor in a table cell." };
+  return evaluateWordFormula(formula, reader);
 }
 
 // ---------- cell formatting beyond the font ----------

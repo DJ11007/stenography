@@ -40,9 +40,9 @@ export const WORD_EDITOR_RIBBON:readonly RibbonTabDefinition[]=[
  {id:"Design",groups:[{id:"pageBackground",label:"Page Background",options:[option("watermark","Watermark","W","button",true),option("pageColor","Page Color","◫","color",true),option("pageBorders","Page Borders","▣","button",true)]}]},
  {id:"Page Layout",groups:[{id:"pageSetup",label:"Page Setup",options:[option("margins","Margins","▯","button",true),option("orientation","Orientation","▭","button",true),option("pageSize","Size","A4","button",true),option("columns","Columns","▥","button",true),option("sectionBreak","Breaks","§⋯","button",true),option("lineNumbers","Line Numbers","#≡","button",true)]}]},
  {id:"View",groups:[
-  {id:"views",label:"Document Views",options:[option("printLayout","Print Layout","▥"),option("fullScreenReading","Full Screen Reading","▤"),option("webLayout","Web Layout","🌐"),option("outlineView","Outline","☷"),option("draftView","Draft","≋")]},
-  {id:"show",label:"Show/Hide",options:[option("ruler","Ruler","⌇"),option("gridlines","Gridlines","▦"),option("documentMap","Document Map","☰")]},
-  {id:"zoom",label:"Zoom",options:[option("zoom100","100%","100"),option("onePage","One Page","▯"),option("twoPages","Two Pages","▯▯")]}
+  {id:"views",label:"Document Views",options:[option("printLayout","Print Layout","▥"),option("fullScreenReading","Read Mode","▤"),option("webLayout","Web Layout","🌐"),option("outlineView","Outline","☷"),option("draftView","Draft","≋")]},
+  {id:"show",label:"Show/Hide",options:[option("ruler","Ruler","⌇"),option("gridlines","Gridlines","▦"),option("documentMap","Navigation Pane","☰")]},
+  {id:"zoom",label:"Zoom",options:[option("zoom100","100%","100"),option("onePage","One Page","▯"),option("twoPages","Multiple Pages","▯▯")]}
  ]}
 ]as const;
 

@@ -133,6 +133,35 @@ test("sort, formula, convert to text and convert text to table", () => {
   assert.deepEqual(texts(back)[1], ["Ajay", "1800"]);
 });
 
+test("Word 2013 formulas: cell addresses, ranges, operators and the 18 functions (booklet page 9)", () => {
+  const { table: t } = table([["Roll No", "Name", "Hindi", "English", "Total"], ["101", "Rahul Sharma", "72", "65", ""], ["102", "Priya Meena", "85", "91", ""], ["103", "Amit Kumar", "38", "55", ""], ["104", "Neha Gupta", "64", "47", ""], ["Total", "", "", "", ""]]);
+  const at = (r, c, formula) => evaluateFormula(t, cell(t, r, c), formula);
+  assert.deepEqual(at(1, 4, "=SUM(C2:D2)"), { value: 137 });
+  assert.deepEqual(at(1, 4, "=C2+D2"), { value: 137 });
+  assert.deepEqual(at(1, 4, "=SUM(LEFT)"), { value: 238 });
+  assert.deepEqual(at(5, 2, "=SUM(ABOVE)"), { value: 259 });
+  assert.deepEqual(at(5, 3, "=sum(above)"), { value: 258 });
+  assert.deepEqual(at(5, 3, "=AVERAGE(D2:D5)"), { value: 64.5 });
+  assert.deepEqual(at(5, 2, "=MAX(C2:C5)"), { value: 85 });
+  assert.deepEqual(at(5, 2, "=MIN(C2:C5)"), { value: 38 });
+  assert.deepEqual(at(5, 2, "=COUNT(C2:C5)"), { value: 4 });
+  assert.deepEqual(at(4, 4, "=ABS(C5-D5)"), { value: 17 });
+  assert.deepEqual(at(3, 4, "=IF(C4>=40,1,0)"), { value: 0 });
+  assert.deepEqual(at(5, 2, "=ROUND(AVERAGE(C2:C5),0)"), { value: 65 });
+  assert.deepEqual(at(1, 4, "=MOD(A2,2)"), { value: 1 });
+  assert.deepEqual(at(1, 4, "=(C2+D2)/2"), { value: 68.5 });
+  assert.deepEqual(at(1, 4, "=C2*10%"), { value: 7.2 });
+  assert.deepEqual(at(1, 4, "=2^3+INT(7.9)-SIGN(-4)"), { value: 16 });
+  assert.deepEqual(at(1, 4, "=AND(C2>40,D2>40)+OR(C4>40,D4>40)+NOT(0)"), { value: 3 });
+  assert.deepEqual(at(1, 4, "=PRODUCT(2,3,4)+TRUE-FALSE"), { value: 25 });
+  assert.deepEqual(at(1, 4, "=DEFINED(C2)"), { value: 1 });
+  assert.deepEqual(at(1, 4, "=1/3"), { value: 0.33 });
+  assert.ok("error" in at(1, 4, "=VLOOKUP(101,A2:E5,2)"));
+  assert.ok("error" in at(1, 4, "=C2+"));
+  assert.ok("error" in at(1, 4, "=Z9"));
+  assert.ok("error" in at(1, 4, "=SUM(C2:D2"));
+});
+
 test("AutoFit window / contents / fixed set the saved layout", () => {
   const { table: t } = table([["A", "B"]]);
   autoFit(t, "window");

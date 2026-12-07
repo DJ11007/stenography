@@ -8,6 +8,7 @@ import { colorName, mixColors } from "@/lib/word-colors";
 import { PAPER_SIZES, type PageSetupValues } from "@/lib/word-page-setup";
 import { MAX_BORDER_DISTANCE, defaultBorderDistance, defaultBorderOptions, normalizeBorderOptions, type BorderMeasure, type PageBorderOptions } from "@/lib/word-page-border";
 import { TABLE_COLORS, WordPalette } from "./word-table-tools";
+import { FORMULA_FUNCTIONS } from "@/lib/word-table-model";
 
 // Word 2013-style dialogs: Find and Replace (with Special / Format / search options),
 // Font (Font + Advanced tabs) and Paragraph (Indents and Spacing + Line and Page Breaks).
@@ -1191,7 +1192,7 @@ export function FormulaDialog2013({ initial, onSubmit }: { initial: string; onSu
       <select className="w13-select" style={{ width: "100%", marginTop: 2 }} aria-label="Number format" value={format} onChange={event => setFormat(event.target.value)}>{NUMBER_FORMATS.map(item => <option key={item} value={item}>{item}</option>)}</select>
       <div className="w13-row" style={{ marginTop: 10, gap: 10 }}>
         <div style={{ display: "grid", gap: 2, flex: 1 }}><span>Paste f<u>u</u>nction:</span>
-          <select className="w13-select" aria-label="Paste function" value="" onChange={event => { if (event.target.value) setFormula(current => `${current || "="}${event.target.value}()`); }}><option value="" /><option>ABS</option><option>AVERAGE</option><option>COUNT</option><option>MAX</option><option>MIN</option><option>PRODUCT</option><option>SUM</option></select></div>
+          <select className="w13-select" aria-label="Paste function" value="" onChange={event => { if (event.target.value) setFormula(current => `${current || "="}${event.target.value}()`); }}><option value="" />{FORMULA_FUNCTIONS.map(name => <option key={name}>{name}</option>)}</select></div>
         <div style={{ display: "grid", gap: 2, flex: 1 }}><span style={{ color: "#8a8a8a" }}>Paste <u>b</u>ookmark:</span>
           <select className="w13-select" aria-label="Paste bookmark" disabled value="" onChange={() => undefined}><option value="" /></select></div>
       </div>
