@@ -139,7 +139,7 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
         const typedWord = typedWords[index];
         const isCurrent = index === currentIndex && !done;
         const currentWrong = isCurrent && startedCurrent && typedWord !== undefined && !(targetWords[index] ?? "").startsWith(kit.decode(typedWord));
-        const color = done && typedWord !== undefined ? (kit.decode(typedWord) === targetWords[index] ? "text-green-700" : "bg-red-100 text-red-700") : "";
+        const color = done && typedWord ? (kit.decode(typedWord) === targetWords[index] ? "text-green-700" : "bg-red-100 text-red-700") : "";
         const hidden = readAhead && isCurrent && startedCurrent;
         return <span key={index}><span data-current={isCurrent ? "true" : undefined} className={`${color} ${isCurrent ? (currentWrong ? "rounded bg-red-200 px-0.5 text-red-800 underline decoration-2" : "rounded bg-yellow-100 px-0.5 underline decoration-2") : ""}`}>
           {hidden ? <span style={{ fontFamily: ARIAL }}>{"•".repeat(Math.max(2, [...(targetWords[index] ?? word)].length))}</span> : word}</span>{" "}</span>;
@@ -149,7 +149,7 @@ export function TypingDrill({ target, kit, timeLimitSec, readAhead = false, metr
     <textarea ref={inputRef} autoFocus value={typed} disabled={finished} onChange={(event) => change(event.target.value)}
       onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); finish(typed.trimEnd()); } }}
       onPaste={(event) => event.preventDefault()} spellCheck={false} aria-label="Type here" rows={3}
-      placeholder={hindi ? "यहाँ टाइप करें -- पहली कुंजी दबाते ही समय शुरू होगा। जल्दी समाप्त करने के लिए Enter दबाएँ।" : "Start typing -- the timer starts with your first key. Press Enter to finish early."}
+      placeholder={hindi ? "यहाँ टाइप करें। पहली कुंजी दबाते ही समय शुरू होगा। जल्दी समाप्त करने के लिए एंटर दबाएँ।" : "Start typing -- the timer starts with your first key. Press Enter to finish early."}
       className={`mt-3 w-full resize-none overflow-y-auto rounded-xl border-2 border-blue-300 p-3 outline-none focus:border-blue-600 ${tall ? "min-h-0 flex-1" : ""}`} style={{ fontFamily: kit.fontFamily, fontSize: hindi ? "22px" : "18px" }} />
     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-700">
       <span>Time: {elapsedSec.toFixed(1)}s{timeLimitSec ? ` / ${timeLimitSec}s` : ""}</span>

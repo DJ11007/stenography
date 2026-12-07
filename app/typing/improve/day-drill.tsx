@@ -45,27 +45,30 @@ export function DayDrill({ day, attempts, language, kit, today, weak = null, can
   const kindTitle = (kind?: AnyKind) => (kind && kind !== "other" ? kindsFor(language).find((item) => item.id === kind)?.title.toLowerCase() : undefined);
   const all = useMemo(() => words.map((word) => word.original), [words]);
   const mistakeWords = useMemo(() => new Set(all), [all]);
-  const [round, setRound] = useState<{ words: string[]; text: string; number: number; fix: number; added: number } | null>(null);
-  const [last, setLast] = useState<{ result: TypingResult; stillWrong: { word: string; typed: string }[]; next: string[]; added: number } | null>(null);
+  const [round, setRound] = useState<{ words: string[]; text: string; number: number; fix: number; added: number; left: number } | null>(null);
+  const [last, setLast] = useState<{ result: TypingResult; stillWrong: { word: string; typed: string }[]; untyped: string[]; next: string[]; added: number } | null>(null);
   const [run, setRun] = useState(0);
   const [bank, setBank] = useState<string[]>([]);
   const { ref: boxRef, isFull, toggle, boxClass } = useFullScreenBox<HTMLElement>();
-  const start = (list: string[], number: number, added = 0) => { setRound({ words: list, text: drillText(list), number, fix: list.length - added, added }); setLast(null); setRun((value) => value + 1); };
+  const start = (list: string[], number: number, added = 0, left = 0) => { setRound({ words: list, text: drillText(list), number, fix: list.length - added - left, added, left }); setLast(null); setRun((value) => value + 1); };
   const begin = () => { start(all, 1); if (!isFull) toggle(); void loadWordBank(language).then(setBank); };
   const done = (result: TypingResult, typed: string) => {
     if (!round) return;
     // `typed` comes back from TypingDrill already decoded to Unicode (Kruti Dev included): compare it as it is.
-    const target = round.text.split(/\s+/u), typedWords = typed.trim().split(/\s+/u);
-    // A word counts as right only if every time it came up in the round it was typed right.
+    const target = round.text.split(/\s+/u), typedWords = typed.trim().split(/\s+/u).filter(Boolean);
+    // A word counts as right only if every time it came up in the round it was typed right. Words not reached before
+    // Enter are not mistakes (owner, 7 Dec 2026: stopping after 4 words put all 263 others in "still to fix"): they
+    // come back in the next round as "not typed yet" and are not saved as wrong.
     const wrong = new Map<string, string>();
-    target.forEach((word, index) => { const got = (typedWords[index] ?? "").normalize("NFC"); if (got !== word && !wrong.has(word)) wrong.set(word, got); });
+    target.forEach((word, index) => { if (index >= typedWords.length) return; const got = typedWords[index].normalize("NFC"); if (got !== word && !wrong.has(word)) wrong.set(word, got); });
+    const untyped = [...new Set(target.slice(typedWords.length))].filter((word) => !wrong.has(word) && !target.slice(0, typedWords.length).includes(word));
     const stillWrong = [...wrong].map(([word, got]) => ({ word, typed: got }));
-    const right = [...new Set(target)].filter((word) => !wrong.has(word) && mistakeWords.has(word));
+    const right = [...new Set(target.slice(0, typedWords.length))].filter((word) => !wrong.has(word) && mistakeWords.has(word));
     // Next round: the words still wrong, plus 2 new words with the same tricky part for each (when the bank has them).
-    const avoid = new Set([...round.words, ...wrong.keys()]);
+    const avoid = new Set([...round.words, ...wrong.keys(), ...untyped]);
     const extra: string[] = [];
     for (const item of stillWrong) for (const word of lookAlikeWords(bank, item.word, item.typed || undefined, avoid, 2)) { avoid.add(word); extra.push(word); }
-    setLast({ result, stillWrong, next: [...stillWrong.map((item) => item.word), ...extra.slice(0, 40)], added: Math.min(extra.length, 40) });
+    setLast({ result, stillWrong, untyped, next: [...stillWrong.map((item) => item.word), ...untyped, ...extra.slice(0, 40)], added: Math.min(extra.length, 40) });
     if (canRecord && (stillWrong.length || right.length)) {
       void createClient().rpc("record_drill_words", { p_language: language, p_wrong: stillWrong.filter((item) => item.typed).map((item) => ({ word: item.word, typed: item.typed })), p_right: right })
         .then(({ data, error }) => { if (!error && data) setStrength(data as Strength); });
@@ -103,13 +106,14 @@ export function DayDrill({ day, attempts, language, kit, today, weak = null, can
       </ul>}
 
       {!round ? <button type="button" onClick={begin} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-base font-black text-white hover:bg-blue-800">⛶ Start the drill in full screen / अभ्यास शुरू करें</button> : <>
-        <p className={`${drilling ? "mt-2" : "mt-5"} text-xs font-black uppercase tracking-wide text-blue-700`}>Round {round.number}{round.number > 1 ? ` -- ${round.fix} word${round.fix === 1 ? "" : "s"} still to fix${round.added ? ` + ${round.added} new word${round.added === 1 ? "" : "s"} with the same mistake` : ""}` : ` -- all ${round.words.length} words`}
+        <p className={`${drilling ? "mt-2" : "mt-5"} text-xs font-black uppercase tracking-wide text-blue-700`}>Round {round.number}{round.number > 1 ? ` -- ${round.fix} word${round.fix === 1 ? "" : "s"} still to fix${round.left ? ` + ${round.left} not typed yet` : ""}${round.added ? ` + ${round.added} new word${round.added === 1 ? "" : "s"} with the same mistake` : ""}` : ` -- all ${round.words.length} words`}
           <span className="ml-2 font-bold normal-case tracking-normal text-slate-600">Type slowly and correctly: a word turns <span className="rounded bg-red-200 px-1 font-bold text-red-800">red</span> the moment you slip -- stop, Backspace and fix it.</span></p>
         <div className={drilling ? "mt-2 min-h-0 flex-1" : "mt-2"}><TypingDrill key={run} target={round.text} kit={kit} ownFullScreen={false} fill={drilling} onDone={({ result, typed }) => done(result, typed)} /></div>
         {last && <div className={drilling ? "max-h-[40vh] flex-none overflow-y-auto" : ""}><ResultBox result={last.result} extra={<div className="mt-3 flex flex-wrap items-center gap-2">
-          {last.stillWrong.length ? <>
-            <p className="mr-auto text-sm font-bold text-slate-700">Still wrong: <span className="text-red-700" style={{ fontFamily: kit.fontFamily }}>{last.stillWrong.map((item) => kit.display(item.word)).join(", ")}</span></p>
-            <button type="button" onClick={() => start(last.next, round.number + 1, last.added)} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white">Practise these {last.stillWrong.length} again{last.added ? ` + ${last.added} new words with the same mistake` : ""}</button>
+          {/* Owner, 7 Dec 2026: the wrong words are not listed after a round (they come back in the next round). */}
+          {last.stillWrong.length || last.untyped.length ? <>
+            <p className="mr-auto text-sm font-bold text-slate-700">{last.stillWrong.length ? <><span className="text-red-700">{last.stillWrong.length}</span> word{last.stillWrong.length === 1 ? "" : "s"} still wrong / गलत शब्द</> : <span className="text-green-700">No mistakes / कोई गलती नहीं</span>}{last.untyped.length ? ` · ${last.untyped.length} not typed yet / बाकी` : ""}</p>
+            <button type="button" onClick={() => start(last.next, round.number + 1, last.added, last.untyped.length)} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white">Next round / अगला राउंड: {last.next.length} words</button>
           </> : <p className="mr-auto text-sm font-black text-green-700">All correct! Type them once more, a little faster.</p>}
           <button type="button" onClick={() => start(all, 1)} className="rounded-lg border border-blue-700 bg-white px-4 py-2 text-sm font-black text-blue-800">All {all.length} words again</button>
         </div>} /></div>}
