@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { mistakePairsFromResult, type MistakePair } from "@/lib/typing-error-patterns";
@@ -48,7 +49,7 @@ const num = (value: unknown) => (value === null || value === undefined || value 
 export async function recentAttemptSummaries(limit = 20, studentId?: string): Promise<AttemptSummary[] | null> {
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await sessionUser(supabase);
     if (!user) return null;
     const forStudent = studentId ?? user.id;
     const { data } = await supabase.from("test_attempts")
@@ -89,7 +90,7 @@ export type WeakWord = { language: "Hindi" | "English"; word: string; typed: str
 export async function weakWords(studentId?: string): Promise<WeakWord[] | null> {
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await sessionUser(supabase);
     if (!user) return null;
     const { data, error } = await supabase.from("student_weak_words").select("language,word,typed,right_days,last_wrong_at")
       .eq("student_id", studentId ?? user.id).order("last_wrong_at", { ascending: false, nullsFirst: false }).limit(2000);

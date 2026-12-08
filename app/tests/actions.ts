@@ -1,4 +1,5 @@
 "use server";
+import { sessionUser } from "@/lib/auth";
 import { trustedStartedAt } from "@/lib/exam-clock";
 
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,7 @@ export async function recordManagedAttempt(payload: AttemptPayload) {
   // without changing what's checked or in what order failures are
   // reported.
   const [{ data: { user } }, { data: test }, { data: v }] = await Promise.all([
-    supabase.auth.getUser(),
+    sessionUser(supabase).then((user) => ({ data: { user } })),
     supabase.from("tests").select("id,slug,current_version_id,status,visibility,is_live,live_starts_at,live_ends_at,results_publish_at,results_delay_minutes").eq("id", payload.testId).maybeSingle(),
     supabase.from("test_versions").select("*").eq("id", payload.versionId).maybeSingle(),
   ]);

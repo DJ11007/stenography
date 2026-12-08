@@ -47,8 +47,11 @@ export async function proxy(request: NextRequest) {
     }
   );
 
+  // getClaims(): refreshes an expired access token (and writes the new pair to the cookies, as getUser() did) but
+  // checks a valid token's signature here with the project's public ES256 key instead of calling Supabase Auth on
+  // every page request (8,471 /auth/v1/user calls in Live Exam 23, 8 Dec 2026). See lib/auth.ts.
   await refreshSupabaseSession(
-    () => supabase.auth.getUser(),
+    () => supabase.auth.getClaims(),
     () => expireSupabaseAuthTokenCookies(request.cookies,response.cookies)
   );
 

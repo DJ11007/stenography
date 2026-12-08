@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export default async function PublishedTestPage({params,searchParams}:PageProps<
   const examRaw=(await searchParams)?.exam; const stenoExam=typeof examRaw==="string"&&/^[a-z0-9-]{2,60}$/.test(examRaw)?examRaw:undefined;
   const[{data:test},{data:{user}}]=await Promise.all([
     supabase.from("tests").select("id,slug,current_version_id,status,visibility,mode,language,input_system_id,is_live,live_starts_at,live_ends_at,results_publish_at,results_delay_minutes").eq("slug",slug).maybeSingle(),
-    supabase.auth.getUser(),
+    sessionUser(supabase).then((user) => ({ data: { user } })),
   ]);
   if(!test?.current_version_id)notFound();
   // Everything past this point (exam/learn tests, and live tests) renders

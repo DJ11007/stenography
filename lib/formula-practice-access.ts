@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 // Who may open Formula Practice: a signed-in, approved student whose access is not locked and who has Efficiency
@@ -10,7 +11,7 @@ export type FormulaPracticeAccess =
 // Word Practice (the Word booklet) follows the same rule; only the messages name it.
 export async function formulaPracticeAccess(product: "Formula Practice" | "Word Practice" = "Formula Practice"): Promise<FormulaPracticeAccess> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return { state: "signin" };
   const { data: profile } = await supabase.from("profiles").select("role, full_name, is_active, approved").eq("id", user.id).maybeSingle();
   const name = profile?.full_name?.trim() || "Student";

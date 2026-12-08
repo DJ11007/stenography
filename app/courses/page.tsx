@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import type { Metadata } from "next";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
@@ -17,7 +18,7 @@ export default async function CoursesPage() {
   const supabase = await createClient();
   const [{ data: plans }, { data: { user } }] = await Promise.all([
     supabase.from("section_plans").select("*").eq("is_published", true),
-    supabase.auth.getUser(),
+    sessionUser(supabase).then((user) => ({ data: { user } })),
   ]);
 
   return (

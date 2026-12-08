@@ -1,4 +1,5 @@
 "use server";
+import { sessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { checkWordPracticeTask, wordPracticeTask } from "@/lib/word-practice-tasks";
 
@@ -11,7 +12,7 @@ export async function saveWordPracticeTask(taskId: string, document: unknown, tr
   if (JSON.stringify(document ?? null).length > 2_000_000) return { saved: false, error: "Document too big" };
   if (!checkWordPracticeTask(task, document).ok) return { saved: false };
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return { saved: false, error: "Sign in to save your progress" };
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "student") return { saved: false };

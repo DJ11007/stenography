@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,7 +57,7 @@ async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{
 export async function studentJourney(studentId?: string): Promise<JourneyReport | null> {
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await sessionUser(supabase);
     if (!user) return null;
     const id = studentId ?? user.id;
     const efficiencyColumns = "submitted_at,percent:result->>percentage,passed:result->>passed";

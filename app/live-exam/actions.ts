@@ -1,5 +1,6 @@
 "use server";
 
+import { sessionUser } from "@/lib/auth";
 import { managedVersionToPreset, type ManagedTestVersion } from "@/lib/admin-tests";
 import { PATTERN_TYPING_CATEGORY } from "@/lib/live-exam";
 import { createClient } from "@/lib/supabase/server";
@@ -64,7 +65,7 @@ const durationFor = (options: number[] | null | undefined, secondsLeft: number) 
 // they already started in this part (a refresh), linking it to the part if it was already submitted.
 export async function startLiveExamEfficiencySection(sectionId: string): Promise<{ ok: true; section: LiveEfficiencySection } | { ok: true; submitted: true } | { ok: false; error: string }> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return { ok: false, error: "Sign in again to continue." };
   const open = await openSection(supabase, sectionId, ["word", "excel"]);
   if ("error" in open) return { ok: false, error: open.error ?? "This part is not available." };
@@ -123,7 +124,7 @@ export async function recordLiveExamEfficiency(sectionId: string, attemptId: str
 // student's own attempt of that part's test, started during the part, from its last autosave — and linked to the part.
 export async function finalizeLiveExamEfficiency(examId: string): Promise<{ ok: boolean; handedIn: number }> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return { ok: false, handedIn: 0 };
   const { data: sections } = await supabase.from("live_exam_sections").select("id,kind,test_id").eq("exam_id", examId).in("kind", ["word", "excel"]);
   const { data: timeline } = await supabase.rpc("live_exam_timeline_for_student", { p_exam_id: examId });

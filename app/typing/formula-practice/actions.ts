@@ -1,4 +1,5 @@
 "use server";
+import { sessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { originalCells, practiceSet } from "@/lib/formula-practice-sets";
 import { checkPracticeSet } from "@/lib/formula-practice-set-check";
@@ -23,7 +24,7 @@ export async function saveFormulaPracticeSet(setId: string, seed: number, cells:
   const right = questionIds.filter((id) => set.questionIds.includes(id) && results[id]?.ok);
   if (!right.length) return { saved: [] };
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return { saved: [], error: "Sign in to save your progress" };
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "student") return { saved: [] };

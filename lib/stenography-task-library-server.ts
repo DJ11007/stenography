@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import { createClient } from "./supabase/server";
 import { normalizeTaskCategory, type StenographyTaskSummary } from "./stenography-task-library";
 
@@ -12,7 +13,7 @@ export async function getPublishedStenographyTasks(language: "English" | "Hindi"
       .eq("status", "published")
       .eq("visibility", "public")
       .eq("is_live", false),
-    supabase.auth.getUser(),
+    sessionUser(supabase).then((user) => ({ data: { user } })),
   ]);
   if (error) { console.error("Stenography task library listing failed", error); return []; }
   const versionIds = (tests ?? []).flatMap((test) => (test.current_version_id ? [test.current_version_id] : []));

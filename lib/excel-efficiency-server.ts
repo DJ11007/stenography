@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth";
 import "server-only";
 import { createClient } from "./supabase/server";
 import { inTitleSequence, missingSequenceColumn } from "./efficiency-order";
@@ -17,7 +18,7 @@ export async function getExcelCatalogue(language: ExcelLanguage, { search = "", 
   const ids = (tests ?? []).map((t) => t.current_version_id);
   const { data: versions, error: versionError } = ids.length ? await supabase.from("excel_efficiency_versions").select("id,test_id,version_number,title,language,description,instructions_markdown,question_count,maximum_marks,duration_options,passing_marks").in("id", ids) : { data: [], error: null };
   if (versionError) throw new Error(`Excel Efficiency versions unavailable: ${versionError.message}`);
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   const { data: attempts } = user && tests?.length ? await supabase.from("excel_efficiency_attempts").select("test_id,status,result,submitted_at").eq("student_id", user.id).in("test_id", tests.map((t) => t.id)) : { data: [] };
   const versionMap = new Map((versions ?? []).map((v) => [v.id, v as ExcelVersion]));
   return { tests: (tests ?? []).map((test, index) => ({ test: test as ExcelTest, version: versionMap.get(test.current_version_id)!, number: (page - 1) * pageSize + index + 1, attempts: (attempts ?? []).filter((a) => a.test_id === test.id) })).filter((item) => item.version), count: count ?? 0, page, pageSize };

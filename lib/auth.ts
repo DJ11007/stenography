@@ -4,12 +4,44 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AppRole = "student" | "admin";
 
-export async function getCurrentUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+// The signed-in user, read from the session's access token. The token's signature and expiry are checked on THIS
+// server with the project's public signing key (ES256 -- supabase.auth.getClaims()), not by asking Supabase Auth over
+// the network: Live Exam 23 (8 Dec 2026) made 8,471 /auth/v1/user calls, one per page and server action. The proxy
+// refreshes an expired token first, and the database checks the same token on every query (RLS), so nothing gets
+// past it that getUser() would have stopped -- except a session revoked elsewhere keeps working until its token
+// expires (at most an hour), as Supabase documents for getClaims().
+// Only id / email / phone and the metadata are in the token; a page that needs email_confirmed_at or created_at
+// uses getFullUser(). cache(): a layout, its page and their components share one check per request.
+export type SessionUser = { id: string; email?: string; phone?: string; user_metadata: Record<string, unknown>; app_metadata: Record<string, unknown> };
 
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+export async function sessionUser(supabase: ServerSupabase): Promise<SessionUser | null> {
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    const claims = data?.claims as { sub?: string; email?: string; phone?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> } | undefined;
+    if (!error) {
+      if (!claims?.sub) return null; // not signed in
+      return { id: claims.sub, email: claims.email || undefined, phone: claims.phone || undefined, user_metadata: claims.user_metadata ?? {}, app_metadata: claims.app_metadata ?? {} };
+    }
+  } catch { /* fall through to Supabase Auth */ }
+  // The token could not be checked here (e.g. the signing key could not be fetched): ask Supabase Auth, as before,
+  // rather than sign a real student out.
+  const { data: { user } } = await supabase.auth.getUser();
+  return user ? { id: user.id, email: user.email || undefined, phone: user.phone || undefined, user_metadata: user.user_metadata ?? {}, app_metadata: user.app_metadata ?? {} } : null;
+}
+
+export const getCurrentUser = cache(async () => sessionUser(await createClient()));
+
+// The full Supabase Auth user (email_confirmed_at, created_at, ...): one network call to Supabase Auth.
+export const getFullUser = cache(async () => {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return user;
+});
+
+export async function requireFullUser() {
+  const user = await getFullUser();
+  if (!user) redirect("/login");
   return user;
 }
 

@@ -1,11 +1,11 @@
-import { requireUser } from "@/lib/auth";
+import { requireFullUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import SecuritySettings from "./security-settings";
 import { safeAuthenticatedNext } from "@/lib/auth-routing";
 import { phoneRecoveryEnabled } from "@/lib/account-recovery";
 
 export default async function AccountSecurityPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const user = await requireUser();
+  const user = await requireFullUser();
   const next = safeAuthenticatedNext((await searchParams).next);
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();

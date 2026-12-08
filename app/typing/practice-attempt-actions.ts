@@ -1,4 +1,5 @@
 "use server";
+import { sessionUser } from "@/lib/auth";
 import { trustedStartedAt } from "@/lib/exam-clock";
 
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,7 @@ export type PracticeAttemptPayload = {
 
 export async function recordPracticeAttempt(payload: PracticeAttemptPayload): Promise<{ status: "scored" } | { status: "locked" } | null> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await sessionUser(supabase);
   if (!user) return null;
   const startedAt = new Date(payload.startedAt);
   if (!payload.presetId || !payload.title || !["practice", "exam"].includes(payload.mode) || Number.isNaN(startedAt.getTime())) return null;
