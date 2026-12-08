@@ -32,6 +32,7 @@ type Phase = { kind: "waiting"; until: number } | { kind: "section"; section: Li
 // Opening a part over weak internet: a failed request is tried again this many times, this far apart (~16 s in all),
 // before the student sees "Could not open this part". Exam 10 (22 Nov 2026): one dropped request stopped a part.
 const NETWORK_RETRIES = 8, NETWORK_RETRY_MS = 2000;
+const NO_ATTEMPT_ID = "00000000-0000-0000-0000-000000000000";
 
 const TIPS = [
   "Relax and take a deep breath — the next part starts by itself.",
@@ -534,8 +535,9 @@ function OwnResult({ examId, sections, practiceOf }: { examId: string; sections:
             const mark = marks.get(section.id);
             // Word / Excel parts (owner, 6 Dec 2026): the student's own answer copy, and per question what is wrong and
             // how it should be done (the same pages as a practice attempt's result).
+            // Marks awarded by the owner for a part lost to a server fault have no attempt (the empty id): no answer copy.
             const attemptId = section.kind !== "typing" ? attempts.get(section.id) : undefined;
-            const base = attemptId ? `/typing/${section.kind === "word" ? "word" : "excel"}-efficiency/results/${attemptId}` : null;
+            const base = attemptId && attemptId !== NO_ATTEMPT_ID ?`/typing/${section.kind === "word" ? "word" : "excel"}-efficiency/results/${attemptId}` : null;
             return <tr key={section.id} className="border-b align-top"><td className="py-2 font-bold text-slate-800">{section.label}
               {base && typeof mark === "number" && <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-black">
                 <Link href={`${base}/document`} className="text-emerald-700 underline hover:text-emerald-900">Your answer copy →</Link>
