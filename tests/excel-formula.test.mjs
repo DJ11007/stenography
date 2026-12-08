@@ -79,3 +79,24 @@ test("MROUND, EVEN and ODD follow Excel 2013", () => {
   assert.equal(evaluateFormula("=ODD(-2)", {}), -3);
   assert.equal(evaluateFormula("=ODD(1.5)", {}), 3);
 });
+
+test("CHAR, CODE, CLEAN, FIXED, T, NUMBERVALUE and the IS functions follow Excel 2013", () => {
+  const sheet = { A1: { value: "Rahul Sharma", formula: null }, A2: { value: 101, formula: null } };
+  assert.equal(evaluateFormula("=CHAR(65)", sheet), "A");
+  assert.equal(evaluateFormula("=CODE(\"A\")", sheet), 65);
+  assert.equal(evaluateFormula("=CLEAN(\"ab\"&CHAR(10)&\"c\")", sheet), "abc");
+  assert.equal(evaluateFormula("=FIXED(1234.567,1)", sheet), "1,234.6");
+  assert.equal(evaluateFormula("=FIXED(1234.567,1,TRUE)", sheet), "1234.6");
+  assert.equal(evaluateFormula("=FIXED(-1234.5,0)", sheet), "-1,235");
+  assert.equal(evaluateFormula("=T(A1)", sheet), "Rahul Sharma");
+  assert.equal(evaluateFormula("=T(A2)", sheet), "");
+  assert.equal(evaluateFormula("=NUMBERVALUE(\"1,234.5\")", sheet), 1234.5);
+  assert.equal(evaluateFormula("=NUMBERVALUE(\"12,5\",\",\",\".\")", sheet), 12.5);
+  // A not-found SEARCH is an error; ISNUMBER turns it into FALSE instead of passing the error on.
+  assert.equal(String(evaluateFormula("=ISNUMBER(SEARCH(\"sharma\",A1))", sheet)), "TRUE");
+  assert.equal(String(evaluateFormula("=ISNUMBER(SEARCH(\"Verma\",A1))", sheet)), "FALSE");
+  assert.equal(String(evaluateFormula("=ISTEXT(A1)", sheet)), "TRUE");
+  assert.equal(String(evaluateFormula("=ISTEXT(A2)", sheet)), "FALSE");
+  assert.equal(String(evaluateFormula("=ISERROR(1/0)", sheet)), "TRUE");
+  assert.equal(String(evaluateFormula("=ISBLANK(B9)", sheet)), "TRUE");
+});

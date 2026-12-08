@@ -7,7 +7,7 @@ export type SheetCells = Record<string, { value: string | number | null; formula
 const CELL_REF = /^[A-Z]{1,2}[0-9]{1,3}$/;
 
 export type FunctionInfo = { name: string; category: FunctionCategory; syntax: string; description: string };
-export type FunctionCategory = "Financial" | "Logical" | "Text" | "Date & Time" | "Lookup & Reference" | "Math & Trig" | "Statistical";
+export type FunctionCategory = "Financial" | "Logical" | "Text" | "Date & Time" | "Lookup & Reference" | "Math & Trig" | "Statistical" | "Information";
 // Shown in the Insert Function dialog and the FORMULAS tab menus, as Excel words them.
 export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "PMT", category: "Financial", syntax: "PMT(rate,nper,pv,[fv],[type])", description: "Calculates the payment for a loan based on constant payments and a constant interest rate." },
@@ -82,6 +82,16 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "MROUND", category: "Math & Trig", syntax: "MROUND(number,multiple)", description: "Returns a number rounded to the desired multiple." },
   { name: "EVEN", category: "Math & Trig", syntax: "EVEN(number)", description: "Rounds a positive number up and negative number down to the nearest even integer." },
   { name: "ODD", category: "Math & Trig", syntax: "ODD(number)", description: "Rounds a positive number up and negative number down to the nearest odd integer." },
+  { name: "CHAR", category: "Text", syntax: "CHAR(number)", description: "Returns the character specified by the code number from the character set for your computer." },
+  { name: "CODE", category: "Text", syntax: "CODE(text)", description: "Returns a numeric code for the first character in a text string, in the character set used by your computer." },
+  { name: "CLEAN", category: "Text", syntax: "CLEAN(text)", description: "Removes all nonprintable characters from text." },
+  { name: "FIXED", category: "Text", syntax: "FIXED(number,[decimals],[no_commas])", description: "Rounds a number to the specified number of decimals and returns the result as text with or without commas." },
+  { name: "T", category: "Text", syntax: "T(value)", description: "Checks whether a value is text, and returns the text if it is, or returns double quotes (empty text) if it is not." },
+  { name: "NUMBERVALUE", category: "Text", syntax: "NUMBERVALUE(text,[decimal_separator],[group_separator])", description: "Converts text to number in a locale-independent manner." },
+  { name: "ISNUMBER", category: "Information", syntax: "ISNUMBER(value)", description: "Checks whether a value is a number, and returns TRUE or FALSE." },
+  { name: "ISTEXT", category: "Information", syntax: "ISTEXT(value)", description: "Checks whether a value is text, and returns TRUE or FALSE." },
+  { name: "ISERROR", category: "Information", syntax: "ISERROR(value)", description: "Checks whether a value is an error (#N/A, #VALUE!, #REF!, #DIV/0!, #NUM!, #NAME?, or #NULL!), and returns TRUE or FALSE." },
+  { name: "ISBLANK", category: "Information", syntax: "ISBLANK(value)", description: "Checks whether a reference is to an empty cell, and returns TRUE or FALSE." },
   { name: "GCD", category: "Math & Trig", syntax: "GCD(number1,[number2],...)", description: "Returns the greatest common divisor." },
   { name: "LCM", category: "Math & Trig", syntax: "LCM(number1,[number2],...)", description: "Returns the least common multiple." },
   { name: "FACT", category: "Math & Trig", syntax: "FACT(number)", description: "Returns the factorial of a number, equal to 1*2*3*...* Number." },
@@ -103,6 +113,7 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
 const FUNCTIONS = new Set(FUNCTION_LIBRARY.map((fn) => fn.name));
 // Functions Excel 2013 calculates but does not list in Insert Function (so the dialog stays as Excel shows it).
 const HIDDEN_FUNCTIONS = new Set(["DATEDIF"]);
+const IS_FUNCTIONS = new Set(["ISERROR", "ISNUMBER", "ISTEXT", "ISBLANK"]);
 
 export function columnLetters(index: number): string {
   let value = index, letters = "";
@@ -353,6 +364,20 @@ function callFunction(name: string, args: Value[]): Value {
     }
     case "REPLACE": { const text = t(0), start = n(1), count = n(2); if (start < 1 || count < 0) fail("#VALUE!"); return text.slice(0, start - 1) + t(3) + text.slice(start - 1 + count); }
     case "TEXT": return formatText(args[0] ?? null, t(1));
+    case "CHAR": { const code = Math.floor(n(0)); return code < 1 || code > 255 ? fail("#VALUE!") : String.fromCharCode(code); }
+    case "CODE": { const text = t(0); return text ? text.charCodeAt(0) : fail("#VALUE!"); }
+    case "CLEAN": return t(0).replace(/[\u0000-\u001f]/g, "");
+    case "FIXED": { const digits = n(1, 2), fixed = round(n(0), digits, "half"), body = Math.abs(fixed).toFixed(Math.max(0, digits)); const [whole, part] = body.split("."); const grouped = args[2] !== undefined && toBool(args[2]) ? whole : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ","); return (fixed < 0 ? "-" : "") + grouped + (part ? `.${part}` : ""); }
+    case "T": { const v = scalar(args[0] ?? null); return typeof v === "string" ? v : ""; }
+    case "NUMBERVALUE": {
+      const decimal = args[1] === undefined ? "." : t(1).charAt(0), group = args[2] === undefined ? "," : t(2).charAt(0);
+      let text = t(0).replace(/\s/g, "");
+      if (text === "") return 0;
+      text = text.split(group).join("");
+      if (decimal !== ".") text = text.split(decimal).join(".");
+      const percent = (text.match(/%+$/)?.[0].length ?? 0); text = text.replace(/%+$/, "");
+      return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) / 100 ** percent : fail("#VALUE!");
+    }
     case "VALUE": {
       const v = scalar(args[0] ?? null);
       if (typeof v === "number") return v;
@@ -451,6 +476,19 @@ function evaluateTokens(tokens: string[], resolve: (ref: string) => Scalar, name
     if (peek() === "(") {
       next();
       if (!FUNCTIONS.has(upper) && !HIDDEN_FUNCTIONS.has(upper) && upper !== "IFERROR") fail("#NAME?");
+      // ISERROR / ISNUMBER / ISTEXT / ISBLANK answer FALSE (or TRUE for ISERROR) for an error instead of passing it on.
+      if (IS_FUNCTIONS.has(upper)) {
+        let value: Value | FormulaError;
+        const start = position;
+        try { value = comparison(); } catch (error) { if (!(error instanceof FormulaError)) throw error; value = error; position = start; skipArgument(); }
+        if (next() !== ")") fail("#ERROR!");
+        if (value instanceof FormulaError) return upper === "ISERROR";
+        const v = isRange(value) ? (value.rows[0]?.[0] ?? null) : value;
+        if (upper === "ISERROR") return typeof v === "string" && ERROR_TEXT.test(v);
+        if (upper === "ISNUMBER") return typeof v === "number";
+        if (upper === "ISTEXT") return typeof v === "string" && !ERROR_TEXT.test(v);
+        return v === null;
+      }
       // IFERROR has to see an error in its first argument rather than stop at it.
       if (upper === "IFERROR") {
         let first: Value | FormulaError;

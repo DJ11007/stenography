@@ -68,7 +68,7 @@ export function InputDialog({ title, label, initial = "", multiline, numeric, mi
 }
 
 // ---------- Insert Function ----------
-const CATEGORIES: ("Most Recently Used" | "All" | FunctionCategory)[] = ["Most Recently Used", "All", "Financial", "Date & Time", "Math & Trig", "Statistical", "Lookup & Reference", "Text", "Logical"];
+const CATEGORIES: ("Most Recently Used" | "All" | FunctionCategory)[] = ["Most Recently Used", "All", "Financial", "Date & Time", "Math & Trig", "Statistical", "Lookup & Reference", "Text", "Logical", "Information"];
 const RECENT = ["SUM", "AVERAGE", "IF", "MAX", "MIN", "COUNT", "COUNTIF", "VLOOKUP", "ROUND", "SUMIF"];
 export function InsertFunctionDialog({ initialCategory = "Most Recently Used", onOk, onCancel }: { initialCategory?: (typeof CATEGORIES)[number]; onOk: (name: string) => void; onCancel: () => void }) {
   const [search, setSearch] = useState("");

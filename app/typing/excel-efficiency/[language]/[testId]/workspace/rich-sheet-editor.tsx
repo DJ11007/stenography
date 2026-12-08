@@ -1934,6 +1934,8 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
             <MenuButton id="fx-more" menu={menu} setMenu={setMenu} label="More Functions" icon={<Icon name="fnBook" big />} big disabled={submitted}>
               <MenuHeading>Statistical</MenuHeading>
               {FUNCTION_LIBRARY.filter((fn) => fn.category === "Statistical").map((fn) => <MenuItem key={fn.name} onClick={() => insertFunction(fn.name)}>{fn.name}</MenuItem>)}
+              <MenuHeading>Information</MenuHeading>
+              {FUNCTION_LIBRARY.filter((fn) => fn.category === "Information").map((fn) => <MenuItem key={fn.name} onClick={() => insertFunction(fn.name)}>{fn.name}</MenuItem>)}
             </MenuButton>
           </Group>
           <Group label="Defined Names">
