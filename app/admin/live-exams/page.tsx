@@ -73,6 +73,7 @@ export default async function AdminLiveExamsPage({ searchParams }: { searchParam
         </div>
 
         {editor}
+        {editing && <ExamHealth examId={editing.id} />}
         {editing && <ExamResults examId={editing.id} />}
         {editing && (
           <form action={deleteLiveExam} className="mt-4">
@@ -106,6 +107,45 @@ export default async function AdminLiveExamsPage({ searchParams }: { searchParam
         </section>
       </div>
     </main>
+  );
+}
+
+// Exam health (migration 202612082100): every part that may have gone wrong for a student, found from the database
+// right after the exam -- so problems are fixed before students complain (Live Exam 23, 8 Dec 2026).
+type HealthRow = { student_id: string; student_name: string; seq: number; part: string; kind: string; issue: string; detail: string; marks: number | null; max_marks: number };
+const HEALTH_LABEL: Record<string, { title: string; tone: string; help: string }> = {
+  missing: { title: "Part missing", tone: "bg-red-100 text-red-800", help: "No marks for a part whose time is over. Check whether the student sat it." },
+  lost_work: { title: "Last minute lost", tone: "bg-red-100 text-red-800", help: "The final Submit did not reach the server in time, so the last autosave was marked." },
+  opened_late: { title: "Opened late", tone: "bg-amber-100 text-amber-800", help: "The student had noticeably less time than the part allows." },
+  changed: { title: "Marks changed", tone: "bg-slate-100 text-slate-700", help: "Changed or awarded by an admin (for your record)." },
+};
+async function ExamHealth({ examId }: { examId: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("live_exam_health", { p_exam_id: examId });
+  const rows = (data ?? []) as HealthRow[];
+  const problems = rows.filter((row) => row.issue !== "changed").length;
+  return (
+    <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-black">Exam health {error ? "" : problems ? <span className="ml-2 rounded-full bg-red-100 px-2.5 py-1 text-sm text-red-800">{problems} to check</span> : <span className="ml-2 rounded-full bg-green-100 px-2.5 py-1 text-sm text-green-800">No problems found</span>}</h2>
+      <p className="mt-1 text-sm text-slate-500">Parts that may have gone wrong for a student: missing parts, last-minute work lost, parts opened late. Check these before results go out.</p>
+      {error && <p className="mt-3 text-sm font-bold text-red-700">{/function .* does not exist|Could not find the function/i.test(error.message) ? "The exam health check needs migration 202612082100_live_exam_health_report.sql." : error.message}</p>}
+      {rows.length > 0 && (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead><tr className="border-b text-left text-xs uppercase tracking-wider text-slate-500"><th className="py-2 pr-3">Problem</th><th className="py-2 pr-3">Student</th><th className="py-2 pr-3">Part</th><th className="py-2 pr-3">What happened</th><th className="py-2 text-right">Marks</th></tr></thead>
+            <tbody>{rows.map((row, index) => { const label = HEALTH_LABEL[row.issue] ?? { title: row.issue, tone: "bg-slate-100 text-slate-700", help: "" }; return (
+              <tr key={`${row.student_id}-${row.seq}-${row.issue}-${index}`} className="border-b last:border-0 align-top">
+                <td className="py-2 pr-3"><span title={label.help} className={`rounded-full px-2.5 py-1 text-xs font-black ${label.tone}`}>{label.title}</span></td>
+                <td className="py-2 pr-3 font-bold">{row.student_name}</td>
+                <td className="py-2 pr-3">{row.part}</td>
+                <td className="py-2 pr-3 text-slate-600">{row.detail}</td>
+                <td className="py-2 text-right">{row.marks === null ? "—" : `${Math.round(Number(row.marks) * 100) / 100} / ${Number(row.max_marks)}`}</td>
+              </tr>); })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
