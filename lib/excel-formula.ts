@@ -17,6 +17,8 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "FALSE", category: "Logical", syntax: "FALSE()", description: "Returns the logical value FALSE." },
   { name: "IF", category: "Logical", syntax: "IF(logical_test,[value_if_true],[value_if_false])", description: "Checks whether a condition is met, and returns one value if TRUE, and another value if FALSE." },
   { name: "IFERROR", category: "Logical", syntax: "IFERROR(value,value_if_error)", description: "Returns value_if_error if expression is an error and the value of the expression itself otherwise." },
+  { name: "IFNA", category: "Logical", syntax: "IFNA(value,value_if_na)", description: "Returns the value you specify if the expression resolves to #N/A, otherwise returns the result of the expression." },
+  { name: "XOR", category: "Logical", syntax: "XOR(logical1,[logical2],...)", description: "Returns a logical 'Exclusive Or' of all arguments." },
   { name: "IFS", category: "Logical", syntax: "IFS(logical_test1,value_if_true1,[logical_test2,value_if_true2],...)", description: "Checks whether one or more conditions are met and returns a value that corresponds to the first TRUE condition (Excel 2019 and later; in Excel 2013 use nested IF)." },
   { name: "NOT", category: "Logical", syntax: "NOT(logical)", description: "Changes FALSE to TRUE, or TRUE to FALSE." },
   { name: "OR", category: "Logical", syntax: "OR(logical1,[logical2],...)", description: "Checks whether any of the arguments are TRUE, and returns TRUE or FALSE. Returns FALSE only if all arguments are FALSE." },
@@ -339,6 +341,7 @@ function callFunction(name: string, args: Value[]): Value {
     case "AND": return args.flatMap(cellsOf).filter((v) => v !== null).every((v) => toBool(v));
     case "OR": return args.flatMap(cellsOf).filter((v) => v !== null).some((v) => toBool(v));
     case "NOT": return !toBool(args[0] ?? false);
+    case "XOR": { const values = args.flatMap(cellsOf).filter((v) => v !== null); if (!values.length) fail("#VALUE!"); return values.filter((v) => toBool(v)).length % 2 === 1; }
     case "TRUE": return true;
     case "FALSE": return false;
     // Text
@@ -488,6 +491,17 @@ function evaluateTokens(tokens: string[], resolve: (ref: string) => Scalar, name
         if (upper === "ISNUMBER") return typeof v === "number";
         if (upper === "ISTEXT") return typeof v === "string" && !ERROR_TEXT.test(v);
         return v === null;
+      }
+      // IFNA: like IFERROR below, but only #N/A is replaced; any other error passes on.
+      if (upper === "IFNA") {
+        let first: Value | FormulaError;
+        const start = position;
+        try { first = comparison(); } catch (error) { if (!(error instanceof FormulaError)) throw error; first = error; position = start; skipArgument(); }
+        if (next() !== ",") fail("#ERROR!");
+        const fallback = comparison();
+        if (next() !== ")") fail("#ERROR!");
+        if (first instanceof FormulaError) return first.code === "#N/A" ? fallback : fail(first.code);
+        return first === "#N/A" ? fallback : first;
       }
       // IFERROR has to see an error in its first argument rather than stop at it.
       if (upper === "IFERROR") {

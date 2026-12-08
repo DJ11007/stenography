@@ -100,3 +100,13 @@ test("CHAR, CODE, CLEAN, FIXED, T, NUMBERVALUE and the IS functions follow Excel
   assert.equal(String(evaluateFormula("=ISERROR(1/0)", sheet)), "TRUE");
   assert.equal(String(evaluateFormula("=ISBLANK(B9)", sheet)), "TRUE");
 });
+
+test("XOR and IFNA follow Excel 2013", () => {
+  const sheet = { A1: { value: 72, formula: null }, A2: { value: 65, formula: null } };
+  assert.equal(String(evaluateFormula("=XOR(A1>=70,A2>=70)", sheet)), "TRUE");
+  assert.equal(String(evaluateFormula("=XOR(TRUE,TRUE)", sheet)), "FALSE");
+  assert.equal(evaluateFormula("=IFNA(VLOOKUP(5,A1:A2,1,FALSE),\"Not Found\")", sheet), "Not Found");
+  assert.equal(evaluateFormula("=IFNA(VLOOKUP(72,A1:A2,1,FALSE),\"Not Found\")", sheet), 72);
+  // IFNA catches only #N/A; other errors pass on.
+  assert.equal(evaluateFormula("=IFNA(1/0,\"x\")", sheet), "#DIV/0!");
+});

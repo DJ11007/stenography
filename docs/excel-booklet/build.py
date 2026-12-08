@@ -120,17 +120,17 @@ S.append(("C", "Text Functions — नाम, शब्द, अक्षर", "T
 
 S.append(("D", "Logical — IF, AND, OR, IFERROR", "Comparison operators: <code>=</code> बराबर, <code>&lt;&gt;</code> बराबर नहीं, <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>। Text result हमेशा quotes में: <code>\"Pass\"</code>।", [
     card("IF", "exam", "Condition TRUE हो तो एक result, FALSE हो तो दूसरा।", "=IF(logical_test, value_if_true, value_if_false)",
-         [("=IF(G2>=100,\"Pass\",\"Fail\")", "Pass"), ("=IF(E4<40,\"Re-exam\",\"\")", "Re-exam")], "<code>\"\"</code> = खाली दिखाओ।"),
-    card("Nested IF (Grade)", "exam", "एक IF के अंदर दूसरा IF — कई slabs के लिए। ऊपर वाली (बड़ी) condition पहले लिखें।", "=IF(cond1, r1, IF(cond2, r2, r3))",
-         [("=IF(G2>=160,\"A\",IF(G2>=120,\"B\",IF(G2>=80,\"C\",\"D\")))", "B"), ("(same, row 3)", "A")],
-         "Brackets गिनें: जितने IF, अंत में उतने <b>)</b>।"),
-    card("AND / OR / NOT", "exam", "AND = सब conditions सही; OR = कोई एक सही; NOT = उल्टा।", "=AND(logical1, [logical2], ...)",
-         [("=IF(AND(E2>=40,F2>=40),\"Pass\",\"Fail\")", "Pass"), ("(same, row 4)", "Fail"), ("=IF(OR(E3>=90,F3>=90),\"Merit\",\"-\")", "Merit"), ("=NOT(C2=\"F\")", "TRUE")], ""),
-    card("IFERROR", "exam", "Formula में error आए तो उसकी जगह अपना message / value।", "=IFERROR(value, value_if_error)",
-         [("=IFERROR(VLOOKUP(110,A2:H9,2,FALSE),\"Not Found\")", "Not Found"), ("=IFERROR(G2/0,0)", "0")],
-         "VLOOKUP + IFERROR exam का पक्का combination है।"),
-    card("IFS", "new", "Nested IF का छोटा रूप।", "=IFS(cond1, r1, cond2, r2, ...)",
-         [("=IFS(G2>=160,\"A\",G2>=120,\"B\",TRUE,\"C\")", "B")], "Excel 2013 में नहीं है — वहाँ Nested IF लिखें।"),
+         [("=IF(G2>=100,\"Pass\",\"Fail\")", "Pass"), ("=IF(C2=\"M\",\"Male\",\"Female\")", "Male"), ("=IF(D3<>\"Jaipur\",\"Outside\",\"Jaipur\")", "Outside"), ("=IF(E4<40,\"Re-exam\",\"\")", "Re-exam"), ("=IF(G2>=100,G2*10%,0)", "13.7"), ("=IF(G4>=100,\"Pass\")", "FALSE")],
+         "<code>\"\"</code> = खाली दिखाओ। Result calculation भी हो सकता है (G2*10%)। value_if_false न दें तो FALSE लिखा आता है। <b>=</b> capital/small नहीं देखता: <code>=D2=\"JAIPUR\"</code> = TRUE।"),
+    card("Nested IF", "exam", "एक IF के अंदर दूसरा IF — कई slabs के लिए। ऊपर वाली (बड़ी) condition पहले लिखें।", "=IF(cond1, r1, IF(cond2, r2, r3))",
+         [("=IF(G2>=160,\"A\",IF(G2>=120,\"B\",IF(G2>=80,\"C\",\"D\")))", "B"), ("(same, row 3)", "A"), ("=IF(E2>F2,\"Hindi\",IF(E2<F2,\"English\",\"Equal\"))", "Hindi")],
+         "Brackets गिनें: जितने IF, अंत में उतने <b>)</b>। <b>IFS</b> (Excel 2016+) Excel 2013 में <b>नहीं</b> है (#NAME?) — exam में यही Nested IF लिखें।"),
+    card("AND / OR / NOT / XOR", "exam", "AND = सब conditions सही; OR = कोई एक सही; NOT = उल्टा; XOR = सिर्फ़ एक सही।", "=AND(logical1, [logical2], ...)",
+         [("=AND(E2>=40,F2>=40)", "TRUE"), ("=IF(AND(E2>=40,F2>=40),\"Pass\",\"Fail\")", "Pass"), ("=IF(AND(G2>=100,G2<150),\"Between\",\"No\")", "Between"), ("=OR(E2>90,F2>90)", "FALSE"), ("=IF(OR(E3>=90,F3>=90),\"Merit\",\"-\")", "Merit"), ("=NOT(C2=\"F\")", "TRUE"), ("=XOR(E2>=70,F2>=70)", "TRUE")],
+         "Range (100 से 149) = दो conditions AND में। अकेले AND / OR TRUE / FALSE देते हैं; IF के अंदर अपना text। गिनती: <code>=IF(E2>=40,1,0)+IF(F2>=40,1,0)</code> = 2।"),
+    card("IFERROR / IFNA / ISERROR", "exam", "Formula में error आए तो उसकी जगह अपना message / value।", "=IFERROR(value, value_if_error)   =IFNA(value, value_if_na)",
+         [("=IFERROR(VLOOKUP(110,A2:H9,2,FALSE),\"Not Found\")", "Not Found"), ("=IFERROR(G2/0,0)", "0"), ("=IFNA(VLOOKUP(110,A2:H9,2,FALSE),\"Not Found\")", "Not Found"), ("=IF(ISERROR(G2/0),\"Error\",\"OK\")", "Error"), ("=IF(ISBLANK(I2),\"Blank\",\"Filled\")", "Blank")],
+         "VLOOKUP + IFERROR exam का पक्का combination है। IFNA सिर्फ़ #N/A पकड़ता है, IFERROR हर error।"),
 ]))
 
 S.append(("E", "Date & Time", "Excel में date असल में एक number है (1-1-1900 = 1)। इसलिए दो dates घटाने पर दिनों का अंतर मिलता है: <code>=H3-H2</code>।", [
