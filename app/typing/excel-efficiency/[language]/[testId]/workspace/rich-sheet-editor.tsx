@@ -2088,7 +2088,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
                     onContextMenu={(event) => { event.preventDefault(); if (!(col >= selection.c1 && col <= selection.c2 && wholeCols)) { setAnchor({ row: 1, col }); setFocus({ row: displayRows, col }); } setMenu(null); setContextMenu({ x: event.clientX, y: event.clientY }); }}
                     style={{ left: freeze && col < freeze.col ? frozenLeft(col) : undefined, padding: hiddenColSet.has(col) ? 0 : undefined }}
                     className={`sticky top-0 h-5 overflow-hidden border-b border-r border-slate-300 text-[11px] font-normal ${freeze && col < freeze.col ? "z-[25]" : "z-20"} ${areas.some((rect) => col >= rect.c1 && col <= rect.c2) ? "bg-[#d2d2d2] font-semibold text-[#217346] shadow-[inset_0_-2px_0_#217346]" : "bg-[#f3f3f3] text-slate-600"}`}>{hiddenColSet.has(col) ? "" : columnLetters(col)}
-                    {!submitted && <span role="separator" aria-label={`Resize column ${columnLetters(col)}`} onMouseDown={(event) => beginColResize(event, col)} onDoubleClick={(event) => { event.stopPropagation(); autoFitColumnAt(col); }} className="absolute right-0 top-0 z-10 h-full w-1.5 cursor-col-resize" />}</th>
+                    {!submitted && <span role="separator" aria-label={`Resize column ${columnLetters(col)}`} onMouseDown={(event) => beginColResize(event, col)} onDoubleClick={(event) => { event.stopPropagation(); if (wholeCols && selectedCols().includes(col)) autoFitColumns(); else autoFitColumnAt(col); }} className="absolute right-0 top-0 z-10 h-full w-1.5 cursor-col-resize" />}</th>
                 ))}
               </tr>
             </thead>}
@@ -2105,7 +2105,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
                       onContextMenu={(event) => { event.preventDefault(); if (!(row >= selection.r1 && row <= selection.r2 && wholeRows)) { setAnchor({ row, col: 0 }); setFocus({ row, col: displayCols - 1 }); } setMenu(null); setContextMenu({ x: event.clientX, y: event.clientY }); }}
                       style={{ top: frozenRow ? frozenTop(row) : undefined, height: rowHeight(row) }}
                       className={`sticky left-0 border-b border-r border-slate-300 px-1 text-right text-[11px] font-normal ${frozenRow ? "z-[25]" : "z-10"} ${areas.some((rect) => row >= rect.r1 && row <= rect.r2) ? "bg-[#d2d2d2] font-semibold text-[#217346] shadow-[inset_-2px_0_0_#217346]" : "bg-[#f3f3f3] text-slate-600"} ${filteredOut.size && filterRect && row > filterRect.r1 && row <= filterRect.r2 ? "!text-[#0070c0]" : ""}`}>{row}
-                      {!submitted && <span role="separator" aria-label={`Resize row ${row}`} onMouseDown={(event) => beginRowResize(event, row)} onDoubleClick={(event) => { event.stopPropagation(); autoFitRowAt(row); }} className="absolute bottom-0 left-0 z-10 h-1.5 w-full cursor-row-resize" />}</th>}
+                      {!submitted && <span role="separator" aria-label={`Resize row ${row}`} onMouseDown={(event) => beginRowResize(event, row)} onDoubleClick={(event) => { event.stopPropagation(); if (wholeRows && selectedRows().includes(row)) autoFitRows(); else autoFitRowAt(row); }} className="absolute bottom-0 left-0 z-10 h-1.5 w-full cursor-row-resize" />}</th>}
                     {Array.from({ length: displayCols }, (_, col) => {
                       const merged = mergeAt(merges, row, col);
                       if (merged && (merged.r1 !== row || merged.c1 !== col)) return null;

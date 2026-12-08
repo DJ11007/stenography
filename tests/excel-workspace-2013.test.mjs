@@ -113,3 +113,9 @@ test("the new cell settings (orientation, indent, strikethrough, decimals) are v
   const sql = await read("supabase/migrations/202610251730_excel_efficiency_cell_format_extras.sql");
   assert.match(sql, /''rotate'',''indent'',''strike'',''decimals''\]\)/);
 });
+
+test("double-clicking a column/row border inside whole selected columns/rows AutoFits all of them, as in Excel 2013", async () => {
+  const editor = await read("app/typing/excel-efficiency/[language]/[testId]/workspace/rich-sheet-editor.tsx");
+  assert.match(editor, /if \(wholeCols && selectedCols\(\)\.includes\(col\)\) autoFitColumns\(\); else autoFitColumnAt\(col\);/);
+  assert.match(editor, /if \(wholeRows && selectedRows\(\)\.includes\(row\)\) autoFitRows\(\); else autoFitRowAt\(row\);/);
+});
