@@ -63,3 +63,19 @@ test("parseCellRef extracts column and row", () => {
   assert.deepEqual(parseCellRef("B12"), { col: 1, row: 12 });
   assert.deepEqual(parseCellRef("AA1"), { col: 26, row: 1 });
 });
+
+test("MROUND, EVEN and ODD follow Excel 2013", () => {
+  assert.equal(evaluateFormula("=MROUND(23,5)", {}), 25);
+  assert.equal(evaluateFormula("=MROUND(22,5)", {}), 20);
+  assert.equal(evaluateFormula("=MROUND(7.5,5)", {}), 10);
+  assert.equal(evaluateFormula("=MROUND(-23,-5)", {}), -25);
+  assert.equal(evaluateFormula("=MROUND(-23,5)", {}), "#NUM!");
+  assert.equal(evaluateFormula("=EVEN(3)", {}), 4);
+  assert.equal(evaluateFormula("=EVEN(2)", {}), 2);
+  assert.equal(evaluateFormula("=EVEN(-1)", {}), -2);
+  assert.equal(evaluateFormula("=EVEN(0)", {}), 0);
+  assert.equal(evaluateFormula("=ODD(4)", {}), 5);
+  assert.equal(evaluateFormula("=ODD(0)", {}), 1);
+  assert.equal(evaluateFormula("=ODD(-2)", {}), -3);
+  assert.equal(evaluateFormula("=ODD(1.5)", {}), 3);
+});

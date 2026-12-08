@@ -79,6 +79,9 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "QUOTIENT", category: "Math & Trig", syntax: "QUOTIENT(numerator,denominator)", description: "Returns the integer portion of a division." },
   { name: "CEILING", category: "Math & Trig", syntax: "CEILING(number,significance)", description: "Rounds a number up, to the nearest multiple of significance." },
   { name: "FLOOR", category: "Math & Trig", syntax: "FLOOR(number,significance)", description: "Rounds a number down, toward zero, to the nearest multiple of significance." },
+  { name: "MROUND", category: "Math & Trig", syntax: "MROUND(number,multiple)", description: "Returns a number rounded to the desired multiple." },
+  { name: "EVEN", category: "Math & Trig", syntax: "EVEN(number)", description: "Rounds a positive number up and negative number down to the nearest even integer." },
+  { name: "ODD", category: "Math & Trig", syntax: "ODD(number)", description: "Rounds a positive number up and negative number down to the nearest odd integer." },
   { name: "GCD", category: "Math & Trig", syntax: "GCD(number1,[number2],...)", description: "Returns the greatest common divisor." },
   { name: "LCM", category: "Math & Trig", syntax: "LCM(number1,[number2],...)", description: "Returns the least common multiple." },
   { name: "FACT", category: "Math & Trig", syntax: "FACT(number)", description: "Returns the factorial of a number, equal to 1*2*3*...* Number." },
@@ -283,6 +286,16 @@ function callFunction(name: string, args: Value[]): Value {
       const q = x / sig, r = name === "CEILING" ? Math.ceil(q - 1e-9) : Math.floor(q + 1e-9);
       return round(r * sig, 10, "half");
     }
+    // MROUND: nearest multiple, halves away from zero; number and multiple must have the same sign (else #NUM!).
+    case "MROUND": {
+      const x = n(0), m = n(1);
+      if (m === 0) return 0;
+      if (x !== 0 && Math.sign(x) !== Math.sign(m)) fail("#NUM!");
+      return round(Math.sign(x) * Math.round(Math.abs(x / m) + 1e-9) * Math.abs(m), 10, "half");
+    }
+    // EVEN / ODD: away from zero to the next even / odd integer (EVEN(0) = 0, ODD(0) = 1).
+    case "EVEN": { const x = n(0), a = Math.ceil(Math.abs(x) - 1e-9) || 0; return (x < 0 ? -1 : 1) * (a % 2 === 0 ? a : a + 1); }
+    case "ODD": { const x = n(0), a = Math.ceil(Math.abs(x) - 1e-9) || 0; return (x < 0 ? -1 : 1) * (a % 2 === 1 ? a : a + 1); }
     case "GCD": case "LCM": {
       const values = numbersOf(args).map(Math.floor);
       if (values.some((v) => v < 0)) fail("#NUM!");

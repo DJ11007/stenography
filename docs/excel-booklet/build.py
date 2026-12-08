@@ -63,14 +63,23 @@ S.append(("A", "Arithmetic — जोड़, घटाना, गुणा, भ�
 
 S.append(("B", "Rounding — दशमलव ठीक करना", "Exam में अक्सर पूछा जाता है: <i>“Average को 2 decimal तक round करें”</i>। Formatting (Decrease Decimal) सिर्फ़ <b>दिखावट</b> बदलती है, value नहीं — value बदलनी हो तो ROUND लगाएँ।", [
     card("ROUND", "exam", "दिए गए decimal places तक सामान्य rounding (5 या ज़्यादा → ऊपर)।", "=ROUND(number, num_digits)",
-         [("=ROUND(67.25,1)", "67.3"), ("=ROUND(AVERAGE(F2:F9),0)", "67"), ("=ROUND(1234,-2)", "1200")],
-         "num_digits = 0 → पूरा number; negative → दहाई / सैकड़ा तक।"),
-    card("ROUNDUP / ROUNDDOWN", "exam", "हमेशा ऊपर / हमेशा नीचे की ओर round।", "=ROUNDUP(number, num_digits)",
-         [("=ROUNDUP(67.21,1)", "67.3"), ("=ROUNDDOWN(67.29,1)", "67.2"), ("=ROUNDUP(G2/3,0)", "46")], ""),
-    card("INT", "", "नीचे वाला पूरा number (decimal हटाता है)।", "=INT(number)",
-         [("=INT(12.9)", "12"), ("=INT(-12.9)", "-13")], "Negative में INT नीचे जाता है; सिर्फ़ decimal काटना हो तो <code>=TRUNC(-12.9)</code> = -12।"),
+         [("=ROUND(67.25,1)", "67.3"), ("=ROUND(67.249,1)", "67.2"), ("=ROUND(2.5,0)", "3"), ("=ROUND(-2.5,0)", "-3"), ("=ROUND(AVERAGE(F2:F9),0)", "67"), ("=ROUND(1234,-2)", "1200")],
+         "<b>0.5 का नियम:</b> हटने वाला पहला अंक 5 या ज़्यादा → ऊपर, 4 या कम → नीचे; सिर्फ़ <b>अगला एक अंक</b> देखा जाता है (67.249 → 67.2)। Negative में भी 0 से दूर: −2.5 → −3। num_digits = 0 → पूरा number; negative → दहाई / सैकड़ा तक।"),
+    card("ROUNDUP / ROUNDDOWN", "exam", "हमेशा ऊपर (0 से दूर) / हमेशा नीचे (0 की ओर) round।", "=ROUNDUP(number, num_digits)",
+         [("=ROUNDUP(67.21,1)", "67.3"), ("=ROUNDDOWN(67.29,1)", "67.2"), ("=ROUNDUP(G2/3,0)", "46"), ("=ROUNDUP(-12.1,0)", "-13")],
+         "Negative number में ROUNDUP 0 से दूर जाता है: −12.1 → −13।"),
+    card("INT / TRUNC", "", "INT = नीचे वाला पूरा number; TRUNC = सिर्फ़ decimal काट देता है।", "=INT(number)   =TRUNC(number, [num_digits])",
+         [("=INT(12.9)", "12"), ("=INT(-12.9)", "-13"), ("=TRUNC(-12.9)", "-12"), ("=ROUNDDOWN(-12.9,0)", "-12")],
+         "<b>Exam trap:</b> positive number में तीनों एक जैसे; negative में INT नीचे (−13) जाता है, जबकि TRUNC और ROUNDDOWN 0 की ओर (−12)।"),
     card("CEILING / FLOOR", "", "दिए गए multiple तक ऊपर (CEILING) / नीचे (FLOOR)।", "=CEILING(number, significance)",
-         [("=CEILING(43,10)", "50"), ("=FLOOR(47,10)", "40"), ("=CEILING(23,5)", "25")], "Packets / boxes गिनने में काम आता है।"),
+         [("=CEILING(43,10)", "50"), ("=FLOOR(47,10)", "40"), ("=CEILING(23,5)", "25"), ("=CEILING(-43,-10)", "-50"), ("=FLOOR(-47,-10)", "-40")],
+         "Packets / boxes गिनने में काम आता है। Negative number के साथ significance भी negative दें; positive number + negative significance = #NUM!।"),
+    card("MROUND", "", "सबसे पास वाले multiple तक round (ऊपर या नीचे, जो पास हो)।", "=MROUND(number, multiple)",
+         [("=MROUND(23,5)", "25"), ("=MROUND(22,5)", "20"), ("=MROUND(G2,10)", "140")],
+         "CEILING हमेशा ऊपर, FLOOR हमेशा नीचे, MROUND पास वाला। Number और multiple का sign एक जैसा हो, वरना #NUM!।"),
+    card("EVEN / ODD", "", "अगले Even (सम) / Odd (विषम) पूरे number तक, 0 से दूर।", "=EVEN(number)   =ODD(number)",
+         [("=EVEN(3)", "4"), ("=ODD(4)", "5"), ("=EVEN(G2)", "138"), ("=ODD(-2)", "-3")],
+         "पहले से even/odd हो तो वही रहता है: <code>=ODD(137)</code> = 137। Even/Odd <b>check</b> करना हो तो MOD लगाएँ (Section A)।"),
 ]))
 
 S.append(("C", "Text Functions — नाम, शब्द, अक्षर", "Text formulas में text हमेशा <b>\"double quotes\"</b> में लिखें। Spaces भी character गिने जाते हैं।", [
