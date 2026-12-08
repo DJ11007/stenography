@@ -10,7 +10,7 @@ import { seriesLine } from "@/lib/excel-series";
 import { flashFill } from "@/lib/excel-flash-fill";
 import { isStaleServerActionError } from "@/lib/pending-attempts";
 import { FormatCellsDialog, type FormatCellsResult, type FormatCellsTab } from "./format-cells-dialog";
-import { NUMBER_FORMAT_LABELS, PAPER_SIZES, toExcelDocumentV3, type ChartType, type ConditionalType, type ExcelDocument, type ExcelDocumentV2, type HeaderFooter, type SheetCell, type SheetSettings } from "@/lib/excel-document";
+import { NUMBER_FORMAT_LABELS, PAPER_SIZES, compactExcelCells, toExcelDocumentV3, type ChartType, type ConditionalType, type ExcelDocument, type ExcelDocumentV2, type HeaderFooter, type SheetCell, type SheetSettings } from "@/lib/excel-document";
 import {
   CONDITIONAL_STYLES, EMPTY_CELL, DEFAULT_FONT, DEFAULT_FONT_SIZE, MAX_COLS, MAX_ROWS, STYLE_KEYS, applyBorder, applyBorderLines, autoSumRange, borderCss, borderDiagonals, conditionalStyleAt, currentRegion, dataEdge, expandForMerges, lastUsedCell, nextInRange, formatCellValue, isBlankCell,
   mergeAt, mergeRanges, normalizeRect, parseEntry, parseRange, parseRef, previewHeaderText, rangeString, readBorderLines, recomputeFormulas, rectContains, rectRefs, refAt,
@@ -312,7 +312,8 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     lastCellCount.current = Object.keys(document.cells ?? {}).length;
     setStatus("Saving…");
     try {
-      const result = await (autosaveAction ?? autosaveExcelDocument)(attemptId, document);
+      // The student's own save leaves default-valued cell keys out (~4x smaller; see compactExcelCells).
+      const result = await (autosaveAction ?? autosaveExcelDocument)(attemptId, autosaveAction ? document : compactExcelCells(document));
       if (result.ok) clearUnsaved(); else keepUnsaved(document);
       setStatus(result.ok ? "Saved" : result.error);
     } catch (error) {
@@ -790,7 +791,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     setStatus("Submitting…"); setFinalSubmitting(true);
     const fail = (message: string) => { setStatus(message); setFinalSubmitting(false); submitting.current = false; if (!auto) setSubmitProblem(message); return false; };
     try {
-      const result = await (submitAction ?? submitExcelDocument)(attemptId, finalDocument);
+      const result = await (submitAction ?? submitExcelDocument)(attemptId, submitAction ? finalDocument : compactExcelCells(finalDocument));
       clearUnsaved();
       if (!result.ok) {
         if (/already submitted/i.test(result.error)) { submittedRef.current = true; setSubmitted(true); if (afterSubmit) afterSubmit(); else router.push(`/typing/excel-efficiency/results/${attemptId}`); return true; }

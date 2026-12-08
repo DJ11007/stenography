@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { validateExcelOperations } from "@/lib/excel-document";
+import { compactExcelCells, expandExcelCells, validateExcelOperations } from "@/lib/excel-document";
 
 export async function prepareExcelAttempt(form: FormData) {
   await requireStudent();
@@ -23,11 +23,22 @@ export async function prepareExcelAttempt(form: FormData) {
 // during a live attempt; requireStudent()'s extra auth.getUser() + profiles lookup added real
 // latency and could false-positive redirect a mid-exam student to /login on a transient hiccup.
 // The RPC already enforces ownership and role via auth.uid()/is_active_word_efficiency_student().
+// The workspace sends cells with their default-valued keys left out (compactExcelCells, lib/excel-document.ts): they
+// are filled back in to check the sheet here, and the database fills them in again before storing it. If the
+// database does not have that step yet (migration 202612082200 not applied), it refuses the cells as "Invalid cell
+// fields": then the full sheet is sent again, so a save never fails because of the order of the deploy.
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+async function sendSheet(supabase: ServerSupabase, fn: string, attemptId: string, safeDocument: unknown) {
+  const first = await supabase.rpc(fn, { p_attempt_id: attemptId, p_document: compactExcelCells(safeDocument) });
+  if (first.error && /Invalid cell fields/i.test(first.error.message)) return supabase.rpc(fn, { p_attempt_id: attemptId, p_document: safeDocument });
+  return first;
+}
+
 export async function autosaveExcelDocument(attemptId: string, document: unknown): Promise<{ ok: boolean; error: string }> {
   try {
-    const safeDocument = validateExcelOperations(document);
+    const safeDocument = validateExcelOperations(expandExcelCells(document));
     const supabase = await createClient();
-    const { error } = await supabase.rpc("autosave_excel_efficiency_document", { p_attempt_id: attemptId, p_document: safeDocument });
+    const { error } = await sendSheet(supabase, "autosave_excel_efficiency_document", attemptId, safeDocument);
     if (error) return { ok: false, error: process.env.NODE_ENV === "development" ? `Autosave failed: ${error.message}` : "Autosave failed." };
     return { ok: true, error: "" };
   } catch (error) {
@@ -37,9 +48,9 @@ export async function autosaveExcelDocument(attemptId: string, document: unknown
 
 export async function submitExcelDocument(attemptId: string, document: unknown): Promise<{ ok: boolean; error: string }> {
   try {
-    const safeDocument = validateExcelOperations(document);
+    const safeDocument = validateExcelOperations(expandExcelCells(document));
     const supabase = await createClient();
-    const { error } = await supabase.rpc("submit_excel_efficiency_document", { p_attempt_id: attemptId, p_document: safeDocument });
+    const { error } = await sendSheet(supabase, "submit_excel_efficiency_document", attemptId, safeDocument);
     if (error) return { ok: false, error: process.env.NODE_ENV === "development" ? `Submission failed: ${error.message}` : "Submission failed." };
     return { ok: true, error: "" };
   } catch (error) {

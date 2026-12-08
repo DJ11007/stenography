@@ -237,6 +237,28 @@ export function validateExcelDocument(value: unknown) {
   return value;
 }
 
+// Smaller saves (8 Dec 2026): every cell carries all 10 CELL_FIELDS, mostly at their defaults (~330 KB per autosave
+// on a 100-row paper). The workspace sends cells with default-valued keys left out (~4x smaller); the server action
+// fills them back in to check the sheet, and the database does the same before storing (migration
+// 202612082200_excel_compact_saves), so stored sheets and marking are unchanged.
+const CELL_DEFAULTS: Record<string, unknown> = { value: null, formula: null, bold: false, italic: false, underline: false, fontColor: null, fillColor: null, border: null, numberFormat: "General", align: null };
+const mapCells = (value: unknown, each: (cell: JsonObject) => JsonObject) => {
+  if (!object(value) || !object(value.cells)) return value;
+  const cells: JsonObject = {};
+  for (const [ref, cell] of Object.entries(value.cells)) cells[ref] = object(cell) ? each(cell) : cell;
+  return { ...value, cells };
+};
+export function compactExcelCells<T>(document: T): T {
+  return mapCells(document, (cell) => {
+    const out: JsonObject = {};
+    for (const [key, item] of Object.entries(cell)) if (!(key in CELL_DEFAULTS) || CELL_DEFAULTS[key] !== item) out[key] = item;
+    return out;
+  }) as T;
+}
+export function expandExcelCells<T>(document: T): T {
+  return mapCells(document, (cell) => ({ ...CELL_DEFAULTS, ...cell })) as T;
+}
+
 // The operation list is only a history of commands used. An unknown name in it is dropped rather than refused: a
 // command the workspace records but this list has not caught up with must never stop a student's save or submission.
 export function validateExcelOperations(value: unknown) {
