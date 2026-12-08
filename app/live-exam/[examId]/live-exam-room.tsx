@@ -79,15 +79,23 @@ export function LiveExamRoom({ initial, instructions, candidate, preview, practi
     const { data } = await supabase.rpc("live_exam_state", { p_exam_id: initial.id });
     if (data) { const next = data as LiveExamState; offset.current = Date.parse(next.serverNow) - Date.now(); setServerOffset(offset.current); setState(next); }
   }, [initial.id]);
+  // The parts start and end on this screen's own clock (server time + offset); the server is asked again only to catch
+  // a changed exam or a drifting PC clock. With many students at once (a lab batch, 1000+ students) every room asking
+  // at the same moment overloaded the database (Live Exam 23, 8 Dec 2026), so each room asks every 60-75 s, and after a
+  // part starts or ends it waits a random 3-20 s before asking, spreading the rooms out.
   useEffect(() => {
     const tick = window.setInterval(() => setNow(Date.now() + offset.current), 250);
-    const poll = window.setInterval(() => { void refresh(); }, 30000);
+    const poll = window.setInterval(() => { void refresh(); }, 60000 + Math.floor(Math.random() * 15000));
     return () => { window.clearInterval(tick); window.clearInterval(poll); };
   }, [refresh]);
   const phase = useMemo(() => phaseAt(now, state), [now, state]);
-  // Ask the server again as each part starts or ends, so a changed exam or a slow PC clock is caught at once.
   const lastKind = useRef(phase.kind);
-  useEffect(() => { if (lastKind.current !== phase.kind) { lastKind.current = phase.kind; void refresh(); } }, [phase.kind, refresh]);
+  useEffect(() => {
+    if (lastKind.current === phase.kind) return;
+    lastKind.current = phase.kind;
+    const later = window.setTimeout(() => { void refresh(); }, 3000 + Math.floor(Math.random() * 17000));
+    return () => window.clearTimeout(later);
+  }, [phase.kind, refresh]);
 
   // Per-student-window exams: records this student's start (the server keeps the first one, so calling it again is
   // harmless). Called from the browser, not through a server action (a page loaded before a deploy can no longer call
@@ -156,11 +164,13 @@ export function LiveExamRoom({ initial, instructions, candidate, preview, practi
   const [paneHidden, setPaneHidden] = useState(false);
   const activeId = active?.id ?? null;
   useEffect(() => { setPaneHidden(activeId !== null); }, [activeId]);
-  // A typing part's passage and font are fetched 12 seconds before it starts (the server allows 20), and shown at the
-  // start second, so the part no longer opens 7 to 10 seconds late.
+  // A typing part's passage and font are fetched shortly before it starts (the server allows 20 s), and shown at the
+  // start second, so the part no longer opens 7 to 10 seconds late. Each room picks its own moment 7-16 s ahead, so a
+  // batch starting together does not ask the server in the same second.
   const [preloaded, setPreloaded] = useState<Record<string, LiveTypingSection>>({});
+  const [preloadLead] = useState(() => 7000 + Math.floor(Math.random() * 9000));
   const upcoming = !loggedIn ? null : phase.kind === "waiting" ? state.sections[0] ?? null : phase.kind === "gap" ? phase.next : null;
-  const soon = upcoming && upcoming.kind === "typing" && phase.kind !== "finished" && phase.kind !== "section" && phase.until - now <= 12000 ? upcoming : null;
+  const soon = upcoming && upcoming.kind === "typing" && phase.kind !== "finished" && phase.kind !== "section" && phase.until - now <= preloadLead ? upcoming : null;
   useEffect(() => {
     if (!soon) return;
     void loadLiveExamTypingSection(soon.id).then((result) => {

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { patternById, sectionInstructions } from "@/lib/live-exam";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { createClient } from "@/lib/supabase/server";
+import { handInOverdueLiveEfficiency } from "@/lib/live-exam-hand-in";
 import { LiveExamRoom, type LiveExamState } from "./live-exam-room";
 import { CopyGuard } from "@/app/typing/_components/copy-guard";
 import { TypingStudentProvider } from "@/app/typing/_components/typing-student-provider";
@@ -19,8 +20,9 @@ export default async function LiveExamPage({ params }: { params: Promise<{ examI
   const { data: profile } = await supabase.from("profiles").select("role, full_name, is_active, approved").eq("id", user.id).maybeSingle();
   const preview = profile?.role === "admin";
   if (!preview && (profile?.role !== "student" || profile.is_active === false || profile.approved === false)) redirect("/login");
-  // Word / Excel parts whose time is over are handed in from their last autosave first (migration 202612061400).
-  await supabase.rpc("hand_in_overdue_live_efficiency", { p_exam_id: examId });
+  // Word / Excel parts whose time is over are handed in from their last autosave first (migration 202612061400),
+  // at most every 30 s per exam (lib/live-exam-hand-in.ts).
+  await handInOverdueLiveEfficiency(supabase, examId);
   const { data: state, error } = await supabase.rpc("live_exam_state", { p_exam_id: examId });
   if (error || !state) notFound();
   const exam = state as LiveExamState;

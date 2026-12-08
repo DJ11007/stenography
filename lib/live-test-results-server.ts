@@ -1,4 +1,5 @@
 import { createClient } from "./supabase/server";
+import { handInOverdueLiveEfficiency } from "./live-exam-hand-in";
 
 // A PostgrestError extends Error, and Error instances lose their own
 // properties (message/code/details/hint) when Next.js forwards a server
@@ -108,7 +109,7 @@ export async function getLiveExamResults(test: string | null): Promise<LiveExamR
   const supabase = await createClient();
   // Word / Excel parts of the last 3 days' exams whose time is over are handed in from their last autosave first
   // (migration 202612061400). Only here, not on the home page lists, to keep it to result-sheet views.
-  await supabase.rpc("hand_in_overdue_live_efficiency", { p_exam_id: null });
+  await handInOverdueLiveEfficiency(supabase, null);
   const { data, error } = await supabase.rpc("public_live_exam_results", { p_test: test });
   if (error) { logRpcFailure("Live exam results listing failed", error); return []; }
   return (data ?? []) as LiveExamResultRow[];
