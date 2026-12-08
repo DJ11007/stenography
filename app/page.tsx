@@ -18,10 +18,8 @@ import { BASE_OPEN_GRAPH, HOME_FAQS, SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE_
 import { ALL_EXAMS, examsByGroup } from "@/lib/seo-exams";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getApprovedFeedback, getPublishedOfficialWebsites, getPublishedVacancies } from "@/lib/homepage-content-server";
-import { getPublishedLiveResults, getLiveTestTopRankersAllPeriods, getUpcomingLiveExams, getLiveExamTopRankers } from "@/lib/live-test-results-server";
+import { getHomePublicData } from "@/lib/home-public-cache";
 import { LiveExamHomeSection } from "./_components/live-exam-home-section";
-import { getSiteStats } from "@/lib/site-stats-server";
 
 const COURSES = [
   {
@@ -113,17 +111,10 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const supabase = await createClient();
-  const [liveResults, topRankersEnglish, topRankersHindi, vacancies, feedback, officialWebsites, user, upcomingLiveExams, liveExamRankers, siteStats] = await Promise.all([
-    getPublishedLiveResults(20),
-    getLiveTestTopRankersAllPeriods("English"),
-    getLiveTestTopRankersAllPeriods("Hindi"),
-    getPublishedVacancies(),
-    getApprovedFeedback(6),
-    getPublishedOfficialWebsites(),
+  // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
+  const [{ liveResults, topRankersEnglish, topRankersHindi, vacancies, feedback, officialWebsites, upcomingLiveExams, liveExamRankers, siteStats }, user] = await Promise.all([
+    getHomePublicData(),
     getCurrentUser(),
-    getUpcomingLiveExams(100),
-    getLiveExamTopRankers(10),
-    getSiteStats(),
   ]);
 
   // Personalized "my latest result" cards, in the requested Typing ->
