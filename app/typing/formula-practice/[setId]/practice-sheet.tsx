@@ -6,6 +6,7 @@ import { RichSheetEditor, type ExcelDocument } from "@/app/typing/excel-efficien
 import { ConfirmDialog, FullscreenButton } from "@/components/efficiency/exam-chrome";
 import { checkPracticeSet, formulaParts, mistakeTip, modelValues, type PracticeSetKind, type SetCheck, type SetQuestion } from "@/lib/formula-practice-set-check";
 import type { SheetCells } from "@/lib/excel-formula";
+import { guideFor, guidePage, type GuideEntry } from "@/lib/formula-guide";
 import { saveFormulaPracticeSet } from "../actions";
 
 // Formula Practice on the full Excel screen (the Excel Efficiency workspace): the student works on the sheet as in
@@ -69,6 +70,26 @@ const Clock = memo(function Clock({ startedAt, limitSeconds, stoppedAt, onExpire
   return <span className={`flex-none rounded-md px-2 py-1 font-mono text-xs font-black text-white ${left !== null && left < 120 && stoppedAt == null ? "bg-rose-600" : "bg-slate-900"}`}>⏱ {clock(left ?? elapsed)}</span>;
 });
 
+/** 📖 Description: the booklet card's meaning (हिंदी + English), when to use it, its syntax and "समझिए — ऐसा क्यों?".
+ *  The text is the project's own (lib/formula-guide.ts), with simple <b> <code> <sup> markup as in the booklet. */
+function GuidePanel({ entries }: { entries: GuideEntry[] }) {
+  return (
+    <div className="mt-1 space-y-2 rounded-md border border-violet-200 bg-violet-50/60 px-2.5 py-2 text-[13px] leading-snug text-slate-800">
+      {entries.map((entry) => (
+        <div key={entry.key} className="[&_code]:rounded [&_code]:bg-white [&_code]:px-1 [&_code]:font-mono [&_code]:text-[12px] [&_code]:text-indigo-900">
+          <p className="font-black text-violet-900">{entry.card}{guidePage(entry) ? <span className="ml-2 text-xs font-bold text-violet-700">Booklet page {guidePage(entry)}</span> : null}</p>
+          <p className="mt-0.5">{entry.hi}</p>
+          <p className="mt-0.5 text-slate-600"><b>English:</b> {entry.en}</p>
+          <p className="mt-0.5 rounded bg-emerald-50 px-1.5 py-0.5"><b>कब use करें:</b> <span dangerouslySetInnerHTML={{ __html: entry.use }} /></p>
+          <p className="mt-1 inline-block rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[12px] text-indigo-100">{entry.syntax}</p>
+          <p className="mt-1 font-black text-violet-800">समझिए — ऐसा क्यों?</p>
+          <ul className="ml-4 list-disc space-y-0.5">{entry.why.map((line, i) => <li key={i} dangerouslySetInnerHTML={{ __html: line }} />)}</ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function PracticeSheet({ set, seed, test, initialSolved, canSave, userKey, next }: { set: SetProps; seed: number; test?: { minutes: number; marks: number }; initialSolved: string[]; canSave: boolean; userKey: string; next?: { id: string; title: string } }) {
   const router = useRouter();
   const questions = set.questions;
@@ -87,6 +108,7 @@ export function PracticeSheet({ set, seed, test, initialSolved, canSave, userKey
   const [tries, setTries] = useState<Record<string, number>>({});
   const [hintOpen, setHintOpen] = useState(false);
   const [answerOpen, setAnswerOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [saveNote, setSaveNote] = useState("");
   const [dialog, setDialog] = useState<"reset" | "new" | "submit" | null>(null);
@@ -155,11 +177,14 @@ export function PracticeSheet({ set, seed, test, initialSolved, canSave, userKey
   const question = questions[current];
   const result = shownResults[question.id];
   const live = !test || Boolean(finished); // feedback, hints and answers: practice, or after the test
-  const wrongTries = tries[question.id] ?? 0;
-  const go = useCallback((index: number) => { setCurrent(index); setHintOpen(false); setAnswerOpen(false); }, []);
+  const go = useCallback((index: number) => { setCurrent(index); setHintOpen(false); setAnswerOpen(false); setAboutOpen(false); }, []);
   const solvedCount = questions.filter((q) => solved.has(q.id)).length;
   const allDone = !test && questions.every((q) => solved.has(q.id));
   const tip = live && result ? mistakeTip(result, question) : null;
+  // The booklet's explanation of the formulas this question uses (lib/formula-guide.ts, the same text as the booklet),
+  // and the booklet page: the question's own card on booklet sets, the first card it needs on exam-style sheets.
+  const guide = useMemo(() => guideFor(question.answer, { uses: question.uses, mustContain: question.mustContain, section: exam ? undefined : set.id }).slice(0, 3), [question, exam, set.id]);
+  const bookletPage = question.page ?? (guide[0] ? guidePage(guide[0]) : undefined);
   const marks = useMemo(() => ({ target: question.range, bad: live && result && !result.ok && !isEmpty(result) ? result.ref : null }), [question.range, live, result]);
 
   const panel = (
@@ -202,7 +227,8 @@ export function PracticeSheet({ set, seed, test, initialSolved, canSave, userKey
           )}
           <p><span className="font-black text-blue-800">Q{current + 1}.</span> {question.prompt}{" "}
             <span className="whitespace-nowrap rounded bg-amber-50 px-1.5 text-xs font-black text-amber-800">{question.range.includes(":") ? `Fill ${question.range}` : `Cell ${question.range}`}</span>
-            {test && <span className="ml-1 whitespace-nowrap rounded bg-slate-100 px-1.5 text-xs font-black text-slate-600">{Math.round(marksEach * 100) / 100} marks</span>}</p>
+            {test && <span className="ml-1 whitespace-nowrap rounded bg-slate-100 px-1.5 text-xs font-black text-slate-600">{Math.round(marksEach * 100) / 100} marks</span>}
+            {live && bookletPage && <span className="ml-1 whitespace-nowrap rounded bg-violet-50 px-1.5 text-xs font-black text-violet-800" title="Samradhi Excel Formula Sheet (booklet) का page">📖 Booklet p. {bookletPage}{exam ? "" : ` · Set ${set.id} Q${current + 1}`}</span>}</p>
           {live && result && (
             <p role="status" className={`mt-1 rounded-md px-2 py-1 text-[13px] font-bold ${result.ok ? "bg-emerald-50 text-emerald-800" : isEmpty(result) ? "bg-slate-50 text-slate-600" : "bg-rose-50 text-rose-800"}`}>
               {feedback(result, question)}
@@ -214,16 +240,18 @@ export function PracticeSheet({ set, seed, test, initialSolved, canSave, userKey
           {live && result?.ok && formulaParts(question).length > 0 && <p className="mt-1 text-xs font-semibold text-slate-600">इस formula में: {formulaParts(question).join(" · ")}</p>}
           {!test && !result && solved.has(question.id) && <p className="mt-1 rounded-md bg-emerald-50 px-2 py-1 text-[13px] font-bold text-emerald-800">✔ यह सवाल पहले हल हो चुका है।</p>}
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            {live && guide.length > 0 && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setAboutOpen((v) => !v)} aria-expanded={aboutOpen}
+              className="rounded-md border border-violet-300 bg-violet-50 px-2 py-0.5 text-xs font-black text-violet-900 hover:bg-violet-100">📖 {aboutOpen ? "Hide description" : "Description"}</button>}
             {live && question.hint && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setHintOpen((v) => !v)} className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-900 hover:bg-amber-100">💡 Hint</button>}
-            {live && <button type="button" onMouseDown={(e) => e.preventDefault()} disabled={!test && wrongTries < 2 && !solved.has(question.id)} onClick={() => setAnswerOpen(true)}
-              title={!test && wrongTries < 2 && !solved.has(question.id) ? "2 बार Check करने के बाद answer दिखेगा" : undefined}
-              className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Show answer</button>}
+            {live && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setAnswerOpen((v) => !v)} aria-expanded={answerOpen}
+              className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-black text-slate-700 hover:bg-slate-50">{answerOpen ? "Hide answer" : "Show answer"}</button>}
             <button type="button" onMouseDown={(e) => e.preventDefault()} disabled={current === 0} onClick={() => go(current - 1)} className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-40">← Prev</button>
             <button type="button" onMouseDown={(e) => e.preventDefault()} disabled={current === questions.length - 1} onClick={() => go(current + 1)} className="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-black text-white hover:bg-slate-800 disabled:opacity-40">Next →</button>
             {test && !finished && <span className="text-xs font-semibold text-slate-500">Test: hints और answers आख़िर में दिखेंगे। समय ख़त्म होने पर test अपने-आप submit होगा।</span>}
             {saveNote && !result?.ok && <span className="text-xs font-semibold text-slate-500">{saveNote}</span>}
           </div>
           {hintOpen && live && question.hint && <p className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[13px] font-bold text-amber-900">💡 {question.uses.length ? <>Function: <b>{question.uses.join(", ")}</b>. </> : null}{question.hint}</p>}
+          {aboutOpen && live && <GuidePanel entries={guide} />}
           {answerOpen && live && <p className="mt-1 rounded-md bg-slate-900 px-2 py-1 font-mono text-[13px] text-white">{question.range.split(":")[0]}: {question.answer}{question.range.includes(":") ? `  → फिर ${question.range} तक fill करें` : ""}</p>}
           {allDone && (
             <p className="mt-1 rounded-md bg-emerald-100 px-2 py-1 text-[13px] font-black text-emerald-900">🎉 यह set पूरा हो गया!{exam ? " अब New sheet पर दोबारा करें, या Test mode में समय के साथ।" : ""}

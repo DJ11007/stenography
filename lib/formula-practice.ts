@@ -4,9 +4,11 @@
 // Kept out of client components: the page passes the questions only to students who have Efficiency access.
 import { evaluateFormula } from "./excel-formula.ts";
 import { answerCell, functionsIn, sampleCells, serial, type PracticeQuestion, type PracticeSection } from "./formula-practice-check.ts";
+import { guideFor, guidePage, sectionPage } from "./formula-guide.ts";
 export * from "./formula-practice-check.ts";
 
-export const PRACTICE_SECTIONS: PracticeSection[] = [
+// Pages come from the last booklet build (lib/formula-booklet-pages.ts); the numbers here are only the fallback.
+const SECTIONS: PracticeSection[] = [
   { id: "A", title: "Arithmetic — जोड़, घटाना, गुणा, भाग", page: 4 },
   { id: "B", title: "Rounding — दशमलव ठीक करना", page: 6 },
   { id: "C", title: "Text — नाम, शब्द, अक्षर", page: 7 },
@@ -17,8 +19,12 @@ export const PRACTICE_SECTIONS: PracticeSection[] = [
   { id: "H", title: "Maths — SUMPRODUCT, GCD, FACT", page: 14 },
   { id: "I", title: "Lookup — VLOOKUP, HLOOKUP, INDEX + MATCH", page: 15 },
   { id: "J", title: "Exam Combos — formulas मिलाकर", page: 16 },
-  { id: "M", title: "Practice Test — 16 questions (timer)", page: 18, timed: true, intro: "Booklet के page 18 वाले 16 सवाल, एक के बाद एक। Timer चलता रहेगा — exam की तरह जल्दी और सही लिखने की practice।" },
+  { id: "M", title: "Practice Test — 16 questions (timer)", page: 18, timed: true, intro: "Booklet के page {page} वाले 16 सवाल, एक के बाद एक। Timer चलता रहेगा — exam की तरह जल्दी और सही लिखने की practice।" },
 ];
+export const PRACTICE_SECTIONS: PracticeSection[] = SECTIONS.map((section) => {
+  const page = sectionPage(section.id) ?? section.page;
+  return { ...section, page, intro: section.intro?.replace("{page}", String(page)) };
+});
 
 // `id` is set only on questions added after the booklet's first edition: progress is saved by id, so the original
 // questions keep their old numbering (A1, A2 …) and a new one placed between them gets the next free id.
@@ -264,7 +270,15 @@ const RAW: Record<string, Q[]> = {
 };
 
 export const PRACTICE_QUESTIONS: PracticeQuestion[] = Object.entries(RAW).flatMap(([section, list]) =>
-  { let next = 0; return list.map((q) => ({ ...q, id: q.id ?? `${section}${++next}`, section, cell: q.cell ?? answerCell(q.answer), uses: q.uses ?? functionsIn(q.answer) })); },
+  { let next = 0; return list.map((q) => {
+    const uses = q.uses ?? functionsIn(q.answer);
+    // The booklet card that teaches it: the card of this section first (A18 =IF(MOD(..)) is on the MOD card). The
+    // combos (J) and the practice test (M) point to their own pages.
+    const card = guideFor(q.answer, { uses, mustContain: q.mustContain, section })[0];
+    const own = card && card.section === section ? card : undefined;
+    const page = (own && guidePage(own)) ?? sectionPage(section) ?? q.page;
+    return { ...q, id: q.id ?? `${section}${++next}`, section, cell: q.cell ?? answerCell(q.answer), uses, page, card: own?.key };
+  }); },
 );
 
 /** The booklet's own answer, worked out by the engine (the self-test checks it equals `expected`). */

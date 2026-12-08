@@ -15,6 +15,7 @@ export type PracticeQuestion = {
   format?: PracticeFormat;
   hint?: string;
   page: number; // booklet page
+  card?: string; // the booklet card that teaches it (lib/formula-guide.ts key)
 };
 export type PracticeSection = { id: string; title: string; page: number; intro?: string; timed?: boolean };
 

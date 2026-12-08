@@ -61,3 +61,16 @@ table { border-collapse: collapse; width: 100%; }
 .list th { background: #e0e7ff; color: #1e1b4b; }
 .list tr { break-inside: avoid; }
 .pq { font-size: 10.5pt; line-height: 1.9; }
+/* Formula guide (8 Dec 2026): full-width cards, meaning on the left, "समझिए" on the right. */
+.cards { grid-template-columns: 1fr; }
+.cbody { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; }
+.en { margin: 2px 0; font-size: 8.9pt; color: #334155; }
+.use { margin: 2px 0 4px; font-size: 8.9pt; background: #ecfdf5; border-radius: 6px; padding: 2px 6px; }
+.why { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 5px 8px; font-size: 8.8pt; align-self: start; }
+.why > b { color: #5b21b6; }
+.why ul { margin: 3px 0 0; padding-left: 15px; }
+.why li { margin: 2px 0; }
+.why sup { font-size: 0.7em; }
+.pq-tag { display: inline-block; margin-left: 4px; font-size: 7.2pt; font-weight: 800; color: #1d4ed8; background: #dbeafe; border-radius: 4px; padding: 0 4px; vertical-align: middle; }
+.cpq { margin: 5px 0 0; font-size: 8.3pt; color: #1e3a8a; border-top: 1px dashed #c7d2fe; padding-top: 3px; }
+.mk { position: absolute; font-size: 1px; color: #fff; }

@@ -180,7 +180,7 @@ function bookletSet(sectionId: string): PracticeSet {
   head(b, "J1", "Question", LABEL_FILL); head(b, "K1", "Answer", ANSWER_FILL);
   const questions: SetQuestion[] = list.map((q, i) => {
     put(b, `J${i + 2}`, `Q${i + 1}`, { bold: true, align: "center" });
-    return { id: q.id, prompt: q.prompt, hint: q.hint ?? `Booklet page ${q.page} पर इसी function का example देखें।`, range: `K${i + 2}`, answer: q.answer, uses: q.uses, mustContain: q.mustContain, label: `Q${i + 1}` };
+    return { id: q.id, prompt: q.prompt, hint: q.hint ?? `Booklet page ${q.page} पर इसी function का example देखें।`, range: `K${i + 2}`, answer: q.answer, uses: q.uses, mustContain: q.mustContain, label: `Q${i + 1}`, page: q.page, card: q.card };
   });
   const intro = section.intro ?? `Booklet के "${section.title}" वाले सवाल, उसी sample sheet पर, असली Excel screen में। हर सवाल का answer column K में उसकी row पर लिखें (Q1 → K2, Q2 → K3 …)।`;
   return { id: section.id, title: section.title, kind: "booklet", intro, timed: section.timed, page: section.page, questionIds: questions.map((q) => q.id), questions, document: toDocument(b, Math.max(9, list.length + 1), 11, "Sample") };

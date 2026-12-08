@@ -15,6 +15,8 @@ export type SetQuestion = {
   uses: string[]; // functions the formula must use
   mustContain?: string[]; // operators the question is about (^ % &)
   label?: string; // the question's label cell text, shown in the sheet (booklet sets)
+  page?: number; // booklet page (booklet sets)
+  card?: string; // the booklet card that teaches it (booklet sets; lib/formula-guide.ts key)
 };
 export type PracticeSetKind = "booklet" | "exam";
 export type PracticeSetSummary = { id: string; title: string; kind: PracticeSetKind; intro: string; timed?: boolean; page?: number; questionIds: string[] };

@@ -71,3 +71,23 @@ test("first-edition question ids keep their questions", () => {
   };
   for (const [id, answer] of Object.entries(fixed)) assert.equal(answers.get(id), answer, id);
 });
+
+// Formula guide (8 Dec 2026): every A–I question points to a booklet card of its own section, with the card's page;
+// every guide card is printed in the booklet (pages.py fails otherwise) and has its meaning in both languages.
+test("every booklet question links to its booklet card and page", async () => {
+  const { FORMULA_GUIDE, guidePage, guideFor } = await import("../lib/formula-guide.ts");
+  const keys = new Set();
+  for (const entry of FORMULA_GUIDE) {
+    assert.ok(!keys.has(entry.key), `duplicate key ${entry.key}`); keys.add(entry.key);
+    assert.ok(entry.en && entry.hi && entry.use && entry.why.length, `${entry.key} needs en, hi, use and why`);
+    assert.ok(guidePage(entry), `${entry.key} has no booklet page: run docs/excel-booklet/pages.py`);
+  }
+  for (const q of PRACTICE_QUESTIONS.filter((item) => !"JM".includes(item.section))) {
+    const card = FORMULA_GUIDE.find((entry) => entry.key === q.card);
+    assert.ok(card && card.section === q.section, `${q.id} ${q.answer} has no card in section ${q.section}`);
+    assert.equal(q.page, guidePage(card), `${q.id} page`);
+  }
+  assert.equal(guideFor("=27^(1/3)")[0].key, "power-root");
+  assert.equal(guideFor("=IF(G2>=160,\"A\",IF(G2>=120,\"B\",\"C\"))")[0].key, "nested-if");
+  assert.equal(PRACTICE_SECTIONS.find((s) => s.id === "M").intro.includes(`page ${PRACTICE_SECTIONS.find((s) => s.id === "M").page}`), true);
+});

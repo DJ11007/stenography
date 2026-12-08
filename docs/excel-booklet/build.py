@@ -1,7 +1,19 @@
 # Builds the Samradhi Classes Excel Formula Sheet (HTML -> PDF with Chrome/Edge headless, for proper Hindi shaping).
-import html, sys
+import html, json, re, sys
 
 E = html.escape
+
+# The formula guide (lib/formula-guide.ts) and the Formula Practice questions, exported by export-guide.mjs.
+GUIDE = json.load(open("guide.json", encoding="utf-8"))
+BY_CARD = {g["card"]: g for g in GUIDE["guide"]}
+QUESTIONS = GUIDE["questions"]
+norm = lambda f: re.sub(r"\s+", "", f).upper()
+ANSWERS = {}
+for q in QUESTIONS: ANSWERS.setdefault(norm(q["answer"]), []).append(f'{q["set"]}·Q{q["n"]}')
+def practice_tags(formula):
+    tags = ANSWERS.get(norm(formula), [])
+    return "".join(f'<span class="pq-tag">{t}</span>' for t in tags)
+used_cards = set()
 
 # ---------- sample sheet used by every example ----------
 HEAD = ["Roll No", "Name", "Gender", "City", "Hindi", "English", "Total", "DOB"]
@@ -28,13 +40,23 @@ def sample_table(small=False):
 # ---------- cards ----------
 # (name, tag, kaam, syntax, examples[(formula, result)], tip)   tag: "exam" | "new" | ""
 def card(name, tag, kaam, syntax, examples, tip=""):
+    g = BY_CARD.get(name)
+    assert g, f"no guide entry for card {name!r}"
+    used_cards.add(g["key"])
     ok = '<span class="badge ok">✔ Excel 2013+</span>'
     badge = '<span class="badges">' + {"exam": '<span class="badge exam">★ Exam favourite</span> ' + ok, "new": '<span class="badge new">✗ 2013 में नहीं (2016+)</span>', "": ok}[tag] + '</span>'
-    ex = "".join(f"<tr><td><code>{E(f)}</code></td><td class='res'>{r}</td></tr>" for f, r in examples)
+    ex = "".join(f"<tr><td><code>{E(f)}</code></td><td class='res'>{r}{practice_tags(f)}</td></tr>" for f, r in examples)
     t = f'<p class="tip"><b>ध्यान दें:</b> {tip}</p>' if tip else ""
-    return f'''<div class="card"><div class="ch"><span class="fn">{E(name)}</span>{badge}</div>
-<p class="kaam">{kaam}</p><p class="syn"><code>{E(syntax)}</code></p>
-<table class="ex"><tr><th>Formula</th><th>Result</th></tr>{ex}</table>{t}</div>'''
+    sets = {}
+    for q in QUESTIONS:
+        if q["card"] == g["key"]: sets.setdefault(q["set"], []).append(f'Q{q["n"]}')
+    practice = ('<p class="cpq"><b>Formula Practice (sctyping.com):</b> ' + " · ".join(f'Set {k}: {", ".join(v)}' for k, v in sets.items()) + '</p>') if sets else ""
+    why = "".join(f"<li>{w}</li>" for w in g["why"])
+    return f'''<div class="card"><span class="mk">@@card:{g["key"]}@@</span><div class="ch"><span class="fn">{E(name)}</span>{badge}</div>
+<div class="cbody"><div class="cleft"><p class="kaam">{kaam}</p><p class="en"><b>English:</b> {E(g["en"])}</p><p class="use"><b>कब use करें:</b> {g["use"]}</p>
+<p class="syn"><code>{E(syntax)}</code></p>
+<table class="ex"><tr><th>Formula</th><th>Result</th></tr>{ex}</table>{t}</div>
+<div class="why"><b>समझिए — ऐसा क्यों?</b><ul>{why}</ul></div></div>{practice}</div>'''
 
 S = []  # sections: (id, title, intro_html, [cards])
 
@@ -286,13 +308,18 @@ out.append('''<section class="page"><h2>0. Formula की बुनियाद�
 <tr><td><code>A$1</code></td><td>Row fixed, column बदलेगा</td></tr>
 <tr><td><code>$A1</code></td><td>Column fixed, row बदलेगा</td></tr></table>
 <p class="note">उदाहरण: J1 में Maximum marks 200 है → percentage <code>=G2/$J$1</code> लिखकर नीचे copy करें। <b>F4</b> दबाकर $ लगता है।</p></div></div>
+<div class="box"><b>हर formula card कैसे पढ़ें</b><ul>
+<li><b>पहली line</b> = हिंदी में काम, <b>English</b> = वही बात English में, <b>कब use करें</b> = किस तरह के सवाल / काम में यह लगता है।</li>
+<li><b>समझिए — ऐसा क्यों?</b> = formula का हर हिस्सा क्यों लिखा जाता है (जैसे cube root में 1/3 क्यों, ROUND में 1 / 2 / 0 / −1 का मतलब, VLOOKUP में FALSE क्यों)।</li>
+<li>Example के आगे <span class="pq-tag">B·Q3</span> = यही सवाल sctyping.com की <b>Formula Practice</b> में Set B का Q3 है। Card के नीचे उस card के सब practice सवालों के numbers हैं।</li>
+<li>Formula Practice में हर सवाल पर <b>📖 Description</b> दबाकर यही समझ वहाँ भी पढ़ सकते हैं, और वहाँ लिखा page number इस किताब का page है।</li></ul></div>
 <h3>हमारी Sample Sheet (इस पूरी किताब के examples इसी पर हैं)</h3>
 <p class="note">Excel में A1 से यही data टाइप करें (H column में dates dd-mm-yyyy)। B4 में जान-बूझकर फ़ालतू spaces हैं (TRIM के लिए), और B2 small letters में है (PROPER के लिए)।</p>'''
            + sample_table() +
            '<p class="note">G column = <code>=E2+F2</code> (Hindi + English)। Column I खाली है।</p></section>')
 
 for sid, title, intro, cards in S:
-    out.append(f'<section class="sec"><h2>{sid}. {E(title)}</h2>' + (f'<div class="intro">{intro}</div>' if intro else "") + '<div class="cards">' + "".join(cards) + "</div></section>")
+    out.append(f'<section class="sec"><span class="mk">@@sec:{sid}@@</span><h2>{sid}. {E(title)}</h2>' + (f'<div class="intro">{intro}</div>' if intro else "") + '<div class="cards">' + "".join(cards) + "</div></section>")
 
 COMBOS = [
     ("Pass / Fail + Division", "=IF(AND(E2>=40,F2>=40),IF(G2>=120,\"First\",\"Second\"),\"Fail\")", "Pass होने पर ही division"),
@@ -306,14 +333,16 @@ COMBOS = [
     ("Rank के साथ topper का नाम", "=INDEX($B$2:$B$9,MATCH(LARGE($G$2:$G$9,1),$G$2:$G$9,0))", "Suresh Bairwa"),
     ("Jaipur की लड़कियों का औसत", "=AVERAGEIFS(G2:G9,C2:C9,\"F\",D2:D9,\"Jaipur\")", "127.5"),
 ]
-out.append('<section class="sec"><h2>J. Exam Combos — formulas मिलाकर</h2><table class="list"><tr><th>काम</th><th>Formula</th><th>Result / Note</th></tr>'
-           + "".join(f"<tr><td>{a}</td><td><code>{E(b)}</code></td><td>{c}</td></tr>" for a, b, c in COMBOS) + "</table>")
+out.append('<section class="sec"><span class="mk">@@sec:J@@</span><h2>J. Exam Combos — formulas मिलाकर</h2>'
+           '<p class="note">इन combos की practice: sctyping.com → Formula Practice → <b>Set J</b> (Q1–Q8)। जिस formula के आगे tag है (जैसे <span class="pq-tag">J·Q1</span>) वही सवाल वहाँ उसी number पर है।</p>'
+           '<table class="list"><tr><th>काम</th><th>Formula</th><th>Result / Note</th></tr>'
+           + "".join(f"<tr><td>{a}</td><td><code>{E(b)}</code></td><td>{c}{practice_tags(b)}</td></tr>" for a, b, c in COMBOS) + "</table>")
 out.append('<h2>K. Errors और उनका इलाज</h2><table class="list"><tr><th>Error</th><th>कब आता है</th><th>क्या करें</th></tr>'
            + "".join(f"<tr><td><code>{E(a)}</code></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in ERRORS) + "</table>")
 out.append('<h2>L. काम के Shortcuts</h2><table class="list"><tr><th>Keys</th><th>काम</th></tr>'
            + "".join(f"<tr><td><b>{E(a)}</b></td><td>{b}</td></tr>" for a, b in SHORTCUTS) + "</table></section>")
 
-out.append('<section class="page"><h2>M. Practice Questions (Sample Sheet पर)</h2><p class="note">पहले ख़ुद formula लिखें, फिर अगले page पर answer मिलाएँ। हर result Excel में check करें।</p>'
+out.append('<section class="page"><span class="mk">@@sec:M@@</span><h2>M. Practice Questions (Sample Sheet पर)</h2><p class="note">पहले ख़ुद formula लिखें, फिर अगले page पर answer मिलाएँ। हर result Excel में check करें। ये 16 सवाल sctyping.com → Formula Practice → <b>Set M</b> में इन्हीं numbers (Q1–Q16) पर timer के साथ हैं।</p>'
            + sample_table(small=True) + '<ol class="pq">' + "".join(f"<li>{q}</li>" for q, _, _ in PRACTICE) + "</ol></section>")
 out.append('<section class="page"><h2>Answer Key</h2><table class="list"><tr><th>#</th><th>Formula</th><th>Result</th></tr>'
            + "".join(f"<tr><td>{i}</td><td><code>{E(f)}</code></td><td>{r}</td></tr>" for i, (_, f, r) in enumerate(PRACTICE, 1)) + "</table>"
@@ -321,5 +350,7 @@ out.append('<section class="page"><h2>Answer Key</h2><table class="list"><tr><th
            'Internet के बिना practice के लिए <b>SCTyping app</b> (Windows)। <br>Samradhi Classes · Call / WhatsApp <b>70143 71324</b></div></section>')
 
 out.append("</body></html>")
+missing = [g["card"] for g in GUIDE["guide"] if g["key"] not in used_cards]
+assert not missing, f"guide entries with no card: {missing}"
 open("excel-formula-sheet.html", "w", encoding="utf-8").write("\n".join(out))
 print("ok")
