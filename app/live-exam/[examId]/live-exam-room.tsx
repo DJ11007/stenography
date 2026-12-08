@@ -95,13 +95,22 @@ export function LiveExamRoom({ initial, instructions, candidate, preview, practi
   const recordStart = useCallback(async () => {
     if (!initial.availableUntil || preview) return true;
     const supabase = createClient();
+    // The server ignores a start sent without the student's session (it returns no error), so the start is read back
+    // and sent again until it is really there (Nisha, Live Exam 23, 8 Dec 2026: the call right after the exam login
+    // went out without the session, no start was saved, and the room said "You did not appear").
+    const examOpen = () => { const at = Date.now() + offset.current; return at >= Date.parse(initial.startsAt) && at <= Date.parse(initial.availableUntil!); };
     for (let attempt = 0; attempt < NETWORK_RETRIES; attempt++) {
+      await supabase.auth.getSession();
       const { error } = await supabase.rpc("start_live_exam_attempt", { p_exam_id: initial.id });
-      if (!error) return true;
+      if (!error) {
+        if (!examOpen()) return true;
+        const { data: saved } = await supabase.from("live_exam_student_starts").select("started_at").eq("exam_id", initial.id).maybeSingle();
+        if (saved) return true;
+      }
       await new Promise((resolve) => window.setTimeout(resolve, NETWORK_RETRY_MS));
     }
     return false;
-  }, [initial.id, initial.availableUntil, preview]);
+  }, [initial.id, initial.availableUntil, initial.startsAt, preview]);
 
   // The exam login is asked once per browser tab and STUDENT; reloading the page during the exam does not ask again.
   // The student's login ID is part of the key: on a shared lab PC the next student in the same tab must log in
@@ -114,7 +123,12 @@ export function LiveExamRoom({ initial, instructions, candidate, preview, practi
     try { remembered = sessionStorage.getItem(loginKey) === "1"; } catch { /* storage unavailable */ }
     if (!remembered) return;
     // Back after a reload: make sure the start is recorded, then open the room on the student's own timeline.
-    void recordStart().then(() => refresh()).finally(() => setLoggedIn(true));
+    // A start that still could not be saved goes back to the exam login (which says so), not to "You did not appear".
+    void recordStart().then(async (ok) => {
+      if (!ok) { try { sessionStorage.removeItem(loginKey); } catch { /* storage unavailable */ } return; }
+      await refresh();
+      setLoggedIn(true);
+    });
   }, [loginKey]); // eslint-disable-line react-hooks/exhaustive-deps -- once after mount
   const [fullScreen, setFullScreen] = useState(true);
   useEffect(() => { const onChange = () => setFullScreen(Boolean(document.fullscreenElement)); onChange(); document.addEventListener("fullscreenchange", onChange); return () => document.removeEventListener("fullscreenchange", onChange); }, []);
