@@ -29,6 +29,11 @@ ROWS = [
 ]
 assert all(r[4] + r[5] == r[6] for r in ROWS)
 
+# "चित्र से समझें" pictures, drawn from this same sheet (visuals.py); every one must be used by a card.
+import visuals
+VIS = visuals.make(HEAD, ROWS)
+used_vis = set()
+
 def sample_table(small=False):
     cols = "ABCDEFGH"
     h = f'<table class="sheet{" small" if small else ""}"><tr><th class="rn"></th>' + "".join(f"<th>{c}</th>" for c in cols) + "</tr>"
@@ -52,11 +57,13 @@ def card(name, tag, kaam, syntax, examples, tip=""):
         if q["card"] == g["key"]: sets.setdefault(q["set"], []).append(f'Q{q["n"]}')
     practice = ('<p class="cpq"><b>Formula Practice (sctyping.com):</b> ' + " · ".join(f'Set {k}: {", ".join(v)}' for k, v in sets.items()) + '</p>') if sets else ""
     why = "".join(f"<li>{w}</li>" for w in g["why"])
+    picture = VIS.get(name, "")
+    if picture: used_vis.add(name)
     return f'''<div class="card"><span class="mk">@@card:{g["key"]}@@</span><div class="ch"><span class="fn">{E(name)}</span>{badge}</div>
 <div class="cbody"><div class="cleft"><p class="kaam">{kaam}</p><p class="en"><b>English:</b> {E(g["en"])}</p><p class="use"><b>कब use करें:</b> {g["use"]}</p>
 <p class="syn"><code>{E(syntax)}</code></p>
 <table class="ex"><tr><th>Formula</th><th>Result</th></tr>{ex}</table>{t}</div>
-<div class="why"><b>समझिए — ऐसा क्यों?</b><ul>{why}</ul></div></div>{practice}</div>'''
+<div class="why"><b>समझिए — ऐसा क्यों?</b><ul>{why}</ul></div></div>{picture}{practice}</div>'''
 
 S = []  # sections: (id, title, intro_html, [cards])
 
@@ -307,7 +314,7 @@ out.append('''<section class="page"><h2>0. Formula की बुनियाद�
 <tr><td><code>$A$1</code></td><td>कुछ नहीं बदलेगा (absolute)</td></tr>
 <tr><td><code>A$1</code></td><td>Row fixed, column बदलेगा</td></tr>
 <tr><td><code>$A1</code></td><td>Column fixed, row बदलेगा</td></tr></table>
-<p class="note">उदाहरण: J1 में Maximum marks 200 है → percentage <code>=G2/$J$1</code> लिखकर नीचे copy करें। <b>F4</b> दबाकर $ लगता है।</p></div></div>
+<p class="note">उदाहरण: J1 में Maximum marks 200 है → percentage <code>=G2/$J$1</code> लिखकर नीचे copy करें। <b>F4</b> दबाकर $ लगता है।</p></div></div>''' + VIS["$"] + '''
 <div class="box"><b>हर formula card कैसे पढ़ें</b><ul>
 <li><b>पहली line</b> = हिंदी में काम, <b>English</b> = वही बात English में, <b>कब use करें</b> = किस तरह के सवाल / काम में यह लगता है।</li>
 <li><b>समझिए — ऐसा क्यों?</b> = formula का हर हिस्सा क्यों लिखा जाता है (जैसे cube root में 1/3 क्यों, ROUND में 1 / 2 / 0 / −1 का मतलब, VLOOKUP में FALSE क्यों)।</li>
@@ -352,5 +359,7 @@ out.append('<section class="page"><h2>Answer Key</h2><table class="list"><tr><th
 out.append("</body></html>")
 missing = [g["card"] for g in GUIDE["guide"] if g["key"] not in used_cards]
 assert not missing, f"guide entries with no card: {missing}"
+unused = set(VIS) - used_vis - {"$"}
+assert not unused, f"pictures with no card: {unused}"
 open("excel-formula-sheet.html", "w", encoding="utf-8").write("\n".join(out))
 print("ok")
