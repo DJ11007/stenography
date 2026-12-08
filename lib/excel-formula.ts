@@ -106,6 +106,14 @@ export const FUNCTION_LIBRARY: FunctionInfo[] = [
   { name: "WEEKDAY", category: "Date & Time", syntax: "WEEKDAY(serial_number,[return_type])", description: "Returns a number from 1 to 7 identifying the day of the week of a date." },
   { name: "EDATE", category: "Date & Time", syntax: "EDATE(start_date,months)", description: "Returns the serial number of the date that is the indicated number of months before or after the start date." },
   { name: "EOMONTH", category: "Date & Time", syntax: "EOMONTH(start_date,months)", description: "Returns the serial number of the last day of the month before or after a specified number of months." },
+  { name: "DATEVALUE", category: "Date & Time", syntax: "DATEVALUE(date_text)", description: "Converts a date in the form of text to a number that represents the date in Microsoft Excel date-time code." },
+  { name: "TIMEVALUE", category: "Date & Time", syntax: "TIMEVALUE(time_text)", description: "Converts a text time to an Excel serial number for a time, a number from 0 (12:00:00 AM) to 0.999988426 (11:59:59 PM)." },
+  { name: "NETWORKDAYS", category: "Date & Time", syntax: "NETWORKDAYS(start_date,end_date,[holidays])", description: "Returns the number of whole workdays between two dates." },
+  { name: "WORKDAY", category: "Date & Time", syntax: "WORKDAY(start_date,days,[holidays])", description: "Returns the serial number of the date before or after a specified number of workdays." },
+  { name: "YEARFRAC", category: "Date & Time", syntax: "YEARFRAC(start_date,end_date,[basis])", description: "Returns the year fraction representing the number of whole days between start_date and end_date." },
+  { name: "DAYS360", category: "Date & Time", syntax: "DAYS360(start_date,end_date,[method])", description: "Returns the number of days between two dates based on a 360-day year (twelve 30-day months)." },
+  { name: "WEEKNUM", category: "Date & Time", syntax: "WEEKNUM(serial_number,[return_type])", description: "Returns the week number in the year." },
+  { name: "ISOWEEKNUM", category: "Date & Time", syntax: "ISOWEEKNUM(date)", description: "Returns number of the ISO week number of the year for a given date." },
   { name: "TIME", category: "Date & Time", syntax: "TIME(hour,minute,second)", description: "Converts hours, minutes, and seconds given as numbers to an Excel serial number, formatted with a time format." },
   { name: "HOUR", category: "Date & Time", syntax: "HOUR(serial_number)", description: "Returns the hour as a number from 0 (12:00 A.M.) to 23 (11:00 P.M.)." },
   { name: "MINUTE", category: "Date & Time", syntax: "MINUTE(serial_number)", description: "Returns the minute, a number from 0 to 59." },
@@ -213,6 +221,67 @@ function lookupPosition(needle: Scalar, haystack: Scalar[], exact: boolean): num
 const ymd = (serial: number) => { const d = serialToDate(Math.floor(serial)); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; };
 const serialOf = (y: number, m: number, d: number) => (Date.UTC(y, m, d) - EPOCH) / 86400000;
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const MONTH_WORDS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** DATEVALUE's reading of date text. Numeric dates are day first (15-08-2002, 15/8/2002), as on an Indian-locale PC and
+ * in the sample sheets; also 2002-08-15, 15-Aug-2002, 15 August 2002 and Aug 15, 2002. A time after the date is ignored. */
+function dateFromText(text: string): number | null {
+  const t = text.trim().toLowerCase().replace(/\s+\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?$/, "").replace(/,/g, " ").replace(/\s+/g, " ");
+  const year = (y: string) => (y.length <= 2 ? (Number(y) < 30 ? 2000 : 1900) + Number(y) : Number(y));
+  const month = (word: string) => { const i = MONTH_WORDS.indexOf(word.slice(0, 3)); return i < 0 || !MONTH_WORDS[i] || !(word.length === 3 || "january february march april may june july august september october november december sept".includes(word)) ? -1 : i; };
+  let y: number, m: number, d: number, found: RegExpMatchArray | null;
+  if ((found = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/))) { y = +found[1]; m = +found[2] - 1; d = +found[3]; }
+  else if ((found = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/))) { d = +found[1]; m = +found[2] - 1; y = year(found[3]); }
+  else if ((found = t.match(/^(\d{1,2})[- ]([a-z]+)[- ](\d{2}|\d{4})$/))) { d = +found[1]; m = month(found[2]); y = year(found[3]); }
+  else if ((found = t.match(/^([a-z]+) (\d{1,2}) (\d{2}|\d{4})$/))) { m = month(found[1]); d = +found[2]; y = year(found[3]); }
+  else return null;
+  if (m < 0 || m > 11 || d < 1 || d > daysInMonth(y, m) || y < 1900 || y > 9999) return null;
+  return serialOf(y, m, d);
+}
+const isWorkday = (serial: number, holidays: Set<number>) => { const day = new Date(Date.UTC(ymd(serial).y, ymd(serial).m, ymd(serial).d)).getUTCDay(); return day !== 0 && day !== 6 && !holidays.has(serial); };
+/** Day counts on a 360-day year. us = Excel's US (NASD) rule, else the European one. */
+function days360(start: number, end: number, us: boolean): number {
+  const a = ymd(start), b = ymd(end);
+  let d1 = a.d, d2 = b.d, m2 = b.m, y2 = b.y;
+  if (us) {
+    if (d1 === daysInMonth(a.y, a.m)) d1 = 30;
+    if (d2 === 31) { if (d1 < 30) { d2 = 1; m2 += 1; if (m2 > 11) { m2 = 0; y2 += 1; } } else d2 = 30; }
+  } else { if (d1 === 31) d1 = 30; if (d2 === 31) d2 = 30; }
+  return (y2 - a.y) * 360 + (m2 - a.m) * 30 + (d2 - d1);
+}
+function isoWeek(serial: number): number {
+  const { y, m, d } = ymd(serial), date = new Date(Date.UTC(y, m, d)), day = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - day + 3);
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((date.getTime() - firstThursday.getTime()) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+}
+const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+function yearFrac(startSerial: number, endSerial: number, basis: number): number {
+  let start = Math.floor(startSerial), end = Math.floor(endSerial);
+  if (start > end) [start, end] = [end, start];
+  const a = ymd(start), b = ymd(end), days = end - start;
+  if (basis === 0) {
+    const lastFebA = a.m === 1 && a.d === daysInMonth(a.y, 1), lastFebB = b.m === 1 && b.d === daysInMonth(b.y, 1);
+    let d1 = a.d, d2 = b.d;
+    if (lastFebA && lastFebB) d2 = 30;
+    if (lastFebA) d1 = 30;
+    if (d2 === 31 && d1 >= 30) d2 = 30;
+    if (d1 === 31) d1 = 30;
+    return ((b.y - a.y) * 360 + (b.m - a.m) * 30 + (d2 - d1)) / 360;
+  }
+  if (basis === 2) return days / 360;
+  if (basis === 3) return days / 365;
+  if (basis === 4) return days360(start, end, false) / 360;
+  if (basis !== 1) return fail("#NUM!");
+  // Actual/actual: within one year, 366 if a 29 February falls in the span; otherwise the average year length.
+  const oneYearOn = serialOf(a.y + 1, a.m, Math.min(a.d, daysInMonth(a.y + 1, a.m)));
+  if (end <= oneYearOn) {
+    let leap = a.y === b.y ? isLeap(a.y) : false;
+    if (a.y !== b.y) for (let y = a.y; y <= b.y; y++) { if (!isLeap(y)) continue; const feb29 = serialOf(y, 1, 29); if (feb29 >= start && feb29 <= end) leap = true; }
+    return days / (leap ? 366 : 365);
+  }
+  let total = 0; for (let y = a.y; y <= b.y; y++) total += isLeap(y) ? 366 : 365;
+  return days / (total / (b.y - a.y + 1));
+}
 /** A time as Excel reads it: a serial (its fraction is the time) or text like "18:45", "6:45 PM", "18:45:30". */
 function timeOf(value: Value): number {
   const v = scalar(value);
@@ -427,6 +496,31 @@ function callFunction(name: string, args: Value[]): Value {
     case "MONTH": return serialToDate(n(0)).getUTCMonth() + 1;
     case "DAY": return serialToDate(n(0)).getUTCDate();
     case "DAYS": return Math.floor(n(0)) - Math.floor(n(1));
+    case "DATEVALUE": { const v = scalar(args[0] ?? null); if (typeof v !== "string") return fail("#VALUE!"); const serial = dateFromText(v); return serial === null ? fail("#VALUE!") : serial; }
+    case "TIMEVALUE": { const v = scalar(args[0] ?? null); if (typeof v !== "string") return fail("#VALUE!"); const serial = timeOf(v); return serial - Math.floor(serial); }
+    case "NETWORKDAYS": {
+      const start = Math.floor(n(0)), end = Math.floor(n(1)), holidays = new Set(args[2] === undefined ? [] : numbersOf([args[2]]).map(Math.floor));
+      const lo = Math.min(start, end), hi = Math.max(start, end);
+      let count = 0; for (let day = lo; day <= hi; day++) if (isWorkday(day, holidays)) count++;
+      return start <= end ? count : -count;
+    }
+    case "WORKDAY": {
+      let day = Math.floor(n(0)); const steps = Math.trunc(n(1)), holidays = new Set(args[2] === undefined ? [] : numbersOf([args[2]]).map(Math.floor));
+      const step = steps < 0 ? -1 : 1;
+      for (let left = Math.abs(steps); left > 0;) { day += step; if (isWorkday(day, holidays)) left--; }
+      return day;
+    }
+    case "YEARFRAC": return yearFrac(n(0), n(1), Math.floor(n(2, 0)));
+    case "DAYS360": return days360(Math.floor(n(0)), Math.floor(n(1)), !(args[2] !== undefined && toBool(args[2])));
+    case "WEEKNUM": {
+      const serial = Math.floor(n(0)), type = n(1, 1), { y } = ymd(serial);
+      if (type === 21) return isoWeek(serial);
+      const firstDay = type === 1 || type === 17 ? 0 : type === 2 || type === 11 ? 1 : type >= 12 && type <= 16 ? type - 10 : -1;
+      if (firstDay < 0) return fail("#NUM!");
+      const jan1 = serialOf(y, 0, 1), jan1Day = new Date(Date.UTC(y, 0, 1)).getUTCDay();
+      return Math.floor((serial - jan1 + ((jan1Day - firstDay + 7) % 7)) / 7) + 1;
+    }
+    case "ISOWEEKNUM": return isoWeek(Math.floor(n(0)));
     // Lookup & Reference
     case "VLOOKUP": case "HLOOKUP": {
       const table = range(1).rows, index = Math.floor(n(2)), exact = args[3] !== undefined && !toBool(args[3]);

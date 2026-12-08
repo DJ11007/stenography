@@ -110,3 +110,24 @@ test("XOR and IFNA follow Excel 2013", () => {
   // IFNA catches only #N/A; other errors pass on.
   assert.equal(evaluateFormula("=IFNA(1/0,\"x\")", sheet), "#DIV/0!");
 });
+
+test("Excel 2013 date functions: DATEVALUE, TIMEVALUE, NETWORKDAYS, WORKDAY, YEARFRAC, DAYS360, WEEKNUM, ISOWEEKNUM", () => {
+  const date = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000;
+  const sheet = { A1: { value: date(2002, 8, 15), formula: null }, A2: { value: date(2003, 1, 2), formula: null } };
+  for (const text of ["15-08-2002", "15/8/2002", "2002-08-15", "15-Aug-2002", "15 August 2002", "Aug 15, 2002"]) assert.equal(evaluateFormula(`=DATEVALUE("${text}")`, sheet), date(2002, 8, 15), text);
+  assert.equal(evaluateFormula("=DATEVALUE(\"31-02-2002\")", sheet), "#VALUE!");
+  assert.equal(evaluateFormula("=TIMEVALUE(\"6:45 PM\")", sheet), 0.78125);
+  assert.equal(evaluateFormula("=NETWORKDAYS(A1,A2)", sheet), 101);
+  assert.equal(evaluateFormula("=NETWORKDAYS(DATE(2026,12,1),DATE(2026,12,31),DATE(2026,12,25))", sheet), 22);
+  assert.equal(evaluateFormula("=WORKDAY(A1,10)", sheet), date(2002, 8, 29));
+  assert.equal(evaluateFormula("=WORKDAY(DATE(2026,12,24),1,DATE(2026,12,25))", sheet), date(2026, 12, 28));
+  // Microsoft's own examples.
+  assert.ok(Math.abs(evaluateFormula("=YEARFRAC(DATE(2012,1,1),DATE(2012,7,30))", sheet) - 0.58055556) < 1e-7);
+  assert.ok(Math.abs(evaluateFormula("=YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),1)", sheet) - 0.57650273) < 1e-7);
+  assert.ok(Math.abs(evaluateFormula("=YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),3)", sheet) - 0.57808219) < 1e-7);
+  assert.equal(evaluateFormula("=DAYS360(DATE(2011,1,30),DATE(2011,12,31))", sheet), 330);
+  assert.equal(evaluateFormula("=DAYS360(DATE(2011,1,1),DATE(2011,1,31))", sheet), 30);
+  assert.equal(evaluateFormula("=WEEKNUM(A1)", sheet), 33);
+  assert.equal(evaluateFormula("=WEEKNUM(DATE(2026,12,8))", sheet), 50);
+  assert.equal(evaluateFormula("=ISOWEEKNUM(DATE(2021,1,3))", sheet), 53);
+});

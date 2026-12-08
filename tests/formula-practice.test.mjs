@@ -57,3 +57,17 @@ test("the new Excel 2013 functions", () => {
   assert.equal(e('=VALUE("12%")'), 0.12);
   assert.equal(e("=FACT(-1)"), "#NUM!");
 });
+
+// Progress is saved by question id, and first-edition questions get their id from their position. Inserting new
+// questions must never change what an old id means (new ones carry an explicit id instead).
+test("first-edition question ids keep their questions", () => {
+  const answers = new Map(PRACTICE_QUESTIONS.map((q) => [q.id, q.answer]));
+  const fixed = {
+    A3: "=E2^2", A12: "=IF(MOD(A2,2)=0,\"Even\",\"Odd\")", A16: "=SQRT(144)",
+    B1: "=ROUND(67.25,1)", B8: "=INT(-12.9)", B12: "=CEILING(23,5)",
+    C5: "=PROPER(TRIM(B4))", C13: "=FIND(\" \",B3)", C20: "=VALUE(\"0150\")",
+    D2: "=IF(E4<40,\"Re-exam\",\"\")", D7: "=IF(OR(E3>=90,F3>=90),\"Merit\",\"-\")", D10: "=IFERROR(G2/0,0)",
+    E8: "=DATEDIF(H3,DATE(2026,1,1),\"M\")", E9: "=WEEKDAY(H2)", E10: "=WEEKDAY(H2,2)", E11: "=EDATE(H2,6)", E12: "=EOMONTH(H2,0)", E15: "=MINUTE(\"18:45\")",
+  };
+  for (const [id, answer] of Object.entries(fixed)) assert.equal(answers.get(id), answer, id);
+});
