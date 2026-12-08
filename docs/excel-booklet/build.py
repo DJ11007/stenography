@@ -58,7 +58,8 @@ def card(name, tag, kaam, syntax, examples, tip=""):
     practice = ('<p class="cpq"><b>Formula Practice (sctyping.com):</b> ' + " · ".join(f'Set {k}: {", ".join(v)}' for k, v in sets.items()) + '</p>') if sets else ""
     why = "".join(f"<li>{w}</li>" for w in g["why"])
     picture = VIS.get(name, "")
-    if picture: used_vis.add(name)
+    assert picture, f"card {name!r} has no picture in visuals.py (owner: every card gets one)"
+    used_vis.add(name)
     return f'''<div class="card"><span class="mk">@@card:{g["key"]}@@</span><div class="ch"><span class="fn">{E(name)}</span>{badge}</div>
 <div class="cbody"><div class="cleft"><p class="kaam">{kaam}</p><p class="en"><b>English:</b> {E(g["en"])}</p><p class="use"><b>कब use करें:</b> {g["use"]}</p>
 <p class="syn"><code>{E(syntax)}</code></p>
@@ -343,9 +344,11 @@ COMBOS = [
 out.append('<section class="sec"><span class="mk">@@sec:J@@</span><h2>J. Exam Combos — formulas मिलाकर</h2>'
            '<p class="note">इन combos की practice: sctyping.com → Formula Practice → <b>Set J</b> (Q1–Q8)। जिस formula के आगे tag है (जैसे <span class="pq-tag">J·Q1</span>) वही सवाल वहाँ उसी number पर है।</p>'
            '<table class="list"><tr><th>काम</th><th>Formula</th><th>Result / Note</th></tr>'
-           + "".join(f"<tr><td>{a}</td><td><code>{E(b)}</code></td><td>{c}{practice_tags(b)}</td></tr>" for a, b, c in COMBOS) + "</table>")
+           + "".join(f'<tbody class="keep"><tr><td>{a}</td><td><code>{E(b)}</code></td><td>{c}{practice_tags(b)}</td></tr><tr class="pic"><td colspan="3"><span class="pl">चित्र:</span> {pic}</td></tr></tbody>'
+                     for (a, b, c), pic in zip(COMBOS, VIS["combo"], strict=True)) + "</table>")
 out.append('<h2>K. Errors और उनका इलाज</h2><table class="list"><tr><th>Error</th><th>कब आता है</th><th>क्या करें</th></tr>'
-           + "".join(f"<tr><td><code>{E(a)}</code></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in ERRORS) + "</table>")
+           + "".join(f'<tbody class="keep"><tr><td><code>{E(a)}</code></td><td>{b}</td><td>{c}</td></tr><tr class="pic"><td colspan="3"><span class="pl">उदाहरण:</span> {pic}</td></tr></tbody>'
+                     for (a, b, c), pic in zip(ERRORS, VIS["errors"], strict=True)) + "</table>")
 out.append('<h2>L. काम के Shortcuts</h2><table class="list"><tr><th>Keys</th><th>काम</th></tr>'
            + "".join(f"<tr><td><b>{E(a)}</b></td><td>{b}</td></tr>" for a, b in SHORTCUTS) + "</table></section>")
 
@@ -359,7 +362,7 @@ out.append('<section class="page"><h2>Answer Key</h2><table class="list"><tr><th
 out.append("</body></html>")
 missing = [g["card"] for g in GUIDE["guide"] if g["key"] not in used_cards]
 assert not missing, f"guide entries with no card: {missing}"
-unused = set(VIS) - used_vis - {"$"}
+unused = set(VIS) - used_vis - {"$", "combo", "errors"}
 assert not unused, f"pictures with no card: {unused}"
 open("excel-formula-sheet.html", "w", encoding="utf-8").write("\n".join(out))
 print("ok")

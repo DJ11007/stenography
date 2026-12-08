@@ -1,6 +1,6 @@
 @page { size: A4; margin: 16mm 13mm 16mm 13mm;
-  @top-left { content: "SAMRADHI CLASSES Â· Excel Formula Sheet"; font: 700 8pt "Segoe UI", sans-serif; color: #4338ca; }
-  @top-right { content: "sctyping.com Â· 70143 71324"; font: 600 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @top-left { content: "SAMRADHI CLASSES · Excel Formula Sheet"; font: 700 8pt "Segoe UI", sans-serif; color: #4338ca; }
+  @top-right { content: "sctyping.com · 70143 71324"; font: 600 8pt "Segoe UI", sans-serif; color: #64748b; }
   @bottom-center { content: counter(page); font: 700 8pt "Segoe UI", sans-serif; color: #64748b; } }
 @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
 * { box-sizing: border-box; }
@@ -61,7 +61,7 @@ table { border-collapse: collapse; width: 100%; }
 .list th { background: #e0e7ff; color: #1e1b4b; }
 .list tr { break-inside: avoid; }
 .pq { font-size: 10.5pt; line-height: 1.9; }
-/* Formula guide (8 Dec 2026): full-width cards, meaning on the left, "à¤¸à¤®à¤à¤¿à¤" on the right. */
+/* Formula guide (8 Dec 2026): full-width cards, meaning on the left, "समझिए" on the right. */
 .cards { grid-template-columns: 1fr; }
 .cbody { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; }
 .en { margin: 2px 0; font-size: 8.9pt; color: #334155; }
@@ -74,7 +74,7 @@ table { border-collapse: collapse; width: 100%; }
 .pq-tag { display: inline-block; margin-left: 4px; font-size: 7.2pt; font-weight: 800; color: #1d4ed8; background: #dbeafe; border-radius: 4px; padding: 0 4px; vertical-align: middle; }
 .cpq { margin: 5px 0 0; font-size: 8.3pt; color: #1e3a8a; border-top: 1px dashed #c7d2fe; padding-top: 3px; }
 .mk { position: absolute; font-size: 1px; color: #fff; }
-/* "à¤šà¤¿à¤¤à¥à¤° à¤¸à¥‡ à¤¸à¤®à¤à¥‡à¤‚" pictures (visuals.py, 8 Dec 2026) */
+/* "चित्र से समझें" pictures (visuals.py, 8 Dec 2026) */
 .vis { margin: 6px 0 0; border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 8px; padding: 5px 8px 7px; break-inside: avoid; }
 .vt { font-weight: 800; color: #1d4ed8; font-size: 8.8pt; margin-bottom: 4px; }
 .vrow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -101,7 +101,7 @@ table { border-collapse: collapse; width: 100%; }
 .xl td.key, .lb.key, .vb.key { background: #fef3c7; }
 .xl td.half { background: #fef3c7; }
 .xl td.ans, .vb.ans, .lb.sel, td.ans, tr.ansrow td { background: #dcfce7; outline: 2px solid #16a34a; outline-offset: -2px; font-weight: 800; color: #14532d; }
-.xl td.ok { background: #dcfce7; font-weight: 700; } .xl td.ok::after { content: " âœ”"; color: #16a34a; font-weight: 900; }
+.xl td.ok { background: #dcfce7; font-weight: 700; } .xl td.ok::after { content: " ✔"; color: #16a34a; font-weight: 900; }
 .xl td.dim, .vb.dim, .lb.dim { color: #94a3b8; }
 .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .vb { display: inline-block; border: 1px solid #94a3b8; border-radius: 5px; padding: 2px 7px; background: #fff; font-size: 8.8pt; line-height: 1.3; text-align: center; }
@@ -128,3 +128,9 @@ table { border-collapse: collapse; width: 100%; }
 .vtab td.ok { background: #dcfce7; color: #166534; font-weight: 800; }
 .vtab td.key { background: #fef3c7; }
 svg.nl { display: block; }
+.vtab td.off { background: #f1f5f9; color: #94a3b8; }
+.vtab.cal td { width: 13mm; height: 9mm; line-height: 1.1; } .vtab.cal small { color: #15803d; font-weight: 800; }
+.list tbody.keep { break-inside: avoid; }
+.list tr.pic td { background: #f8fbff; border-top: 0; padding: 4px 7px 6px; }
+.pl { font-weight: 800; color: #1d4ed8; font-size: 8.6pt; margin-right: 4px; }
+.list tr.pic .chain { display: inline-flex; vertical-align: middle; }

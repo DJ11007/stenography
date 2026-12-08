@@ -106,9 +106,16 @@ def make(HEAD, ROWS):
         colours = {"g": "#16a34a", "r": "#dc2626", "b": "#2563eb", "a": "#d97706", "v": "#7c3aed"}
         # Every arc goes ABOVE the line, each one higher than the last, with its label over its top; the tick labels
         # and then the points' labels go below the line, so no two labels share a row.
-        n = len(arcs)
-        top_peak = 24 + 26 * (n - 1)
-        Y = 26 + top_peak + 14 * (n - 1)
+        # An arc rises one step above every earlier arc it overlaps; arcs that overlap none keep their label just above
+        # their own top, overlapping ones get the label rows above all arcs (so no arc crosses a label).
+        span = lambda a: (min(a[0], a[1]), max(a[0], a[1]))
+        over = lambda p, q: span(p)[0] < span(q)[1] and span(q)[0] < span(p)[1]
+        level = [sum(1 for j in range(i) if over(arcs[i], arcs[j])) for i in range(len(arcs))]
+        alone = [not any(over(arcs[i], arcs[j]) for j in range(len(arcs)) if j != i) for i in range(len(arcs))]
+        stacked = [i for i in range(len(arcs)) if not alone[i]]
+        n = len(stacked)
+        top_peak = 24 + 26 * max(level, default=0)
+        Y = 26 + top_peak + 14 * max(n - 1, 0)
         height = Y + 48
         s = f'<svg class="nl" viewBox="0 0 {width} {height}" width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg"><defs>'
         s += "".join(f'<marker id="ah{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{v}"/></marker>' for k, v in colours.items())
@@ -117,11 +124,12 @@ def make(HEAD, ROWS):
             s += f'<line x1="{X(v):.1f}" y1="{Y - 6}" x2="{X(v):.1f}" y2="{Y + 6}" stroke="#475569" stroke-width="1.5"/><text x="{X(v):.1f}" y="{Y + 20}" text-anchor="middle" font-size="11" fill="#334155" font-family="Consolas">{E(lab)}</text>'
         for i, (a, b, lab, c, _way) in enumerate(arcs):
             x1, x2 = X(a), X(b)
-            peak = 24 + 26 * i  # height of the arc's top above the line
+            peak = 24 + 26 * level[i]  # height of the arc's top above the line
             mid = (x1 + x2) / 2
             s += f'<path d="M{x1:.1f},{Y - 6} Q{mid:.1f},{Y - 6 - 2 * peak} {x2:.1f},{Y - 6}" fill="none" stroke="{colours[c]}" stroke-width="1.8" marker-end="url(#ah{c})"/>'
             # labels sit in their own rows above the highest arc (the highest arc's label lowest), so an arc never crosses one
-            s += f'<text x="{mid:.1f}" y="{Y - 10 - top_peak - 14 * (n - 1 - i):.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{colours[c]}" font-family="Segoe UI, Nirmala UI">{E(lab)}</text>'
+            ly = Y - 10 - peak if alone[i] else Y - 10 - top_peak - 14 * (n - 1 - stacked.index(i))
+            s += f'<text x="{mid:.1f}" y="{ly:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{colours[c]}" font-family="Segoe UI, Nirmala UI">{E(lab)}</text>'
         for v, lab, c in points:
             s += f'<circle cx="{X(v):.1f}" cy="{Y}" r="5" fill="{colours[c]}" stroke="#fff" stroke-width="1.5"/>'
             if lab: s += f'<text x="{X(v):.1f}" y="{Y + 38}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{colours[c]}" font-family="Consolas">{E(lab)}</text>'
@@ -291,6 +299,108 @@ def make(HEAD, ROWS):
     V["INDEX + MATCH"] = vis(
         xl("BG", rows_all, marks(("G2:G9", "rng"), ("G6", "key"), ("B2:B9", "rng2"), ("B6", "ans"))),
         steps([("b", "<code>MATCH(179,G2:G9,0)</code>: 179 list में <b>5वें</b> नंबर पर (G6)"), ("g", "<code>INDEX(B2:B9, 5)</code>: B list का 5वाँ = B6"), ("a", "B, G के बाईं ओर है — VLOOKUP यह नहीं कर सकता")], result="Suresh Bairwa"))
+
+    # ---------- the rest of the cards (owner, 8 Dec 2026: "at every place") ----------
+    V["SUM"] = vis(
+        xl("BE", rows_all, marks(("E2:E9", "rng"))),
+        steps([("b", "<code>=SUM(E2:E9)</code>: नीली range की हर cell"), ("a", "72 + 85 + 38 + 64 + 91 + 55 + 47 + 80"), ("g", "<b>Alt + =</b> दबाने पर Excel यही range ख़ुद चुन लेता है")], result="532"))
+    V["PRODUCT"] = vis(
+        col(chain(box("2"), arrow("×"), box("3"), arrow("×"), box("4"), arrow("="), box("24", "ans")),
+            chain(box("E2 = 72", "rng"), arrow("×"), box("2"), arrow("="), box("144", "ans"))),
+        steps([("b", "PRODUCT = सबका आपस में गुणा"), ("a", "SUM जोड़ता है, PRODUCT गुणा करता है")]))
+    V["ABS"] = vis(
+        numline(30, 80, [(30, "30"), (40, "40"), (50, "50"), (60, "60"), (70, "70"), (80, "80")], points=[(38, "E4 = 38", "b"), (72, "E2 = 72", "v")],
+                arcs=[(38, 72, "दूरी = 34", "g", "up")], width=360),
+        steps([("r", "<code>=E4-E2</code> = 38 − 72 = <b>−34</b>"), ("g", "<code>=ABS(E4-E2)</code> = <b>34</b> — सिर्फ़ दूरी, minus हट गया"), ("b", "<code>=ABS(-50)</code> = 50")]))
+    V["QUOTIENT"] = vis(
+        col(B("G2 = 137, 50-50 के हिस्से"), chain(box("137", "rng"), arrow("÷ 50"), box("50 × <b>2</b> = 100", "ans"), arrow("बचा"), box("37", "key"))),
+        steps([("g", "<code>=QUOTIENT(G2,50)</code> = <b>2</b> (पूरे हिस्से)"), ("a", "<code>=MOD(G2,50)</code> = 37 (बचा हुआ)"), ("b", "<code>=G2/50</code> = 2.74 (पूरा जवाब)")]))
+    V["POWER / SQRT / मूल (root)"] = vis(
+        col(chain(box("POWER(10,3)"), arrow("="), box("10 × 10 × 10", "rng"), arrow("="), box("1000", "ans")),
+            chain(box("SQRT(144)"), arrow("कौन × ख़ुद"), box("12 × 12 = 144", "rng"), arrow("="), box("12", "ans")),
+            chain(box("27^(1/3)"), arrow("कौन × ख़ुद × ख़ुद"), box("3 × 3 × 3 = 27", "rng"), arrow("="), box("3", "ans"))),
+        steps([("b", "घात 3 = तीन बार गुणा"), ("g", "वर्गमूल = वह number जो ख़ुद से गुणा होकर 144 बने"), ("a", "Cube root = घात <b>(1/3)</b>, bracket के साथ")]))
+    V["EVEN / ODD"] = vis(
+        numline(-3, 5, [(v, str(v)) for v in range(-3, 6)], points=[(3, "", "b"), (4, "", "v"), (-2, "", "r")],
+                arcs=[(3, 4, "EVEN", "g", "up"), (4, 5, "ODD", "v", "up"), (-2, -3, "ODD", "r", "up")], width=440),
+        steps([("g", "<code>=EVEN(3)</code> = 4: अगला <b>सम</b> number, 0 से दूर"), ("v", "<code>=ODD(4)</code> = 5: अगला <b>विषम</b> number"), ("r", "<code>=ODD(-2)</code> = −3: negative में बाईं ओर (0 से दूर)")]))
+    V["CONCAT / TEXTJOIN"] = vis(
+        col(chain(box("Jaipur", "rng"), box("Ajmer", "rng"), box("Jaipur", "rng"), arrow("CONCAT"), box("JaipurAjmerJaipur", "ans")),
+            chain(box("Jaipur", "rng"), box('", "', "key"), box("Ajmer", "rng"), box('", "', "key"), box("Jaipur", "rng"), arrow("TEXTJOIN"), box("Jaipur, Ajmer, Jaipur", "ans"))),
+        steps([("b", "D2:D4 के तीन cells"), ("a", "TEXTJOIN हर दो के बीच separator (पीला) लगाता है"), ("r", "Excel 2013 में दोनों नहीं — वहाँ & से जोड़ें")]))
+    V["ISNUMBER + SEARCH / EXACT"] = vis(
+        col(letters("rahul sharma", {7: "sel", 8: "sel", 9: "sel", 10: "sel", 11: "sel", 12: "sel"}, caption='B2 में "Sharma" कहाँ है?'),
+            chain(box('SEARCH → <b>7</b>', "rng"), arrow("ISNUMBER"), box("TRUE", "ans")),
+            chain(box('न मिले → <b>#VALUE!</b>', "del"), arrow("ISNUMBER"), box("FALSE", "dim"))),
+        steps([("b", "SEARCH position देता है (7), न मिले तो error"), ("g", "ISNUMBER: number आया = मिला = TRUE"), ("a", '<code>=EXACT(D2,"jaipur")</code> = FALSE — J और j अलग')]))
+    V["REPT / CHAR / CODE"] = vis(
+        col(chain(box('REPT("*",5)'), arrow(), box("* * * * *", "ans")),
+            table(["अक्षर", "A", "B", "C", "…", "Z", "a", "0", "space"], [["CODE", "<b>65</b>", 66, 67, "…", 90, 97, 48, 32]], {(0, 1): "key"})),
+        steps([("g", "REPT: text को उतनी बार दोहराओ"), ("a", "<code>=CODE(\"A\")</code> = 65, <code>=CHAR(65)</code> = A — दोनों उल्टे")]))
+    cal = [["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+           ["Aug", "12", "13", "14", "<b>15</b><br><small>शुरू</small>", "16<br><small>1</small>", "17", "18"],
+           ["", "19<br><small>2</small>", "20<br><small>3</small>", "21<br><small>4</small>", "22<br><small>5</small>", "23<br><small>6</small>", "24", "25"],
+           ["", "26<br><small>7</small>", "27<br><small>8</small>", "28<br><small>9</small>", "<b>29</b><br><small>10</small>", "30", "31", "1 Sep"]]
+    cmk = {(0, 4): "key", (2, 4): "ans"}
+    for r in range(3):
+        for c in (6, 7): cmk[(r, c)] = "off"
+    for r, c in [(0, 5), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (2, 1), (2, 2), (2, 3)]: cmk[(r, c)] = "ok"
+    V["NETWORKDAYS / WORKDAY"] = vis(
+        table(cal[0], cal[1:], cmk, cls="vtab cal"),
+        steps([("a", "H2 = 15-08-2002 (Thursday) से गिनना शुरू"), ("r", "Sat / Sun (धूसर) नहीं गिने जाते"), ("g", "<code>=WORKDAY(H2,10)</code>: 10वाँ working day = <b>29-08-2002</b>"), ("b", "NETWORKDAYS उल्टा: दो dates के बीच working days गिनता है")]))
+    V["TIME / HOUR / MINUTE / SECOND"] = vis(
+        col(numline(9, 17, [(v, f"{v}:00") for v in (9, 11, 13, 15, 17)], points=[(9.5, "9:30", "b"), (17, "", "v")], arcs=[(9.5, 17, "7.5 घंटे", "g", "up")], width=360),
+            chain(box("18:45:30", "rng"), arrow("HOUR"), box("18", "ans"), arrow("MINUTE"), box("45", "ans"), arrow("SECOND"), box("30", "ans"))),
+        steps([("b", "Time भी number है: पूरा दिन = 1"), ("g", "<code>=(TIME(17,0,0)-TIME(9,30,0))*24</code> = 7.5 घंटे"), ("a", "×24 न करें तो 0.3125 (दिन का हिस्सा) आता है")]))
+    V["MAX / MIN"] = vis(
+        xl("BG", rows_all, marks(("G2:G9", "rng"), ("G6", "ans"), ("G7", "key"))),
+        steps([("g", "<code>=MAX(G2:G9)</code> = सबसे बड़ा = <b>179</b> (हरा)"), ("a", "<code>=MIN(G2:G9)</code> = सबसे छोटा = <b>91</b> (पीला)")]))
+    V["MAXIFS / MINIFS"] = vis(
+        xl("CG", rows_all, marks(("C2:C9", "rng"), ("C3", "ok"), ("C5", "ok"), ("C7", "ok"), ("C9", "ok"), ("G3", "ans"), ("G5", "key"), ("G7", "key"), ("G9", "key"))),
+        steps([("b", 'पहले C = "F" वाली rows छाँटो (✔)'), ("a", "उनके Total: 176, 111, 91, 164"), ("g", "इनमें सबसे बड़ा"), ("r", "Excel 2013 में नहीं — वहाँ यह नहीं चलेगा")], result="176"))
+    V["GCD / LCM"] = vis(
+        col(chain(B("24 के भाजक:"), *[box(str(v), "key" if v == 12 else "") for v in (1, 2, 3, 4, 6, 8, 12, 24)]),
+            chain(B("36 के भाजक:"), *[box(str(v), "key" if v == 12 else "") for v in (1, 2, 3, 4, 6, 9, 12, 18, 36)]),
+            chain(B("4 के गुणज:"), *[box(str(v), "ans" if v == 12 else "") for v in (4, 8, 12, 16)], B("&nbsp; 6 के गुणज:"), *[box(str(v), "ans" if v == 12 else "") for v in (6, 12, 18)])),
+        steps([("a", "<code>=GCD(24,36)</code> = दोनों में common सबसे <b>बड़ा</b> भाजक = 12"), ("g", "<code>=LCM(4,6)</code> = दोनों में common सबसे <b>छोटा</b> गुणज = 12")]))
+    V["FACT"] = vis(
+        chain(box("5!"), arrow("="), box("5", "rng"), arrow("×"), box("4", "rng"), arrow("×"), box("3", "rng"), arrow("×"), box("2", "rng"), arrow("×"), box("1", "rng"), arrow("="), box("120", "ans")),
+        steps([("b", "5 से 1 तक हर number का गुणा"), ("a", "<code>=FACT(0)</code> = 1 (नियम)")]))
+    V["RAND / RANDBETWEEN"] = vis(
+        chain(box("=RANDBETWEEN(1,100)"), arrow("Enter"), box("37", "rng"), arrow("F9 / कोई edit"), box("82", "rng"), arrow("फिर"), box("5", "rng")),
+        steps([("b", "हर बार sheet calculate होने पर नया number"), ("a", "Fixed रखना हो: Copy → Paste Special → Values")]))
+    V["LOOKUP"] = vis(
+        xl("AB", rows_all, marks(("A2:A9", "rng"), ("A7", "key"), ("B2:B9", "rng2"), ("B7", "ans"))),
+        steps([("b", "A2:A9 (101 → 108, छोटे से बड़ा) में 106 खोजो"), ("a", "106 सातवीं row (A7) में"), ("g", "result_vector B2:B9 की उसी जगह = B7")], result="Kavita Saini"))
+    V["XLOOKUP"] = vis(
+        xl("AB", [1, 2, 3, 4, 5, 6], marks(("A2:A9", "rng"), ("A5", "key"), ("B2:B9", "rng2"), ("B5", "ans"))),
+        steps([("b", "lookup_array A2:A9 में 104 खोजो"), ("g", "return_array B2:B9 की उसी जगह = B5"), ("r", "Excel 2013 में नहीं — exam में VLOOKUP + IFERROR")], result="Neha Gupta"))
+
+    # ---------- J. Exam combos: each one worked out step by step, inside → outside ----------
+    flow = lambda *parts: chain(*[p if p.startswith("<span class=\"va") else box(p, "ans" if i == len(parts) - 1 else "") for i, p in enumerate(parts)])
+    V["combo"] = [
+        flow("AND(72≥40, 65≥40)", arrow("="), "TRUE", arrow("IF: 137 ≥ 120 ?"), "हाँ", arrow("→"), '"First"'),
+        flow("137 / 200", arrow("="), "0.685", arrow("× 100"), "68.5", arrow("ROUND(…,2)"), "68.5"),
+        flow("COUNTIF(A2:A9, 104)", arrow("="), "1", arrow("1 &gt; 0 ?"), "TRUE", arrow("IF"), '"Found"'),
+        flow("COUNTIF(A2:A9, A2=101)", arrow("="), "1", arrow("1 &gt; 1 ?"), "FALSE", arrow("IF"), '"" (खाली = duplicate नहीं)'),
+        flow("VLOOKUP(120, …)", arrow("नहीं मिला"), "#N/A", arrow("IFERROR"), '"Invalid Roll No"'),
+        flow("TRIM(B2) = rahul sharma", arrow("FIND(\" \")"), "6", arrow("− 1"), "5", arrow("LEFT(…,5)"), "rahul"),
+        flow("LEFT(B3,4) = Priy", arrow("LOWER"), "priy", arrow("&amp; A3"), "priy102"),
+        flow("15-08-2002 → आज (मान लें 08-12-2026)", arrow("DATEDIF \"Y\""), "24 साल"),
+        flow("LARGE(G2:G9,1)", arrow("="), "179", arrow("MATCH"), "5वीं जगह", arrow("INDEX(B2:B9,5)"), "Suresh Bairwa"),
+        flow('F + Jaipur वाली rows: 7, 9', arrow("G"), "91, 164", arrow("औसत"), "127.5"),
+    ]
+    # ---------- K. Errors: a formula that gives it, and the fix ----------
+    err = lambda f, e, fix=None, ok=None: chain(box(f"<code>{E(f)}</code>"), arrow(), box(e, "del"), *([arrow("ठीक करें"), box(f"<code>{E(fix)}</code>"), arrow(), box(ok, "ans")] if fix else []))
+    V["errors"] = [
+        err("=G2/I2", "#DIV/0!", "=IFERROR(G2/I2,0)", "0"),
+        err("=VLOOKUP(110,A2:H9,2,0)", "#N/A", '=IFERROR(VLOOKUP(110,A2:H9,2,0),"Not Found")', "Not Found"),
+        err("=B2+5", "#VALUE!", "=E2+5", "77"),
+        err("=VLOOKUP(104,A2:H9,9,0)", "#REF!", "=VLOOKUP(104,A2:H9,2,0)", "Neha Gupta"),
+        err("=SUMM(E2:E9)", "#NAME?", "=SUM(E2:E9)", "532"),
+        err("=SQRT(-4)", "#NUM!", "=SQRT(4)", "2"),
+        chain(box("15-08-2002 (पतली column)"), arrow(), box("#####", "del"), arrow("border double-click"), box("15-08-2002", "ans")),
+    ]
 
     # ---------- page 0: the $ reference ----------
     V["$"] = vis(
