@@ -21,13 +21,6 @@ const groups = [
     ],
   },
   {
-    heading: "Classroom",
-    description: "Announcements and the live class link students see once logged in.",
-    items: [
-      ["/admin/classroom", "Classroom", "Post updates for students and turn the live class link on or off.", "Manage →"],
-    ],
-  },
-  {
     heading: "Live tests",
     description: "Scheduled, free live tests -- each of these creates a test with a fixed start/end/results window that shows up on the public Live Test hub, so there's no generic mode selector or checkbox to hunt for.",
     items: [

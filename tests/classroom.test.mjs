@@ -12,28 +12,14 @@ test("classroom row mapping converts snake_case columns to the camelCase shape t
   assert.deepEqual(live, { url: "https://meet.example.com", isActive: true });
 });
 
-test("the student classroom page requires a logged-in student and shows a disabled join button when the live class is inactive", async () => {
-  const page = await read("app/classroom/page.tsx");
-  assert.match(page, /await requireStudent\(\)/);
-  assert.match(page, /liveClass\.isActive && liveClass\.url/);
-  assert.match(page, /aria-disabled="true"/);
-  assert.match(page, /No updates found\./);
-});
-
-test("the admin classroom page and manager expose live-class control and an updates feed with add/edit/delete", async () => {
-  const page = await read("app/admin/classroom/page.tsx");
-  const manager = await read("app/admin/classroom/classroom-manager.tsx");
-  assert.match(page, /admin_list_classroom_updates/);
-  assert.match(page, /get_live_class_link/);
-  assert.match(manager, /Save live class/);
-  assert.match(manager, /\+ New Update/);
-  assert.match(manager, /Delete/);
-});
-
-test("the typing hub and admin hub both link to the new classroom feature", async () => {
+// Owner, 9 Dec 2026: Classroom removed from the website and the app.
+test("Classroom is gone: no typing-hub card, no admin hub entry, and /classroom sends old links to the typing hub", async () => {
   const hub = await read("app/typing/page.tsx");
   const admin = await read("app/admin/page.tsx");
-  assert.match(hub, /href: "\/classroom"/);
+  const page = await read("app/classroom/page.tsx");
+  assert.doesNotMatch(hub, /\/classroom/);
   assert.match(hub, /Nine focused typing areas/);
-  assert.match(admin, /"\/admin\/classroom", "Classroom"/);
+  assert.equal((hub.match(/title: "/g) ?? []).length, 9);
+  assert.doesNotMatch(admin, /"\/admin\/classroom"/);
+  assert.match(page, /redirect\("\/typing"\)/);
 });

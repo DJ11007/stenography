@@ -109,6 +109,10 @@ export async function POST(request: NextRequest) {
   const accountToken = signPayload({ kind: "account", userId, device: machineId, issuedAt: new Date().toISOString() } satisfies AccountToken, signingKey);
   const answer: Record<string, unknown> = { status, name: profile.full_name ?? "", email: profile.email ?? "", accountToken };
   if (accessUntil) answer.accessUntil = accessUntil;
+  // The owner may take screenshots of the app (owner, 9 Dec 2026); students may not. Only an admin account gets this
+  // pass, signed for this PC alone ("device", not "machineId", so it can never pass as an activation key, and not
+  // kind "account", so never as an account token). The app checks it in lib/screen-capture.ts.
+  if (profile.role === "admin") answer.capturePass = signPayload({ kind: "capture", device: machineId, userId, issuedAt: new Date().toISOString() }, signingKey);
   if (status === "ok" && accessUntil) {
     const sections = await appSections(admin, userId);
     if (sections) answer.sections = sections;
