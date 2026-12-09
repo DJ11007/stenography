@@ -31,6 +31,6 @@
 - Set Numbering Value, Tab leader, Define New Bullet, Line Numbering options, Different first page — missing / greyed out.
 - Inside Horizontal Border after Outside Borders — fixed in the editor (9 Dec), but Outside Borders on two paragraphs
   already saves the same as Outside + Inside, so it can't be marked apart.
-- Horizontal Line — shows on the page but is **saved as a page break** (bug).
-- Page border Shadow / 3-D setting — **not saved** (only the line is).
+- Horizontal Line — was saved as a page break; fixed 9 Dec (now an empty paragraph with a grey bottom line).
+- Page border Shadow / 3-D setting — was not saved; fixed 9 Dec (saved as `effect:shadow` / `effect:3d` in pageLayout.border).
 - Text Effects → Shadow — "Not available in this exam editor".

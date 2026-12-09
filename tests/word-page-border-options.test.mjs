@@ -9,7 +9,7 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
 
 test("a border saved before these options existed means Word's default: Edge of page, 24 pt on every side", () => {
   const parsed = parsePageBorder("3px solid #00B050");
-  assert.deepEqual(parsed, { css: "3px solid #00B050", sides: null, options: defaultBorderOptions("page"), apply: { section: null, part: "all" } }); // and Apply to: Whole document
+  assert.deepEqual(parsed, { css: "3px solid #00B050", sides: null, options: defaultBorderOptions("page"), apply: { section: null, part: "all" }, effect: null }); // and Apply to: Whole document, Setting: Box
   assert.equal(parsed.options.measure, "page");
   assert.deepEqual([parsed.options.top, parsed.options.right, parsed.options.bottom, parsed.options.left], [24, 24, 24, 24]);
   assert.equal(parsePageBorder("2px wave #00B050 sides:top,bottom").css, "2px wave #00B050");
@@ -99,4 +99,15 @@ test("Surround header / footer: left out, the border starts below the header and
   near(noneOnThisSheet.top, 96 - 4 * PT_PX, "a sheet without a header is not changed");
   const fromPage = pageBorderRect({ ...defaultBorderOptions("page"), surroundHeader: false }, { ...A4, headerBottom: 130 });
   near(fromPage.top, 32, "Surround applies to Text only");
+});
+
+test("Setting Shadow / 3-D is saved before the sides and read back (it was lost: only the line was saved)", () => {
+  const text = formatPageBorder("1px solid #000000", ["top", "bottom"], null, undefined, "shadow");
+  assert.equal(text, "1px solid #000000 effect:shadow sides:top,bottom");
+  const parsed = parsePageBorder(text);
+  assert.equal(parsed.effect, "shadow");
+  assert.equal(parsed.css, "1px solid #000000");
+  assert.deepEqual(parsed.sides, ["top", "bottom"]);
+  assert.equal(parsePageBorder(formatPageBorder("3px double #FF0000", null, { measure: "text" }, undefined, "3d")).effect, "3d");
+  assert.equal(formatPageBorder("1px solid #000000", null, null), "1px solid #000000");
 });

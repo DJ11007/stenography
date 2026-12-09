@@ -44,6 +44,6 @@ test("which sheets get the border", () => {
 test("the dialog offers Word's four choices and the editor uses the cursor's section", () => {
   for (const option of ["Whole document", "This section", "This section - First page only", "This section - All except first page"]) assert.ok(dialogs.includes(`>${option}</option>`), option);
   assert.match(editor, /borderSection\.current=sectionOfBlock\(currentBlock\(\)\)/);
-  assert.match(editor, /formatPageBorder\(css,sides,values\.pageOptions,apply\)/);
+  assert.match(editor, /formatPageBorder\(css,sides,values\.pageOptions,apply,values\.pageSetting==="shadow"\|\|values\.pageSetting==="3d"\?values\.pageSetting:null\)/);
   assert.match(editor, /if \(!borderOnSheet\(apply, section, sectionStarts\.includes\(sheet\)\)\) continue;/);
 });

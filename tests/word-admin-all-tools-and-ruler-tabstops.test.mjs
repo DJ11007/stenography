@@ -33,7 +33,7 @@ test("a page border is placed by Word's Page Border > Options: Measure from, per
   for (const side of ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"]) assert.match(draw, new RegExp(`px\\(computed\\.${side}\\)`));
   assert.doesNotMatch(draw, /inset = 32|const gap = 4/);
   // what the dialog saves and what a loaded border is read from
-  assert.match(editor, /formatPageBorder\(css,sides,values\.pageOptions,apply\)/);
+  assert.match(editor, /formatPageBorder\(css,sides,values\.pageOptions,apply,values\.pageSetting==="shadow"\|\|values\.pageSetting==="3d"\?values\.pageSetting:null\)/);
   assert.match(editor, /pageOptions:parsedBorder\?\.options\?\?defaultBorderOptions\("page"\)/);
   const dialogs = await read("components/word-efficiency/word-2013-dialogs.tsx");
   assert.match(dialogs, /function PageBorderOptionsDialog2013/);

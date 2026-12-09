@@ -10,10 +10,12 @@ test("the Borders gallery offers the real Word option set (per-side, All, Outsid
   for (const label of ["Bottom Border","Top Border","Left Border","Right Border","No Border","All Borders","Outside Borders","Inside Borders","Inside Horizontal Border","Inside Vertical Border","Diagonal Down Border","Diagonal Up Border","Horizontal Line","Draw Table","View Gridlines","Borders and Shading..."]) assert.ok(ribbon.includes(`label:"${label}"`), label);
 });
 
-test("applying a per-side border clears the other sides first (so switching from Top to Left doesn't leave a stray top border), and Horizontal Line inserts a real rule instead of being treated as a border side", async () => {
+test("applying a per-side border clears the other sides first (so switching from Top to Left doesn't leave a stray top border), and Horizontal Line inserts its own line instead of being treated as a border side", async () => {
   const editor = await read("app/typing/word-efficiency/[language]/[testId]/workspace/rich-document-editor.tsx");
   assert.match(editor, /function applyBorderStyle\(html:HTMLElement,kind:string\)\{html\.style\.borderTop=html\.style\.borderRight=html\.style\.borderBottom=html\.style\.borderLeft=html\.style\.border="";/);
-  assert.match(editor, /if\(id==="borders"\)\{if\(value==="horizontal-line"\)\{insertSafe\('<hr data-block-type="horizontal-rule">'\);return\}/);
+  assert.match(editor, /if\(id==="borders"\)\{if\(value==="horizontal-line"\)\{insertHorizontalLine\(\);return\}/);
+  // An <hr> is saved as a page break, so the line is an empty paragraph with a grey bottom border (9 Dec 2026).
+  assert.match(editor, /line\.dataset\.horizontalLine="true";[^]*setBlockBorderSides\(line,\["bottom"\],"2px solid #A0A0A0"\)/);
 });
 
 test("a saved border (per-side keyword or legacy raw CSS) round-trips: makeBlock captures it from the dataset marker, renderSnapshot restores the correct sides and re-attaches the marker", async () => {

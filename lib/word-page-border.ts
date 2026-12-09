@@ -12,6 +12,7 @@
 //   "... apply:s2"                                Apply to: This section (here section 2), all its pages
 //   "... apply:s1-first" / "... apply:s1-rest"    Apply to: This section - First page only / - All except first page
 //                                                 (no apply part: Whole document, as every border saved before)
+//   "... effect:shadow" / "... effect:3d"     Setting: Shadow / 3-D (no effect part: Box or Custom)
 //   "... sides:top,bottom"                        only some sides (always last; read by the server's borderSides)
 // Distances are whole points, top, right, bottom, left. A part equal to its default is not written.
 
@@ -21,7 +22,9 @@ export type PageBorderOptions = { measure: BorderMeasure; top: number; right: nu
  *  page, or all but its first page. */
 export type PageBorderApply = { section: number | null; part: "all" | "first" | "rest" };
 export const WHOLE_DOCUMENT: PageBorderApply = { section: null, part: "all" };
-export type ParsedPageBorder = { css: string; sides: string[] | null; options: PageBorderOptions; apply: PageBorderApply };
+/** Word's Page Border Setting Shadow or 3-D (Box / Custom: null). */
+export type PageBorderEffect = "shadow" | "3d" | null;
+export type ParsedPageBorder = { css: string; sides: string[] | null; options: PageBorderOptions; apply: PageBorderApply; effect: PageBorderEffect };
 
 export const PT_PX = 96 / 72;
 /** Word accepts 0 to 31 pt. */
@@ -53,6 +56,9 @@ export function parsePageBorder(text: string | null | undefined): ParsedPageBord
   let rest = text.trim(), sides: string[] | null = null;
   const sideMatch = / sides:([a-z,]+)$/.exec(rest);
   if (sideMatch) { sides = sideMatch[1].split(",").filter(side => ["top", "right", "bottom", "left"].includes(side)); rest = rest.slice(0, sideMatch.index); }
+  let effect: PageBorderEffect = null;
+  const effectMatch = / effect:(shadow|3d)(?= |$)/.exec(rest);
+  if (effectMatch) { effect = effectMatch[1] as PageBorderEffect; rest = rest.replace(effectMatch[0], ""); }
   let apply: PageBorderApply = WHOLE_DOCUMENT;
   const applyMatch = / apply:s(\d+)(?:-(first|rest))?(?= |$)/.exec(rest);
   if (applyMatch) { apply = { section: Math.max(1, Number(applyMatch[1])), part: (applyMatch[2] as "first" | "rest" | undefined) ?? "all" }; rest = rest.replace(applyMatch[0], ""); }
@@ -64,11 +70,11 @@ export function parsePageBorder(text: string | null | undefined): ParsedPageBord
   if (/ noftr(?= |$)/.test(rest)) { partial.surroundFooter = false; rest = rest.replace(" noftr", ""); }
   // A distance that is not written is the default of its mode (24 from the edge, 4 from the text).
   const options = normalizeBorderOptions(gap ? partial : { measure: partial.measure, surroundHeader: partial.surroundHeader, surroundFooter: partial.surroundFooter });
-  return { css: rest.trim(), sides, options, apply };
+  return { css: rest.trim(), sides, options, apply, effect };
 }
 
 /** The text to save: the line, the options that differ from their defaults, and the sides when not all four. */
-export function formatPageBorder(css: string, sides: readonly string[] | null, options: Partial<PageBorderOptions> | null | undefined, apply: PageBorderApply = WHOLE_DOCUMENT): string {
+export function formatPageBorder(css: string, sides: readonly string[] | null, options: Partial<PageBorderOptions> | null | undefined, apply: PageBorderApply = WHOLE_DOCUMENT, effect: PageBorderEffect = null): string {
   if (!css) return "";
   const o = normalizeBorderOptions(options), fallback = defaultBorderDistance(o.measure);
   const parts = [css];
@@ -77,6 +83,7 @@ export function formatPageBorder(css: string, sides: readonly string[] | null, o
   if (o.measure === "text" && !o.surroundHeader) parts.push("nohdr");
   if (o.measure === "text" && !o.surroundFooter) parts.push("noftr");
   if (apply.section !== null) parts.push(`apply:s${Math.max(1, Math.round(apply.section))}${apply.part === "all" ? "" : `-${apply.part}`}`);
+  if (effect === "shadow" || effect === "3d") parts.push(`effect:${effect}`);
   const kept = sides && sides.length > 0 && sides.length < 4 ? sides : null;
   if (kept) parts.push(`sides:${kept.join(",")}`);
   return parts.join(" ");
