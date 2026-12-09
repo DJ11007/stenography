@@ -3313,6 +3313,731 @@
           "solution": "1. DESIGN → **Page Borders** → Setting: **None** → **OK**।\n\nजाँच: पेज के चारों ओर की लाइन हट जाए।"
         }
       ]
+    },
+    {
+      "title": "EFFICIENCY TEST 23",
+      "topic": "भारतीय डाक",
+      "pattern": "new paper",
+      "matter": {
+        "schemaVersion": "1",
+        "language": "Hindi",
+        "paragraphs": [
+          {
+            "id": "matter-p-1",
+            "type": "paragraph",
+            "paragraphNumber": 1,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "भारतीय डाक विभाग की स्थापना 1 अक्टूबर 1854 को हुई थी। आज भारत में डेढ़ लाख से अधिक डाकघर हैं, जो विश्व का सबसे बड़ा डाक नेटवर्क है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-2",
+            "type": "paragraph",
+            "paragraphNumber": 2,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "गाँव-गाँव तक पत्र, मनीऑर्डर और पार्सल पहुँचाने का कार्य डाकिया करता है। डाकघर बचत बैंक में ग्रामीण लोग अपना धन सुरक्षित रूप से जमा करते हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-3",
+            "type": "paragraph",
+            "paragraphNumber": 3,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "इंडिया पोस्ट पेमेंट्स बैंक ने 2019-2026 के बीच घर-घर बैंकिंग सेवा का तेज़ी से विस्तार किया है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-4",
+            "type": "paragraph",
+            "paragraphNumber": 4,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "India Post works in every village in India. Indian citizens get information in Hindi and English.",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Times New Roman"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-5",
+            "type": "paragraph",
+            "paragraphNumber": 5,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "स्पीड पोस्ट",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-6",
+            "type": "paragraph",
+            "paragraphNumber": 6,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "रजिस्टर्ड पोस्ट",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-7",
+            "type": "paragraph",
+            "paragraphNumber": 7,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डाक जीवन बीमा",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-8",
+            "type": "paragraph",
+            "paragraphNumber": 8,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "सुकन्या समृद्धि योजना",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-9",
+            "type": "paragraph",
+            "paragraphNumber": 9,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डाक टिकटों के संग्रह के शौक को फिलैटली कहते हैं। भारत का पहला डाक टिकट 1852 में सिंध डाक के नाम से जारी हुआ था।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-10",
+            "type": "table",
+            "rows": [
+              [
+                "सेवा",
+                "शुरुआत",
+                "शुल्क (₹)",
+                "समय"
+              ],
+              [
+                "स्पीड पोस्ट",
+                "1986",
+                "41",
+                "1-3 दिन"
+              ],
+              [
+                "रजिस्टर्ड पोस्ट",
+                "1854",
+                "22",
+                "3-5 दिन"
+              ],
+              [
+                "पार्सल",
+                "1854",
+                "50",
+                "4-7 दिन"
+              ],
+              [
+                "मनीऑर्डर",
+                "1880",
+                "5%",
+                "2-4 दिन"
+              ]
+            ],
+            "cellFonts": [
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ]
+            ],
+            "cellSizes": [
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "matter-p-11",
+            "type": "paragraph",
+            "paragraphNumber": 11,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 12,
+                "fontFamily": "Segoe UI"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          }
+        ],
+        "warnings": [],
+        "formattingSummary": {
+          "paragraphs": 11,
+          "runs": 11,
+          "italicParagraphs": 0,
+          "justifiedParagraphs": 0,
+          "listItems": 0,
+          "tables": 1,
+          "fonts": [
+            "Mangal",
+            "Segoe UI"
+          ]
+        }
+      },
+      "questions": [
+        {
+          "instruction": "प्रथम पैराग्राफ पर Text Effects से \"Fill - Gold, Accent 4, Soft Bevel\" इफेक्ट लगाइए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 0,
+              "props": {
+                "color": [
+                  "FFC000"
+                ]
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Text Effects and Typography (A ▾)** → **Fill - Gold, Accent 4, Soft Bevel**।\n\nजाँच: अक्षर सुनहरे (Gold) रंग में।"
+        },
+        {
+          "instruction": "पूरे डॉक्यूमेंट में शब्द \"in\" को Find whole words only से \"on\" से Replace All कीजिए (\"India\", \"Indian\", \"information\" न बदलें)।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 3,
+              "find": "works on every village on India. Indian citizens get information on Hindi",
+              "caseSensitive": true
+            }
+          ],
+          "solution": "1. HOME → **Replace** (Ctrl+H)।\n2. Find what: **in**, Replace with: **on**।\n3. **More >>** → **Find whole words only** ✔ → **Replace All** → OK → Close।\n\nजाँच: केवल अलग शब्द \"in\" बदले; India, Indian, information वही रहें।"
+        },
+        {
+          "instruction": "चतुर्थ पैराग्राफ (India Post works…) को Font डायलॉग से Underline style \"Words only\" दीजिए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 3,
+              "props": {
+                "underline": [
+                  true
+                ],
+                "underlineWordsOnly": [
+                  true
+                ]
+              }
+            }
+          ],
+          "solution": "1. चतुर्थ पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Underline style: **Words only** → **OK**।\n\nजाँच: केवल शब्दों के नीचे लाइन, शब्दों के बीच की खाली जगह पर नहीं।"
+        },
+        {
+          "instruction": "दी गई सूची (स्पीड पोस्ट … सुकन्या समृद्धि योजना) पर Arrow (➤) बुलेट लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 4,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-arrow"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 5,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-arrow"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 6,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-arrow"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 7,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-arrow"
+              ]
+            }
+          ],
+          "solution": "1. सूची की चारों लाइनें सेलेक्ट करें।\n2. HOME → **Bullets ▾** → Bullet Library से **Arrow (➤)** बुलेट।\n\nजाँच: चारों लाइनों के आगे तीर वाली बुलेट।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ में \"2019-2026\" के हाइफ़न (-) की जगह INSERT → Symbol → Special Characters से En Dash (–) लगाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 2,
+              "find": "2019–2026"
+            }
+          ],
+          "solution": "1. \"2019-2026\" में हाइफ़न (-) सेलेक्ट करें।\n2. INSERT → **Symbol ▾** → **More Symbols…** → **Special Characters** टैब → **En Dash** → **Insert** → **Close**।\n\nजाँच: 2019–2026 (थोड़ी लंबी डैश)।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट के अंत में INSERT → Table → Quick Tables से \"Tabular List\" टेबल इन्सर्ट कीजिए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "find": "Paper pads"
+            },
+            {
+              "rule": "text",
+              "kind": "body",
+              "find": "NEEDED"
+            }
+          ],
+          "solution": "1. डॉक्यूमेंट के अंत (अंतिम खाली लाइन) में क्लिक करें।\n2. INSERT → **Table ▾** → **Quick Tables** → **Tabular List**।\n\nजाँच: अंत में ITEM / NEEDED वाली टेबल।"
+        },
+        {
+          "instruction": "DESIGN → Watermark → Custom Watermark से Text \"INDIA POST\", Font \"Arial Black\" एवं Size 72 का वॉटरमार्क लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.watermark",
+              "spec": {
+                "regex": "^\\s*india post\\s*$"
+              }
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.watermarkFont",
+              "spec": [
+                "Arial Black"
+              ]
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.watermarkSize",
+              "spec": [
+                "72",
+                72
+              ]
+            }
+          ],
+          "solution": "1. DESIGN → **Watermark ▾** → **Custom Watermark…**।\n2. **Text watermark** चुनें → Text: **INDIA POST**, Font: **Arial Black**, Size: **72** → **OK**।\n\nजाँच: पेज पर तिरछा INDIA POST।"
+        },
+        {
+          "instruction": "PAGE LAYOUT → Size → More Paper Sizes से पेज का Custom size Width 20 cm एवं Height 25 cm कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.aspectRatio",
+              "spec": {
+                "regex": "^20(\\.0+)? ?/ ?25(\\.0+)?$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Size ▾** → **More Paper Sizes…**।\n2. Width: **20 cm**, Height: **25 cm** → **OK**।\n\nजाँच: Paper size में Custom size दिखे।"
+        },
+        {
+          "instruction": "टेबल की पहली सेल (सेवा) पर Diagonal Down Border लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.0.0.borderDiagonal",
+              "spec": {
+                "regex": "^down "
+              }
+            }
+          ],
+          "solution": "1. टेबल की पहली सेल (सेवा) में क्लिक करें।\n2. TABLE TOOLS → DESIGN → **Borders ▾** → **Diagonal Down Border**।\n\nजाँच: सेल में ऊपर-बाएँ से नीचे-दाएँ तिरछी लाइन।"
+        },
+        {
+          "instruction": "टेबल के पहले कॉलम (सेवा) की Width 3 cm कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.colWidths.0",
+              "spec": {
+                "regex": "^(3|2\\.9\\d*|3\\.0\\d*)$"
+              }
+            }
+          ],
+          "solution": "1. पहले कॉलम में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → Cell Size → **Width: 3 cm**।\n\nजाँच: पहला कॉलम 3 cm चौड़ा।"
+        },
+        {
+          "instruction": "टेबल के तीसरे कॉलम (शुल्क) को Align Center Right कीजिए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 0,
+              "onlyColumn": 2,
+              "cellProps": {
+                "align": [
+                  "right"
+                ],
+                "valign": [
+                  "middle"
+                ]
+              }
+            }
+          ],
+          "solution": "1. तीसरा कॉलम (शुल्क) सेलेक्ट करें (Select → Select Column)।\n2. TABLE TOOLS → LAYOUT → Alignment: **Align Center Right**।\n\nजाँच: शुल्क कॉलम का टेक्स्ट दाईं ओर और बीच में।"
+        },
+        {
+          "instruction": "टेबल की सभी रो को Distribute Rows से बराबर ऊँचाई की कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.rowHeights.0",
+              "spec": {
+                "regex": "^[0-9.]+$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.rowHeights.1",
+              "spec": {
+                "regex": "^[0-9.]+$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.rowHeights.2",
+              "spec": {
+                "regex": "^[0-9.]+$"
+              }
+            }
+          ],
+          "solution": "1. टेबल सेलेक्ट करें (Select → Select Table)।\n2. TABLE TOOLS → LAYOUT → **Distribute Rows**।\n\nजाँच: सभी रो बराबर ऊँचाई की।"
+        },
+        {
+          "instruction": "Table Properties से टेबल की Preferred width 80% एवं Text wrapping: Around कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.tableWidth",
+              "spec": {
+                "regex": "^80(\\.0+)?$"
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.tableWidthUnit",
+              "spec": [
+                "pct"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.tableWrap",
+              "spec": [
+                "around"
+              ]
+            }
+          ],
+          "solution": "1. टेबल में क्लिक करें → TABLE TOOLS → LAYOUT → **Properties**।\n2. Table टैब: **Preferred width** ✔ **80**, Measure in: **Percent**।\n3. Text wrapping: **Around** → **OK**।\n\nजाँच: टेबल पेज की 80% चौड़ाई की।"
+        },
+        {
+          "instruction": "टेबल पर Pen Style Double, Pen Weight 1½ pt से केवल Outside Borders लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.0.0.borderTop",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.0.0.borderLeft",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.0.3.borderTop",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.0.3.borderRight",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.2.0.borderLeft",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellFormats.2.3.borderRight",
+              "spec": {
+                "regex": "^double 1\\.5 "
+              }
+            }
+          ],
+          "solution": "1. टेबल सेलेक्ट करें (Select → Select Table)।\n2. TABLE TOOLS → DESIGN → Pen Style: **Double (═)**, Pen Weight: **1½ pt**।\n3. **Borders ▾** → **Outside Borders**।\n\nजाँच: टेबल के बाहर दोहरी लाइन।"
+        },
+        {
+          "instruction": "टेबल को चौथी रो (पार्सल) से Split Table कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 10,
+              "target": "blocks.0.attrs.rows.0.0",
+              "spec": [
+                "पार्सल"
+              ]
+            }
+          ],
+          "solution": "1. चौथी रो (पार्सल) में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → **Split Table**।\n\nजाँच: टेबल दो भागों में; दूसरा भाग \"पार्सल\" से शुरू।"
+        }
+      ]
     }
   ]
 }

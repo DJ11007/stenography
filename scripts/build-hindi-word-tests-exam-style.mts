@@ -34,6 +34,7 @@ const matterOf = (paragraphs: { type: string; runs?: Run[] }[], startFile: strin
 const value = (place: number, target: string, spec: unknown) => ({ rule: "value", kind: "body", place, target: `blocks.0.${target}`, spec });
 const words = (place: number, props: Record<string, unknown>) => ({ rule: "words", kind: "body", place, props });
 const page = (key: string, spec: unknown) => ({ rule: "value", target: `pageLayout.${key}`, spec });
+const text = (place: number, find: string, extra: Record<string, unknown> = {}) => ({ rule: "text", kind: "body", place, find, ...extra });
 const column = (onlyColumn: number, cellProps: Record<string, unknown>) => ({ rule: "table", place: 0, onlyColumn, cellProps });
 const row = (onlyRow: number, cellProps: Record<string, unknown>) => ({ rule: "table", place: 0, onlyRow, cellProps });
 // "Any colour except black and white" (the editor's default text colour is 020618).
@@ -190,6 +191,80 @@ function test22() {
   return { title: "EFFICIENCY TEST 22", topic: "शिक्षा", pattern: "RSMSSB LDC 3 Sept 2019", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-22-exam-start.json"), questions };
 }
 
-const tests = [test13(), test22()];
+// ---------------------------------------------------------------- Test 23: भारतीय डाक (owner, 9 Dec 2026)
+// A NEW paper: only Word 2013 options Hindi Tests 1-22 never asked, and only ones this editor already does (the
+// owner's list: docs/word-tests/hindi-word-test-23.md). Plain starting document. Paragraph places: 0-2 Hindi,
+// 3 English ("in" x3 as a whole word, "India"/"Indian"/"information" must stay), 4-7 the list, 8 the last
+// paragraph; table 0 the given table, table 1 the Quick Table the student inserts.
+function test23() {
+  const b = paperBuilder();
+  const paragraphs = [
+    b.paragraph([run("भारतीय डाक विभाग की स्थापना 1 अक्टूबर 1854 को हुई थी। आज भारत में डेढ़ लाख से अधिक डाकघर हैं, जो विश्व का सबसे बड़ा डाक नेटवर्क है।")]),
+    b.paragraph([run("गाँव-गाँव तक पत्र, मनीऑर्डर और पार्सल पहुँचाने का कार्य डाकिया करता है। डाकघर बचत बैंक में ग्रामीण लोग अपना धन सुरक्षित रूप से जमा करते हैं।")]),
+    b.paragraph([run("इंडिया पोस्ट पेमेंट्स बैंक ने 2019-2026 के बीच घर-घर बैंकिंग सेवा का तेज़ी से विस्तार किया है।")]),
+    b.paragraph([run("India Post works in every village in India. Indian citizens get information in Hindi and English.", { fontFamily: "Times New Roman" })]),
+    b.paragraph([run("स्पीड पोस्ट")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("रजिस्टर्ड पोस्ट")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("डाक जीवन बीमा")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("सुकन्या समृद्धि योजना")], { alignment: "left" }),
+    b.paragraph([run("डाक टिकटों के संग्रह के शौक को फिलैटली कहते हैं। भारत का पहला डाक टिकट 1852 में सिंध डाक के नाम से जारी हुआ था।")]),
+    b.table([["सेवा", "शुरुआत", "शुल्क (₹)", "समय"], ["स्पीड पोस्ट", "1986", "41", "1-3 दिन"], ["रजिस्टर्ड पोस्ट", "1854", "22", "3-5 दिन"], ["पार्सल", "1854", "50", "4-7 दिन"], ["मनीऑर्डर", "1880", "5%", "2-4 दिन"]]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("प्रथम पैराग्राफ पर Text Effects से \"Fill - Gold, Accent 4, Soft Bevel\" इफेक्ट लगाइए।",
+      "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → **Text Effects and Typography (A ▾)** → **Fill - Gold, Accent 4, Soft Bevel**।\n\nजाँच: अक्षर सुनहरे (Gold) रंग में।",
+      [words(0, { color: ["FFC000"] })]),
+    q("पूरे डॉक्यूमेंट में शब्द \"in\" को Find whole words only से \"on\" से Replace All कीजिए (\"India\", \"Indian\", \"information\" न बदलें)।",
+      "1. HOME → **Replace** (Ctrl+H)।\n2. Find what: **in**, Replace with: **on**।\n3. **More >>** → **Find whole words only** ✔ → **Replace All** → OK → Close।\n\nजाँच: केवल अलग शब्द \"in\" बदले; India, Indian, information वही रहें।",
+      // The 3 whole-word "in" became "on"; India (x2), Indian and information are untouched.
+      [text(3, "works on every village on India. Indian citizens get information on Hindi", { caseSensitive: true })]),
+    q("चतुर्थ पैराग्राफ (India Post works…) को Font डायलॉग से Underline style \"Words only\" दीजिए।",
+      "1. चतुर्थ पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Underline style: **Words only** → **OK**।\n\nजाँच: केवल शब्दों के नीचे लाइन, शब्दों के बीच की खाली जगह पर नहीं।",
+      [words(3, { underline: [true], underlineWordsOnly: [true] })]),
+    q("दी गई सूची (स्पीड पोस्ट … सुकन्या समृद्धि योजना) पर Arrow (➤) बुलेट लगाइए।",
+      "1. सूची की चारों लाइनें सेलेक्ट करें।\n2. HOME → **Bullets ▾** → Bullet Library से **Arrow (➤)** बुलेट।\n\nजाँच: चारों लाइनों के आगे तीर वाली बुलेट।",
+      [4, 5, 6, 7].map((place) => value(place, "attrs.listStyle", ["bullet-arrow"]))),
+    q("तृतीय पैराग्राफ में \"2019-2026\" के हाइफ़न (-) की जगह INSERT → Symbol → Special Characters से En Dash (–) लगाइए।",
+      "1. \"2019-2026\" में हाइफ़न (-) सेलेक्ट करें।\n2. INSERT → **Symbol ▾** → **More Symbols…** → **Special Characters** टैब → **En Dash** → **Insert** → **Close**।\n\nजाँच: 2019–2026 (थोड़ी लंबी डैश)।",
+      [text(2, "2019\u20132026")]),
+    q("डॉक्यूमेंट के अंत में INSERT → Table → Quick Tables से \"Tabular List\" टेबल इन्सर्ट कीजिए।",
+      "1. डॉक्यूमेंट के अंत (अंतिम खाली लाइन) में क्लिक करें।\n2. INSERT → **Table ▾** → **Quick Tables** → **Tabular List**।\n\nजाँच: अंत में ITEM / NEEDED वाली टेबल।",
+      [{ rule: "text", kind: "body", find: "Paper pads" }, { rule: "text", kind: "body", find: "NEEDED" }]),
+    q("DESIGN → Watermark → Custom Watermark से Text \"INDIA POST\", Font \"Arial Black\" एवं Size 72 का वॉटरमार्क लगाइए।",
+      "1. DESIGN → **Watermark ▾** → **Custom Watermark…**।\n2. **Text watermark** चुनें → Text: **INDIA POST**, Font: **Arial Black**, Size: **72** → **OK**।\n\nजाँच: पेज पर तिरछा INDIA POST।",
+      [page("watermark", { regex: "^\\s*india post\\s*$" }), page("watermarkFont", ["Arial Black"]), page("watermarkSize", ["72", 72])]),
+    q("PAGE LAYOUT → Size → More Paper Sizes से पेज का Custom size Width 20 cm एवं Height 25 cm कीजिए।",
+      "1. PAGE LAYOUT → **Size ▾** → **More Paper Sizes…**।\n2. Width: **20 cm**, Height: **25 cm** → **OK**।\n\nजाँच: Paper size में Custom size दिखे।",
+      [page("aspectRatio", { regex: "^20(\\.0+)? ?/ ?25(\\.0+)?$" })]),
+    q("टेबल की पहली सेल (सेवा) पर Diagonal Down Border लगाइए।",
+      "1. टेबल की पहली सेल (सेवा) में क्लिक करें।\n2. TABLE TOOLS → DESIGN → **Borders ▾** → **Diagonal Down Border**।\n\nजाँच: सेल में ऊपर-बाएँ से नीचे-दाएँ तिरछी लाइन।",
+      [value(9, "attrs.cellFormats.0.0.borderDiagonal", { regex: "^down " })]),
+    q("टेबल के पहले कॉलम (सेवा) की Width 3 cm कीजिए।",
+      "1. पहले कॉलम में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → Cell Size → **Width: 3 cm**।\n\nजाँच: पहला कॉलम 3 cm चौड़ा।",
+      [value(9, "attrs.colWidths.0", { regex: "^(3|2\\.9\\d*|3\\.0\\d*)$" })]),
+    q("टेबल के तीसरे कॉलम (शुल्क) को Align Center Right कीजिए।",
+      "1. तीसरा कॉलम (शुल्क) सेलेक्ट करें (Select → Select Column)।\n2. TABLE TOOLS → LAYOUT → Alignment: **Align Center Right**।\n\nजाँच: शुल्क कॉलम का टेक्स्ट दाईं ओर और बीच में।",
+      [{ rule: "table", place: 0, onlyColumn: 2, cellProps: { align: ["right"], valign: ["middle"] } }]),
+    q("टेबल की सभी रो को Distribute Rows से बराबर ऊँचाई की कीजिए।",
+      "1. टेबल सेलेक्ट करें (Select → Select Table)।\n2. TABLE TOOLS → LAYOUT → **Distribute Rows**।\n\nजाँच: सभी रो बराबर ऊँचाई की।",
+      [0, 1, 2].map((row) => value(9, `attrs.rowHeights.${row}`, { regex: "^[0-9.]+$" }))),
+    q("Table Properties से टेबल की Preferred width 80% एवं Text wrapping: Around कीजिए।",
+      "1. टेबल में क्लिक करें → TABLE TOOLS → LAYOUT → **Properties**।\n2. Table टैब: **Preferred width** ✔ **80**, Measure in: **Percent**।\n3. Text wrapping: **Around** → **OK**।\n\nजाँच: टेबल पेज की 80% चौड़ाई की।",
+      [value(9, "attrs.tableWidth", { regex: "^80(\\.0+)?$" }), value(9, "attrs.tableWidthUnit", ["pct"]), value(9, "attrs.tableWrap", ["around"])]),
+    q("टेबल पर Pen Style Double, Pen Weight 1½ pt से केवल Outside Borders लगाइए।",
+      "1. टेबल सेलेक्ट करें (Select → Select Table)।\n2. TABLE TOOLS → DESIGN → Pen Style: **Double (═)**, Pen Weight: **1½ pt**।\n3. **Borders ▾** → **Outside Borders**।\n\nजाँच: टेबल के बाहर दोहरी लाइन।",
+      // The outer edges of the (first part of the) table: double 1½ pt; its bottom is left out (it moves to the second part when the table is split).
+      [["0.0", "borderTop"], ["0.0", "borderLeft"], ["0.3", "borderTop"], ["0.3", "borderRight"], ["2.0", "borderLeft"], ["2.3", "borderRight"]].map(([cell, side]) => value(9, `attrs.cellFormats.${cell}.${side}`, { regex: "^double 1\\.5 " }))),
+    q("टेबल को चौथी रो (पार्सल) से Split Table कीजिए।",
+      "1. चौथी रो (पार्सल) में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → **Split Table**।\n\nजाँच: टेबल दो भागों में; दूसरा भाग \"पार्सल\" से शुरू।",
+      // The second part is its own table starting at "पार्सल" (place 10: the paragraphs 0-8, the first part 9).
+      [value(10, "attrs.rows.0.0", ["पार्सल"])]),
+  ];
+  return { title: "EFFICIENCY TEST 23", topic: "भारतीय डाक", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-23-start.json"), questions };
+}
+
+const tests = [test13(), test22(), test23()];
 writeFileSync("tests/fixtures/hindi-word-tests-exam-style.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions, ${t.questions.filter((x) => !x.criteria.length).length} without checks yet, startDocument: ${"startDocument" in t.matter}`).join("\n"));
