@@ -1,38 +1,36 @@
-# Hindi Word Efficiency Test 23 — question plan
+# Hindi Word Efficiency Test 23 — भारतीय डाक (built 9 Dec 2026)
 
-Status: planning (owner picks questions; nothing built yet). 15 questions, 25 marks, 10 minutes, Kruti Dev passage with
-some English paragraphs and a small table. Only parts of Word 2013 that Hindi Tests 1–22 never asked.
+15 questions, 25 marks (1.66 each, last 1.76), settings copied from Test 22. Only Word 2013 options that Hindi Tests
+1–22 never asked, and only ones the exam editor really saves (each solved in the real editor; model answer
+`tests/fixtures/hindi-word-test-23-exam-model.json`). Migration: `supabase/migrations/202612091400_hindi_word_test23_new_paper.sql`
+(self-check: model answer 25, untouched paper 0 — checked locally with the grader: 15/15 and 0).
 
-## Approved by the owner (9 Dec 2026)
-
-| Tab | Question |
-|---|---|
-| HOME (Editing) | पूरे डॉक्यूमेंट में "in" को Find whole words only से "on" से Replace All कीजिए ("India" न बदले)। |
-| DESIGN | डॉक्यूमेंट पर Theme "Retrospect" लगाइए। |
-| PAGE LAYOUT | Page Setup → Layout से पेज का Vertical alignment: Center कीजिए। |
-| PAGE LAYOUT | पंचम पैराग्राफ से ठीक पहले Section Break (Continuous) लगाइए। |
-| TABLE DESIGN | टेबल पर Pen Style Double, Pen Weight 1½ pt से केवल Outside Borders लगाइए। |
-| TABLE LAYOUT | टेबल के पहले कॉलम की Width 3 cm कीजिए (Cell Size)। |
-
-Rejected by the owner: Title style, line spacing Exactly 20 pt, Shadow paragraph border, Thick green underline,
-Convert Text to Table, Bookmark, DESIGN Paragraph Spacing Double, Split Cells, Draft view.
-
-## Still needed: 9 more questions — candidates offered on 9 Dec (round 2), waiting for the owner's choice
-
-| # | Tab | Question |
+| Q | Tab | Question |
 |---|---|---|
-| A | HOME (Paragraph → Tabs) | प्रथम पैराग्राफ के बाद दी गई लाइन में 6" पर Right Tab Stop, Leader 2 (.......) लगाइए। |
-| B | HOME (Numbering) | दी गई नंबर सूची को Set Numbering Value से 5 से शुरू कीजिए। |
-| C | HOME (Borders) | तृतीय पैराग्राफ के बाद Borders → Horizontal Line लगाइए। |
-| D | HOME (Borders) | द्वितीय व तृतीय पैराग्राफ पर Outside एवं Inside Horizontal Border लगाइए। |
-| E | HOME (Bullets) | दी गई सूची पर Define New Bullet → Symbol (Wingdings) से ☺ बुलेट लगाइए। |
-| F | INSERT (Symbol) | "2019-2026" में हाइफ़न की जगह Special Characters से En Dash (–) लगाइए। |
-| G | PAGE LAYOUT | Line Numbers → Line Numbering Options से Count by 2 एवं Restart Each Page कीजिए। |
-| H | PAGE LAYOUT | Page Setup → Layout → Headers and footers में Different first page चालू कीजिए। |
-| I | TABLE DESIGN | टेबल की पहली सेल (ऊपर बाईं) पर Diagonal Down Border लगाइए। |
-| J | TABLE LAYOUT | टेबल को चौथी रो से Split Table कीजिए। |
-| K | TABLE LAYOUT | Table Properties से टेबल की Preferred width 80% एवं Text wrapping Around कीजिए। |
-| L | TABLE LAYOUT | टेबल को Convert to Text से Commas से अलग टेक्स्ट में बदलिए। |
+| 1 | HOME | Text Effects "Fill - Gold, Accent 4, Soft Bevel" on paragraph 1 |
+| 2 | HOME | Replace "in" → "on" with Find whole words only |
+| 3 | HOME | Underline style "Words only" (Font dialog) on paragraph 4 |
+| 4 | HOME | Arrow bullets on the list |
+| 5 | INSERT | Symbol → Special Characters → En Dash in "2019–2026" |
+| 6 | INSERT | Quick Tables → Tabular List at the end |
+| 7 | DESIGN | Custom Watermark "INDIA POST", Arial Black, size 72 |
+| 8 | PAGE LAYOUT | More Paper Sizes → custom 20 × 25 cm |
+| 9 | TABLE DESIGN | Diagonal Down Border on the first cell |
+| 10 | TABLE LAYOUT | First column width 3 cm |
+| 11 | TABLE LAYOUT | Column 3 (शुल्क) Align Center Right |
+| 12 | TABLE LAYOUT | Distribute Rows |
+| 13 | TABLE LAYOUT | Preferred width 80% + Text wrapping Around |
+| 14 | TABLE DESIGN | Pen Style Double, 1½ pt, Outside Borders |
+| 15 | TABLE LAYOUT | Split Table at row 4 (पार्सल) |
 
-Before building: check every chosen option works in our Word 2013 editor, is saved and can be marked
-(Theme "Retrospect" needs checking).
+## Owner-approved questions dropped (the editor cannot do or save them yet)
+
+- Page Setup → Vertical alignment: Center — greyed out.
+- Section Break (Continuous) — greyed out.
+- Theme "Retrospect" — no Themes button.
+- Set Numbering Value, Tab leader, Define New Bullet, Line Numbering options, Different first page — missing / greyed out.
+- Inside Horizontal Border after Outside Borders — fixed in the editor (9 Dec), but Outside Borders on two paragraphs
+  already saves the same as Outside + Inside, so it can't be marked apart.
+- Horizontal Line — shows on the page but is **saved as a page break** (bug).
+- Page border Shadow / 3-D setting — **not saved** (only the line is).
+- Text Effects → Shadow — "Not available in this exam editor".
