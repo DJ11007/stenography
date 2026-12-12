@@ -343,7 +343,9 @@ export function replaceEditorText(root:HTMLElement,needle:string,replacement:str
 // 88.56 as if it were already inches -- the exact bug already fixed once
 // for font size (px taken literally as pt) -- so every place that needs a
 // stored length AS INCHES must go through this, never parseFloat directly.
-export function parseInches(raw:string|null|undefined):number{const match=(raw??"").trim().match(/^(-?\d+(?:\.\d+)?)\s*(in|pt|px)?$/i);if(!match)return 0;const amount=Number(match[1]),unit=(match[2]??"in").toLowerCase();return unit==="pt"?amount/72:unit==="px"?amount/96:amount}
+// cm / mm too: PAGE LAYOUT > Indent stores centimetres, and the Paragraph dialog then showed Left 0" for a paragraph
+// indented 0.58" (Live Exam 27, 12 Dec 2026).
+export function parseInches(raw:string|null|undefined):number{const match=(raw??"").trim().match(/^(-?\d+(?:\.\d+)?)\s*(in|pt|px|cm|mm)?$/i);if(!match)return 0;const amount=Number(match[1]),unit=(match[2]??"in").toLowerCase();return unit==="pt"?amount/72:unit==="px"?amount/96:unit==="cm"?amount/2.54:unit==="mm"?amount/25.4:amount}
 
 export function adjustParagraphIndent(blocks:HTMLElement[],direction:-1|1,stepInches=.25){for(const block of blocks){const inches=parseInches(block.style.marginLeft);block.style.marginLeft=`${Math.max(0,inches+direction*stepInches)}in`}return blocks.length>0}
 
