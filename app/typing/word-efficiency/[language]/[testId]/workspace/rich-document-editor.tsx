@@ -1223,7 +1223,7 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
   setMessage("Header and footer closed.");
  };
  useEffect(()=>{closeHeaderFooterRef.current=closeHeaderFooter});
- const applyFontDialog=(values:{bold:boolean;italic:boolean;fontFamily:string;fontSize:string;color:string;underlineStyle:string;underlineColor:string;strike:boolean;doubleStrike:boolean;superscript:boolean;subscript:boolean;smallCaps:boolean;allCaps:boolean;hidden:boolean;outline:boolean;emboss:boolean;charScale:string;charSpacing:string;charPosition:string;kerningEnabled:boolean;kerningMin:string})=>{
+ const applyFontDialog=(values:{bold:boolean;italic:boolean;fontFamily:string;fontSize:string;color:string;underlineStyle:string;underlineColor:string;strike:boolean;doubleStrike:boolean;superscript:boolean;subscript:boolean;smallCaps:boolean;allCaps:boolean;hidden:boolean;outline:boolean;emboss:boolean;charScale:string;charSpacing:string;charPosition:string;kerningEnabled:boolean;kerningMin:string;keepOutline?:boolean})=>{
   // Word applies only what was changed in the dialog: the font, size and colour
   // shown are just the first character's, and re-applying them restyled text
   // (e.g. turned a paragraph into Segoe UI) the student never meant to change.
@@ -1236,8 +1236,10 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
   // The dialog has no Outline box: "outline" is just what the text already had. Re-applying it
   // drew a new BLACK outline over a red one (Text Effects > Outline > Red, then Font > Advanced
   // spacing on the same text lost the red). An existing outline is kept as it is unless the
-  // font colour was changed here.
-  if(initial&&initial.outline&&values.outline&&values.color===initial.color)values={...values,outline:false,color:""};
+  // font colour was changed here. "keepOutline" stops turnOffEffects below from then REMOVING it: Live Exam 27
+  // (12 Dec 2026), Q11 red outline on paragraph 5 then Q13 Font > Advanced > Expanded 1.15 on the same paragraph
+  // wiped the outline for nearly every student.
+  if(initial&&initial.outline&&values.outline&&values.color===initial.color)values={...values,outline:false,color:"",keepOutline:true};
   if(initial){if(values.fontFamily===initial.fontFamily)values={...values,fontFamily:""};if(values.fontSize===initial.fontSize)values={...values,fontSize:""};if(values.color===initial.color&&!values.outline&&!values.emboss)values={...values,color:""}}
   // A table selection (Select Row / Column / cells) formats every selected cell, as in Word.
   withCellsRef.current(()=>applyFontValues(values,{boldChanged,italicChanged,underlineChanged,strikeChanged}));
@@ -1270,7 +1272,7 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
    // An effect unticked in the dialog (Emboss, Outline, Small caps, All caps, Hidden) is REMOVED: from layers inside the
    // selection, and -- marked "false" on this layer -- over a layer around it. It used to be only ever added, so
    // "remove the Emboss from the footer" left the footer embossed (found building Hindi Word Test 22, 30 Nov 2026).
-   turnOffEffects(target,values);
+   turnOffEffects(target,values.keepOutline?{...values,outline:true}:values);
    if(values.strike||values.doubleStrike){const strike=document.createElement("span");strike.style.textDecorationLine="line-through";strike.style.textDecorationStyle=values.doubleStrike?"double":"solid";strike.style.textDecorationColor="currentColor";strike.append(...target.childNodes);target.append(strike)}
       }
 savedRange.current=wrapped.range;repairHeaderFooterLines();changed();
