@@ -160,6 +160,40 @@ export function isBlankCell(cell: SheetCell) {
 }
 
 /** Insert (delta 1) or delete (delta -1) a row; cells and merged ranges below move. */
+/** A formula after rows (or columns) are inserted or deleted at `at`, as Excel adjusts it: references at or past
+ *  the place move with their cells ($ parts too), a range grows or shrinks, and a reference to a deleted row or
+ *  column becomes #REF!. Text in quotes is left alone. */
+export function adjustFormulaReferences(formula: string | null, axis: "row" | "col", at: number, delta: 1 | -1): string | null {
+  if (!formula) return formula;
+  const ref = "(\\$?)([A-Za-z]{1,2})(\\$?)([0-9]{1,3})";
+  const pattern = new RegExp(`("(?:[^"]|"")*")|(?<![A-Za-z0-9_$.])${ref}(?::${ref})?(?![A-Za-z0-9_(])`, "g");
+  const position = (letters: string, digits: string) => (axis === "row" ? Number(digits) : columnIndex(letters));
+  const write = (colAbs: string, letters: string, rowAbs: string, digits: string, value: number) =>
+    axis === "row" ? `${colAbs}${letters.toUpperCase()}${rowAbs}${value}` : `${colAbs}${columnLetters(value)}${rowAbs}${digits}`;
+  return formula.replace(pattern, (match, quoted: string | undefined, ca1: string, l1: string, ra1: string, d1: string, ca2?: string, l2?: string, ra2?: string, d2?: string) => {
+    if (quoted) return match;
+    const p1 = position(l1, d1);
+    if (l2 === undefined || d2 === undefined) {
+      if (delta < 0 && p1 === at) return "#REF!";
+      return write(ca1, l1, ra1, d1, p1 >= at ? p1 + delta : p1);
+    }
+    const p2 = position(l2, d2), lo = Math.min(p1, p2), hi = Math.max(p1, p2);
+    let a = lo, b = hi;
+    if (delta > 0) { if (a >= at) a++; if (b >= at) b++; }
+    else { if (a > at) a--; if (b >= at) b--; if (b < a) return "#REF!"; }
+    const [first, second] = p1 <= p2 ? [a, b] : [b, a];
+    return `${write(ca1, l1, ra1, d1, first)}:${write(ca2!, l2, ra2!, d2, second)}`;
+  });
+}
+// A formula left with #REF! (its row or column was deleted) is kept as the value #REF!, which Excel shows there: the
+// saved sheet (and the database check) allow no "#" or "!" in a formula, so keeping it would refuse every save.
+const adjustCells = (cells: Record<string, SheetCell>, axis: "row" | "col", at: number, delta: 1 | -1) =>
+  Object.fromEntries(Object.entries(cells).map(([ref, cell]) => {
+    if (!cell.formula) return [ref, cell];
+    const formula = adjustFormulaReferences(cell.formula, axis, at, delta);
+    return [ref, formula?.includes("#REF!") ? { ...cell, formula: null, value: "#REF!" } : { ...cell, formula }];
+  }));
+
 export function shiftRows(cells: Record<string, SheetCell>, merges: string[], at: number, delta: 1 | -1) {
   const next: Record<string, SheetCell> = {};
   for (const [ref, cell] of Object.entries(cells)) {
@@ -168,6 +202,7 @@ export function shiftRows(cells: Record<string, SheetCell>, merges: string[], at
     const row = parsed.row >= at && !(delta < 0 && parsed.row === at) ? parsed.row + delta : parsed.row;
     if (row >= 1 && row <= MAX_ROWS) next[refAt(row, parsed.col)] = cell;
   }
+  const adjusted = adjustCells(next, "row", at, delta);
   const nextMerges = merges.flatMap((range) => {
     const rect = parseRange(range); if (!rect) return [];
     if (delta < 0 && rect.r1 === at && rect.r2 === at) return [];
@@ -176,7 +211,7 @@ export function shiftRows(cells: Record<string, SheetCell>, merges: string[], at
     const moved = { ...rect, r1, r2: Math.max(r1, r2) };
     return moved.r1 === moved.r2 && moved.c1 === moved.c2 ? [] : [rangeString(moved)];
   });
-  return { cells: next, merges: nextMerges };
+  return { cells: adjusted, merges: nextMerges };
 }
 export function shiftColumns(cells: Record<string, SheetCell>, merges: string[], at: number, delta: 1 | -1) {
   const next: Record<string, SheetCell> = {};
@@ -186,6 +221,7 @@ export function shiftColumns(cells: Record<string, SheetCell>, merges: string[],
     const col = parsed.col >= at && !(delta < 0 && parsed.col === at) ? parsed.col + delta : parsed.col;
     if (col >= 0 && col < MAX_COLS) next[refAt(parsed.row, col)] = cell;
   }
+  const adjusted = adjustCells(next, "col", at, delta);
   const nextMerges = merges.flatMap((range) => {
     const rect = parseRange(range); if (!rect) return [];
     if (delta < 0 && rect.c1 === at && rect.c2 === at) return [];
@@ -194,7 +230,7 @@ export function shiftColumns(cells: Record<string, SheetCell>, merges: string[],
     const moved = { ...rect, c1, c2: Math.max(c1, Math.min(c2, MAX_COLS - 1)) };
     return moved.r1 === moved.r2 && moved.c1 === moved.c2 ? [] : [rangeString(moved)];
   });
-  return { cells: next, merges: nextMerges };
+  return { cells: adjusted, merges: nextMerges };
 }
 
 /** Rows and columns the saved sheet needs: everything used, never fewer than the starting sheet had. */

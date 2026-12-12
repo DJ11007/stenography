@@ -301,7 +301,7 @@ export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [
   }),
   T(44, "layout", "Page Setup में Center on page: Horizontally ✔ करें।", "PAGE LAYOUT → Margins → Custom Margins → Center on page: Horizontally ✔ → OK।", "Margins → Custom Margins → ✔ Horizontally → OK", (doc) => sheet(doc).centerHorizontally ? ok() : no("Center on page — Horizontally ✔ नहीं है।")),
   // FORMULAS · DATA
-  T(45, "data", "G4:G15 का नाम \"FeePaid\" रखें (Define Name)।", "G4:G15 select → FORMULAS → Define Name → Name: FeePaid → OK।", "G4:G15 → FORMULAS → Define Name → FeePaid → OK", (doc) => {
+  T(45, "data", "G4:G15 का नाम \"FeePaid\" रखें (Define Name)।", "G4:G15 select → FORMULAS → Define Name → Name: FeePaid → OK। (या Name Box में FeePaid लिखकर Enter)", "G4:G15 → FORMULAS → Define Name → FeePaid → OK", (doc) => {
     const names = sheet(doc).definedNames ?? {};
     const key = Object.keys(names).find((name) => name.toLowerCase() === "feepaid");
     if (!key) return no("\"FeePaid\" नाम नहीं मिला।");

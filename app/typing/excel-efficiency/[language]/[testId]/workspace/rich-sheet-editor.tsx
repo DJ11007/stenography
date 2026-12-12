@@ -1409,6 +1409,8 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   };
   const removeHyperlink = () => { const current = cellOf(cells, activeCellRef); change("clearHyperlinks", { cells: { ...cells, [activeCellRef]: { ...current, link: null, fontColor: current.fontColor === "0563C1" ? null : current.fontColor, underline: current.fontColor === "0563C1" ? false : current.underline } } }); closeDialog(); };
 
+  // The selection as Excel writes a name's range: $G$4:$G$15.
+  const absoluteSelection = () => rangeString(selection).split(":").map((part) => part.replace(/^([A-Z]+)(\d+)$/, (_, letters: string, digits: string) => `$${letters}$${digits}`)).join(":");
   const defineName = (name: string, range: string) => { change("defineName", { sheet: { ...sheet, definedNames: { ...(sheet.definedNames ?? {}), [name]: range } } }); closeDialog(); setNotice(`The name ${name} now refers to ${range}. Use it in formulas, e.g. =SUM(${name}).`); };
   const deleteName = (name: string) => { const names = { ...(sheet.definedNames ?? {}) }; delete names[name]; change("defineName", { sheet: { ...sheet, definedNames: names } }); };
 
@@ -1444,6 +1446,9 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     // A1 and a1 are the same address, as in Excel: parseRange/parseRef already uppercase before matching.
     const named = Object.entries(sheet.definedNames ?? {}).find(([name]) => name.toUpperCase() === text.trim().toUpperCase())?.[1];
     const rect = parseRange(named ?? text.trim());
+    // A new name typed in the Name Box names the selection, as in Excel (FeePaid with G4:G15 selected).
+    const newName = text.trim();
+    if (!rect && !named && /^[A-Za-z_][A-Za-z0-9_.]{0,39}$/.test(newName) && !/^[A-Z]{1,3}[0-9]{1,7}$/i.test(newName) && !submitted && singleArea()) { setNameBoxEditing(false); focusGrid(); defineName(newName, absoluteSelection()); return; }
     if (rect) { selectRect(rect); setNotice(null); } else setNotice("Type a cell, a range such as A27:L27, or a defined name.");
     setNameBoxEditing(false); focusGrid();
   };
@@ -2049,7 +2054,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       {sheet.formulaBar && <div className="flex items-center gap-2 border-b border-slate-300 bg-white px-2 py-1">
         <StoreInput store={nameBoxStore} live={nameBoxEditing} fallback={nameBoxValue} aria-label="Name Box"
           onFocus={(event) => { nameBoxStore.set(nameBoxValue); setNameBoxEditing(true); selectAllOnFocus.onFocus(event); }} onMouseUp={selectAllOnFocus.onMouseUp}
-          onText={(value) => nameBoxStore.set(value.toUpperCase())}
+          onText={(value) => nameBoxStore.set(value)}
           onKeyDown={(event) => { if (event.key === "Enter") goToName(nameBoxStore.get()); if (event.key === "Escape") { setNameBoxEditing(false); focusGrid(); } }}
           onBlur={() => setNameBoxEditing(false)} className="h-6 w-24 shrink-0 rounded-sm border border-slate-300 px-1 text-[12px]" />
         <button type="button" aria-label="Insert Function" title="Insert Function" disabled={submitted} onMouseDown={(event) => event.preventDefault()} onClick={() => openDialog({ kind: "insertFunction" })} className="px-1 font-serif text-[13px] italic text-slate-500 hover:bg-slate-100 disabled:opacity-50">fx</button>
@@ -2337,7 +2342,7 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       {dialog?.kind === "series" && <SeriesDialog defaultDirection={selection.r2 - selection.r1 >= selection.c2 - selection.c1 ? "columns" : "rows"} onOk={fillSeries} onCancel={closeDialog} />}
       {dialog?.kind === "goToSpecial" && <GoToSpecialDialog onOk={goToSpecial} onCancel={closeDialog} />}
       {dialog?.kind === "hyperlink" && <HyperlinkDialog initialText={active.value == null ? "" : String(active.value)} initialAddress={active.link ?? ""} onOk={setHyperlink} onRemove={active.link ? removeHyperlink : undefined} onCancel={closeDialog} />}
-      {dialog?.kind === "defineName" && <DefineNameDialog refersTo={rangeString(selection).split(":").map((part) => part.replace(/^([A-Z]+)(\d+)$/, (_, letters: string, digits: string) => `$${letters}$${digits}`)).join(":")} onOk={defineName} onCancel={closeDialog} />}
+      {dialog?.kind === "defineName" && <DefineNameDialog refersTo={absoluteSelection()} onOk={defineName} onCancel={closeDialog} />}
       {dialog?.kind === "nameManager" && <NameManagerDialog names={sheet.definedNames ?? {}} onDelete={deleteName} onNew={() => openDialog({ kind: "defineName" })} onCancel={closeDialog} />}
       {dialog?.kind === "validation" && <DataValidationDialog current={validationFor(activeCellRef)} onOk={setValidation} onClear={clearValidation} onCancel={closeDialog} />}
       {dialog?.kind === "textToColumns" && <TextToColumnsDialog onOk={textToColumns} onCancel={closeDialog} />}
