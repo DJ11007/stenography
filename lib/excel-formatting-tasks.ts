@@ -363,7 +363,11 @@ const FIRST_TASKS: ExcelFormattingTask[] = [
   }),
 ];
 
-export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [...FIRST_TASKS, ...MORE_TASKS];
+// Shown numbers run 1, 2, 3 ... in tab order (owner, 12 Dec 2026: the Font tab went 1-6 then 56). The ids (E01-E250,
+// the creation numbers) stay as they were: solved progress is saved under them.
+export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = EXCEL_FORMATTING_TABS
+  .flatMap((tab) => [...FIRST_TASKS, ...MORE_TASKS].filter((task) => task.tab === tab.id))
+  .map((task, at) => ({ ...task, number: at + 1 }));
 export const excelFormattingTask = (id: string) => EXCEL_FORMATTING_TASKS.find((task) => task.id === id.toUpperCase());
 export const formattingTasksOfTab = (tab: string) => EXCEL_FORMATTING_TASKS.filter((task) => task.tab === tab);
 /** The sheet a task opens on: a fresh copy of the sample, with the task's own changes (if any). */
