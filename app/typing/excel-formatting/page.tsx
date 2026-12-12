@@ -11,7 +11,7 @@ import { EXCEL_FORMATTING_TABS, EXCEL_FORMATTING_TASKS, formattingTasksOfTab } f
 
 export const metadata: Metadata = {
   title: "Excel Formatting",
-  description: "MS Excel 2013 formatting practice on the Excel 2013 screen: 55 tasks of the Samradhi Classes Excel Formatting booklet, tab by tab, checked at once. For the RSSB LDC efficiency test.",
+  description: "MS Excel 2013 formatting practice on the Excel 2013 screen: 250 tasks of the Samradhi Classes Excel Formatting booklet, tab by tab and dialog by dialog, with exam-style combos and fix-the-mistake questions, checked at once. For the RSSB LDC efficiency test.",
 };
 
 const PHONE = "70143 71324";
@@ -37,7 +37,7 @@ export default async function ExcelFormattingPage() {
           <p className="mt-2 text-xs font-black uppercase tracking-[.22em] text-emerald-300">Excel Formatting</p>
           <h1 className="mt-2 max-w-4xl text-3xl font-black tracking-tight sm:text-4xl">MS Excel 2013 Formatting Practice</h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
-            Excel 2013 जैसी screen पर formatting के 55 tasks — HOME (Font, Alignment, Number, Conditional Formatting, Cells), INSERT, PAGE LAYOUT, FORMULAS, DATA, REVIEW और VIEW। हर task एक ही Student Fee Record sheet पर; ✓ Check दबाते ही पता चलता है कि सही हुआ या क्या बाकी है। 2 बार गलत होने पर answer खुल जाता है।
+            Excel 2013 जैसी screen पर formatting के {EXCEL_FORMATTING_TASKS.length} tasks — हर tab का हर option और Format Cells, Page Setup, Paste Special, Series, Go To Special, Data Validation जैसे dialogs के options; साथ में paper जैसे Exam Combo सवाल और Fix the Mistake (sheet में गलती ठीक करें)। हर task एक ही Student Fee Record sheet पर; ✓ Check दबाते ही पता चलता है कि सही हुआ या क्या बाकी है। 2 बार गलत होने पर answer खुल जाता है।
           </p>
         </div>
       </section>

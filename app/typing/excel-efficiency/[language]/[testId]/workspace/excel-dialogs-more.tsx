@@ -50,10 +50,18 @@ export function SeriesDialog({ defaultDirection, defaultType = "linear", onOk, o
   const [trend, setTrend] = useState(false);
   const [step, setStep] = useState("1"), [stop, setStop] = useState("");
   const usesStep = type !== "autofill" && !(trend && type !== "date");
-  const ok = type === "autofill" || ((!usesStep || (step.trim() !== "" && Number.isFinite(Number(step)))) && (stop.trim() === "" || Number.isFinite(Number(stop))));
+  // Stop value: a number, or (as Excel allows) a date such as 01-12-2026, read as its date number.
+  const stopNumber = (() => {
+    const raw = stop.trim();
+    if (raw === "" || Number.isFinite(Number(raw))) return raw === "" ? null : Number(raw);
+    const dmy = raw.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+    if (!dmy || Number(dmy[2]) < 1 || Number(dmy[2]) > 12 || Number(dmy[1]) < 1 || Number(dmy[1]) > 31) return Number.NaN;
+    return Math.round((Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])) - Date.UTC(1899, 11, 30)) / 86400000);
+  })();
+  const ok = type === "autofill" || ((!usesStep || (step.trim() !== "" && Number.isFinite(Number(step)))) && (stopNumber === null || Number.isFinite(stopNumber)));
   const box = "rounded-sm border border-[#d5d5d5] px-2 pb-1.5 pt-0.5";
   return (
-    <DialogShell title="Series" onCancel={onCancel} width={330} footer={<Footer okDisabled={!ok} onOk={() => onOk({ direction, type, dateUnit, trend: trend && (type === "linear" || type === "growth"), step: Number(step) || 0, stop: stop.trim() === "" || type === "autofill" ? null : Number(stop) })} onCancel={onCancel} />}>
+    <DialogShell title="Series" onCancel={onCancel} width={330} footer={<Footer okDisabled={!ok} onOk={() => onOk({ direction, type, dateUnit, trend: trend && (type === "linear" || type === "growth"), step: Number(step) || 0, stop: stopNumber === null || type === "autofill" ? null : stopNumber })} onCancel={onCancel} />}>
       <div className="grid grid-cols-[1fr_1fr_1fr] gap-2">
         <fieldset className={box}><legend className="px-0.5">Series in</legend><Radio label="Rows" checked={direction === "rows"} onChange={() => setDirection("rows")} /><Radio label="Columns" checked={direction === "columns"} onChange={() => setDirection("columns")} /></fieldset>
         <fieldset className={box}><legend className="px-0.5">Type</legend>{([["linear", "Linear"], ["growth", "Growth"], ["date", "Date"], ["autofill", "AutoFill"]] as [SeriesType, string][]).map(([value, label]) => <Radio key={value} label={label} checked={type === value} onChange={() => setType(value)} />)}</fieldset>
@@ -197,6 +205,20 @@ export function MoreColorsDialog({ title, initial, onOk, onCancel }: { title: st
       <p>{title}</p>
       <div className="mt-2 flex items-center gap-3"><input type="color" aria-label="Color picker" value={`#${valid ? hex : "000000"}`} onChange={(event) => setHex(event.target.value.slice(1))} className="h-16 w-24" />
         <label className="flex items-center gap-1.5">Hex: #<input aria-label="Hex" value={hex} maxLength={6} onChange={(event) => setHex(event.target.value.replace(/[^0-9A-Fa-f]/g, ""))} className={`${field} w-20`} /></label></div>
+      {/* Excel 2013's Custom tab: Color model RGB, Red / Green / Blue 0-255 (kept in step with the hex box). */}
+      <div className="mt-2 grid grid-cols-[90px_70px] items-center gap-x-2 gap-y-1">
+        <span>Color model:</span><span>RGB</span>
+        {(["Red", "Green", "Blue"] as const).map((channel, at) => {
+          const part = valid ? parseInt(hex.slice(at * 2, at * 2 + 2), 16) : 0;
+          return <label key={channel} className="contents"><span><u>{channel[0]}</u>{channel.slice(1)}:</span>
+            <input aria-label={channel} type="number" min={0} max={255} value={part} onChange={(event) => {
+              const next = Math.max(0, Math.min(255, Math.round(Number(event.target.value) || 0)));
+              const parts = [0, 1, 2].map((i) => (valid ? hex.slice(i * 2, i * 2 + 2) : "00"));
+              parts[at] = next.toString(16).padStart(2, "0");
+              setHex(parts.join("").toUpperCase());
+            }} className={`${field} w-16`} /></label>;
+        })}
+      </div>
       <div className="mt-3 flex gap-2"><span>New</span><span className="h-6 w-12 border" style={{ background: valid ? `#${hex}` : "#fff" }} /><span>Current</span><span className="h-6 w-12 border" style={{ background: initial ? `#${initial}` : "#fff" }} /></div>
     </DialogShell>
   );

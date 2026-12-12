@@ -6,30 +6,43 @@
 // bold/italic, decimals, conditional formatting, fill, charts, freeze panes, sheet name/tab colour, borders ...).
 import type { ExcelDocument, SheetCell, SheetSettings } from "./excel-document.ts";
 import { DEFAULT_SHEET_SETTINGS } from "./excel-document.ts";
+// The 195 tasks added on 12 Dec 2026 (E56-E250). That file uses the helpers below only inside its checks, so the
+// two modules may import each other.
+import { MORE_TASKS } from "./excel-formatting-tasks-more.ts";
 
 export type CheckResult = { ok: boolean; hint?: string };
 export type ExcelFormattingTab = { id: string; title: string; hindi: string };
 export const EXCEL_FORMATTING_TABS: ExcelFormattingTab[] = [
-  { id: "font", title: "HOME · Font", hindi: "Bold, Size, Colour, Fill, Underline, Strikethrough, Borders" },
-  { id: "alignment", title: "HOME · Alignment", hindi: "Merge & Center, Wrap Text, Orientation, Indent, Format Painter" },
-  { id: "number", title: "HOME · Number", hindi: "Accounting, Currency, Percentage, Date, Comma, Decimal" },
-  { id: "conditional", title: "Conditional Formatting", hindi: "Greater Than, Data Bars, Duplicate, Top 10, Text Contains, Color Scale" },
-  { id: "cells", title: "HOME · Cells & Editing", hindi: "Width, Height, AutoFit, Insert, Hide, Rename, Tab Color, Replace, Clear" },
-  { id: "insert", title: "INSERT", hindi: "Column Chart, Pie Chart, Hyperlink, Header & Footer" },
-  { id: "layout", title: "PAGE LAYOUT", hindi: "Orientation, Size, Margins, Print Area, Print Titles, Scale, Sheet Options" },
-  { id: "data", title: "FORMULAS · DATA", hindi: "Define Name, Sort, Filter, Data Validation, Remove Duplicates" },
-  { id: "review", title: "REVIEW · VIEW", hindi: "Comment, Protect Sheet, Freeze Panes, Gridlines, Headings, Zoom" },
+  { id: "font", title: "HOME · Font", hindi: "Bold, Size, Colour, Fill, Underline, Strikethrough, Superscript, Borders" },
+  { id: "alignment", title: "HOME · Alignment", hindi: "Merge, Wrap Text, Orientation, Indent, Shrink to Fit, Format Painter" },
+  { id: "number", title: "HOME · Number", hindi: "Accounting, Currency, Percentage, Date, Time, Fraction, Scientific, Decimal" },
+  { id: "conditional", title: "Conditional Formatting", hindi: "Highlight Rules, Top/Bottom, Data Bars, Color Scales, Icon Sets" },
+  { id: "styles", title: "Styles & Tables", hindi: "Cell Styles (Good, Bad, Title, Total ...), Format as Table" },
+  { id: "cells", title: "HOME · Cells", hindi: "Insert, Delete, Width, Height, AutoFit, Hide, Rename, Tab Color, Lock" },
+  { id: "clipboard", title: "Clipboard", hindi: "Cut, Copy, Paste Values, Paste Special, Transpose, Format Painter" },
+  { id: "editing", title: "Editing: Fill, Find, Go To", hindi: "AutoSum, Fill Down/Right, Series, Clear, Replace, Go To Special" },
+  { id: "insert", title: "INSERT", hindi: "Charts, Symbol, Hyperlink, Header & Footer" },
+  { id: "layout", title: "PAGE LAYOUT", hindi: "Orientation, Size, Margins, Breaks, Print Area, Print Titles, Scale, Sheet Options" },
+  { id: "pagesetup", title: "Page Setup dialog", hindi: "Page, Margins, Header/Footer, Sheet tab के सारे options" },
+  { id: "formulas", title: "FORMULAS", hindi: "Define Name, Name Box, Name Manager" },
+  { id: "data", title: "DATA", hindi: "Sort, Filter, Data Validation, Text to Columns, Remove Duplicates" },
+  { id: "review", title: "REVIEW", hindi: "Comment, Protect Sheet" },
+  { id: "view", title: "VIEW", hindi: "Freeze Panes, Gridlines, Headings, Formula Bar, Zoom" },
+  { id: "combo", title: "Exam Combo", hindi: "Paper जैसे सवाल — एक सवाल में 3–5 काम" },
+  { id: "fix", title: "Fix the Mistake", hindi: "Sheet में गलती है — ठीक करें" },
 ];
 
 export type ExcelFormattingTask = {
   id: string; number: number; tab: string; prompt: string; hint: string; steps: string;
   check: (doc: ExcelDocument) => CheckResult;
+  /** Changes made to the fresh sample before the task opens (the mistake of a Fix the Mistake task, extra data). */
+  start?: (doc: ExcelDocument) => void;
 };
 
 // ---------- the sample sheet ----------
-const BLANK: SheetCell = { value: null, formula: null, bold: false, italic: false, underline: false, fontColor: null, fillColor: null, border: null, numberFormat: "General", align: null };
+export const BLANK: SheetCell = { value: null, formula: null, bold: false, italic: false, underline: false, fontColor: null, fillColor: null, border: null, numberFormat: "General", align: null };
 /** Excel's date number (days since 30 Dec 1899) of a day in 2026. */
-const day = (month: number, date: number) => Math.round((Date.UTC(2026, month - 1, date) - Date.UTC(1899, 11, 30)) / 86_400_000);
+export const day = (month: number, date: number) => Math.round((Date.UTC(2026, month - 1, date) - Date.UTC(1899, 11, 30)) / 86_400_000);
 // S.No, Name, Course, City, Admission Date, Total Fee, Fee Paid, Result. Row 15 repeats Amit Gupta (row 6) for
 // Remove Duplicates; Neha and Pooja failed.
 type Student = [number, string, string, string, number, number, number, string];
@@ -49,7 +62,7 @@ export const SAMPLE_STUDENTS: Student[] = [
 ];
 export const HEADINGS = ["S.No", "Student Name", "Course", "City", "Admission Date", "Total Fee", "Fee Paid", "Balance", "Paid %", "Result"];
 const COLS = "ABCDEFGHIJ".split("");
-const FIRST = 4, LAST = 15, TOTAL = 16;
+export const FIRST = 4, LAST = 15, TOTAL = 16;
 
 function sampleSheet(): ExcelDocument {
   const cells: Record<string, SheetCell> = {};
@@ -81,24 +94,24 @@ function sampleSheet(): ExcelDocument {
 export const EXCEL_FORMATTING_SAMPLE = sampleSheet();
 
 // ---------- reading the saved sheet ----------
-const ok = (): CheckResult => ({ ok: true });
-const no = (hint: string): CheckResult => ({ ok: false, hint });
-const cell = (doc: ExcelDocument, ref: string): SheetCell => ({ ...BLANK, ...(doc.cells?.[ref] ?? {}) });
-const sheet = (doc: ExcelDocument): SheetSettings => ({ ...DEFAULT_SHEET_SETTINGS, ...(doc.sheet ?? {}) });
-const range = (cols: string, from: number, to: number) => { const [a, b = a] = cols.split(""); const out: string[] = []; for (let c = COLS.indexOf(a); c <= COLS.indexOf(b); c++) for (let r = from; r <= to; r++) out.push(`${COLS[c]}${r}`); return out; };
-const allCells = (doc: ExcelDocument, refs: string[], test: (c: SheetCell) => boolean) => refs.every((ref) => test(cell(doc, ref)));
-const firstBad = (doc: ExcelDocument, refs: string[], test: (c: SheetCell) => boolean) => refs.find((ref) => !test(cell(doc, ref)));
-const strip = (text: unknown) => String(text ?? "").replace(/\$/g, "").replace(/^'?[^!]*'?!/, "").toUpperCase();
+export const ok = (): CheckResult => ({ ok: true });
+export const no = (hint: string): CheckResult => ({ ok: false, hint });
+export const cell = (doc: ExcelDocument, ref: string): SheetCell => ({ ...BLANK, ...(doc.cells?.[ref] ?? {}) });
+export const sheet = (doc: ExcelDocument): SheetSettings => ({ ...DEFAULT_SHEET_SETTINGS, ...(doc.sheet ?? {}) });
+export const range = (cols: string, from: number, to: number) => { const [a, b = a] = cols.split(""); const out: string[] = []; for (let c = COLS.indexOf(a); c <= COLS.indexOf(b); c++) for (let r = from; r <= to; r++) out.push(`${COLS[c]}${r}`); return out; };
+export const allCells = (doc: ExcelDocument, refs: string[], test: (c: SheetCell) => boolean) => refs.every((ref) => test(cell(doc, ref)));
+export const firstBad = (doc: ExcelDocument, refs: string[], test: (c: SheetCell) => boolean) => refs.find((ref) => !test(cell(doc, ref)));
+export const strip = (text: unknown) => String(text ?? "").replace(/\$/g, "").replace(/^'?[^!]*'?!/, "").toUpperCase();
 
 // ₹ is the editor's default symbol and is saved as null.
 // Colours (hex "RRGGBB"): the palette offers near shades, so they are compared by kind.
-const rgb = (hex: unknown) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? "")); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const isRed = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[0] >= 150 && c[1] <= 90 && c[2] <= 90); };
-const isLightGreen = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[1] >= 170 && c[0] >= 90 && c[0] <= 210 && c[2] <= 160); };
-const isDarkBlue = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[2] >= 80 && c[0] <= 70 && c[1] <= 110 && c[2] > c[0]); };
+export const rgb = (hex: unknown) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? "")); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+export const isRed = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[0] >= 150 && c[1] <= 90 && c[2] <= 90); };
+export const isLightGreen = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[1] >= 170 && c[0] >= 90 && c[0] <= 210 && c[2] <= 160); };
+export const isDarkBlue = (hex: unknown) => { const c = rgb(hex); return Boolean(c && c[2] >= 80 && c[0] <= 70 && c[1] <= 110 && c[2] > c[0]); };
 
 // Borders: one token per side -- t/r/b/l, lower case thin, upper case medium (Thick Box), "=" double, "!" thick.
-function sides(border: string | null | undefined) {
+export function sides(border: string | null | undefined) {
   const out: Record<string, string> = {};
   if (!border) return out;
   if (!/^(?:[trbludTRBLUD][=!:.\-~^/]?(?:@[0-9A-Fa-f]{6})?)+$/.test(border)) { for (const s of "trbl") out[s] = "thin"; return out; }
@@ -107,30 +120,30 @@ function sides(border: string | null | undefined) {
   }
   return out;
 }
-const heavy = (line: string | undefined) => line === "medium" || line === "thick";
+export const heavy = (line: string | undefined) => line === "medium" || line === "thick";
 
 /** A conditional format on the given column of the student rows (the range may start at the heading row). */
-function conditional(doc: ExcelDocument, col: string) {
+export function conditional(doc: ExcelDocument, col: string) {
   return (sheet(doc).conditionalFormats ?? []).filter((rule) => {
     const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(strip(rule.range));
     return Boolean(m && m[1] === col && m[3] === col && Number(m[2]) <= FIRST && Number(m[2]) >= 3 && Number(m[4]) >= LAST && Number(m[4]) <= TOTAL);
   });
 }
-const studentRows = (doc: ExcelDocument) => range("B", FIRST, LAST + 1).map((ref) => Number(ref.slice(1))).filter((row) => cell(doc, `B${row}`).value !== null && cell(doc, `B${row}`).value !== "");
+export const studentRows = (doc: ExcelDocument) => range("B", FIRST, LAST + 1).map((ref) => Number(ref.slice(1))).filter((row) => cell(doc, `B${row}`).value !== null && cell(doc, `B${row}`).value !== "");
 /** Every student row still has its own fee and payment after a sort (the whole row moved, not one column). */
-function rowsIntact(doc: ExcelDocument) {
+export function rowsIntact(doc: ExcelDocument) {
   return studentRows(doc).every((row) => {
     const student = SAMPLE_STUDENTS.find((s) => s[1] === cell(doc, `B${row}`).value);
     return Boolean(student && cell(doc, `G${row}`).value === student[6] && cell(doc, `D${row}`).value === student[3]);
   });
 }
 
-// ---------- the 55 tasks ----------
-const T = (number: number, tab: string, prompt: string, hint: string, steps: string, check: ExcelFormattingTask["check"]): ExcelFormattingTask =>
-  ({ id: `E${String(number).padStart(2, "0")}`, number, tab, prompt, hint, steps, check });
-const HEAD = range("AJ", 3, 3), STUDENTS = (col: string) => range(col, FIRST, LAST), WITH_TOTAL = (col: string) => range(col, FIRST, TOTAL);
+// ---------- the first 55 tasks ----------
+const T = (number: number, tab: string, prompt: string, hint: string, steps: string, check: ExcelFormattingTask["check"], start?: ExcelFormattingTask["start"]): ExcelFormattingTask =>
+  ({ id: `E${String(number).padStart(2, "0")}`, number, tab, prompt, hint, steps, check, start });
+export const HEAD = range("AJ", 3, 3), STUDENTS = (col: string) => range(col, FIRST, LAST), WITH_TOTAL = (col: string) => range(col, FIRST, TOTAL);
 
-export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [
+const FIRST_TASKS: ExcelFormattingTask[] = [
   // HOME · Font
   T(1, "font", "A1 के title को Bold, Font Size 16 और Font Color Dark Blue करें।", "A1 select → Ctrl+B → Font Size box में 16 → Font Color ▾ → Standard Colors → Dark Blue।", "A1 → Ctrl+B → Font Size 16 → Font Color ▾ → Dark Blue", (doc) => {
     const a1 = cell(doc, "A1");
@@ -301,7 +314,7 @@ export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [
   }),
   T(44, "layout", "Page Setup में Center on page: Horizontally ✔ करें।", "PAGE LAYOUT → Margins → Custom Margins → Center on page: Horizontally ✔ → OK।", "Margins → Custom Margins → ✔ Horizontally → OK", (doc) => sheet(doc).centerHorizontally ? ok() : no("Center on page — Horizontally ✔ नहीं है।")),
   // FORMULAS · DATA
-  T(45, "data", "G4:G15 का नाम \"FeePaid\" रखें (Define Name)।", "G4:G15 select → FORMULAS → Define Name → Name: FeePaid → OK। (या Name Box में FeePaid लिखकर Enter)", "G4:G15 → FORMULAS → Define Name → FeePaid → OK", (doc) => {
+  T(45, "formulas", "G4:G15 का नाम \"FeePaid\" रखें (Define Name)।", "G4:G15 select → FORMULAS → Define Name → Name: FeePaid → OK। (या Name Box में FeePaid लिखकर Enter)", "G4:G15 → FORMULAS → Define Name → FeePaid → OK", (doc) => {
     const names = sheet(doc).definedNames ?? {};
     const key = Object.keys(names).find((name) => name.toLowerCase() === "feepaid");
     if (!key) return no("\"FeePaid\" नाम नहीं मिला।");
@@ -339,20 +352,26 @@ export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [
   // REVIEW · VIEW
   T(51, "review", "B5 (Priya Meena) पर Comment \"Scholarship student\" डालें।", "B5 → REVIEW → New Comment → Scholarship student → OK।", "B5 → REVIEW → New Comment → Scholarship student", (doc) => /scholarship student/i.test(String(cell(doc, "B5").comment ?? "")) ? ok() : no("B5 पर \"Scholarship student\" comment नहीं मिला।")),
   T(52, "review", "Sheet को Protect करें (password खाली छोड़ें)।", "REVIEW → Changes → Protect Sheet → OK।", "REVIEW → Protect Sheet → OK", (doc) => sheet(doc).protected ? ok() : no("Sheet protect नहीं हुई।")),
-  T(53, "review", "B4 पर Freeze Panes लगाएँ (row 1–3 और column A रुके रहें)।", "B4 में click → VIEW → Freeze Panes → Freeze Panes।", "B4 → VIEW → Freeze Panes → Freeze Panes", (doc) => strip(sheet(doc).freeze) === "B4" ? ok() : no(`Freeze ${sheet(doc).freeze ? `${sheet(doc).freeze} पर` : "नहीं"} है — B4 में click करके Freeze Panes।`)),
-  T(54, "review", "Gridlines और Headings दोनों बंद करें (View)।", "VIEW → Show → Gridlines ✘, Headings ✘।", "VIEW → Gridlines ✘ → Headings ✘", (doc) => {
+  T(53, "view", "B4 पर Freeze Panes लगाएँ (row 1–3 और column A रुके रहें)।", "B4 में click → VIEW → Freeze Panes → Freeze Panes।", "B4 → VIEW → Freeze Panes → Freeze Panes", (doc) => strip(sheet(doc).freeze) === "B4" ? ok() : no(`Freeze ${sheet(doc).freeze ? `${sheet(doc).freeze} पर` : "नहीं"} है — B4 में click करके Freeze Panes।`)),
+  T(54, "view", "Gridlines और Headings दोनों बंद करें (View)।", "VIEW → Show → Gridlines ✘, Headings ✘।", "VIEW → Gridlines ✘ → Headings ✘", (doc) => {
     if (sheet(doc).gridlines) return no("Gridlines अभी दिख रही हैं।");
     return sheet(doc).headings ? no("Headings (A B C / 1 2 3) अभी दिख रहे हैं।") : ok();
   }),
-  T(55, "review", "Formula Bar बंद करें और Zoom 120% करें।", "VIEW → Show → Formula Bar ✘; VIEW → Zoom → Custom: 120 → OK।", "VIEW → Formula Bar ✘ → Zoom → 120% → OK", (doc) => {
+  T(55, "view", "Formula Bar बंद करें और Zoom 120% करें।", "VIEW → Show → Formula Bar ✘; VIEW → Zoom → Custom: 120 → OK।", "VIEW → Formula Bar ✘ → Zoom → 120% → OK", (doc) => {
     if (sheet(doc).formulaBar) return no("Formula Bar अभी चालू है।");
     return Number(sheet(doc).zoom) === 120 ? ok() : no(`Zoom ${sheet(doc).zoom}% है — 120% चाहिए।`);
   }),
 ];
 
+export const EXCEL_FORMATTING_TASKS: ExcelFormattingTask[] = [...FIRST_TASKS, ...MORE_TASKS];
 export const excelFormattingTask = (id: string) => EXCEL_FORMATTING_TASKS.find((task) => task.id === id.toUpperCase());
 export const formattingTasksOfTab = (tab: string) => EXCEL_FORMATTING_TASKS.filter((task) => task.tab === tab);
-export const formattingTaskStart = (): ExcelDocument => structuredClone(EXCEL_FORMATTING_SAMPLE);
+/** The sheet a task opens on: a fresh copy of the sample, with the task's own changes (if any). */
+export function formattingTaskStart(task?: ExcelFormattingTask): ExcelDocument {
+  const doc = structuredClone(EXCEL_FORMATTING_SAMPLE);
+  task?.start?.(doc);
+  return doc;
+}
 
 export function checkExcelFormattingTask(task: ExcelFormattingTask, document: unknown): CheckResult {
   const doc = document as ExcelDocument;

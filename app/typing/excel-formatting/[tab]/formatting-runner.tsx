@@ -7,7 +7,7 @@ import { EXCEL_FORMATTING_TABS, checkExcelFormattingTask, formattingTaskStart, f
 import { saveExcelFormattingTask } from "../actions";
 
 // Excel Formatting on the Excel 2013 editor (the Excel Efficiency workspace): one booklet task at a time on a fresh
-// copy of the sample fee record. ✓ Check (the editor's own button, or the one in the task bar) reads the sheet the
+// copy of the sample fee record (with the task's own changes, if any). ✓ Check (the editor's own button, or the one in the task bar) reads the sheet the
 // editor saves and says what is still missing; after 2 wrong tries the booklet's steps open. Only solved tasks go to
 // the server (checked there again); the sheet itself is not kept. The admin can try every task; nothing is saved.
 const noAutosave = async () => ({ ok: true, error: "" });
@@ -25,7 +25,8 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
   const [saveError, setSaveError] = useState("");
   const trigger = useRef<(() => void) | null>(null);
   const task = tasks[index];
-  const start = useMemo(() => formattingTaskStart(), []);
+  // A Fix the Mistake task (and a few others) opens on its own copy of the sample, with the mistake already in it.
+  const start = useMemo(() => formattingTaskStart(task), [task]);
   const attemptId = `excel-formatting-${task.id}-${run}`;
 
   const open = (to: number) => { setIndex(to); setResult(null); setShowSteps(false); setRun(run + 1); };

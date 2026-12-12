@@ -1,5 +1,5 @@
 // Builds the Samradhi Classes "MS Excel 2013 Formatting Booklet" (A4 HTML, printed to PDF by print-pdf.mjs).
-// The 55 practice tasks and their answers come from lib/excel-formatting-tasks.ts, so the booklet and the Excel
+// The practice tasks (all 250) and their answers come from lib/excel-formatting-tasks.ts, so the booklet and the Excel
 // Formatting section on sctyping.com always match. Run from the repo root:
 //   node docs/excel-formatting/build-booklet.mjs && node docs/excel-formatting/print-pdf.mjs
 import { writeFileSync } from "node:fs";
@@ -72,7 +72,7 @@ pages.push(`<div class="page cover"><div class="frame">
   <div class="stats">
     <div class="stat"><b>7</b>ribbon tabs —<br>Excel 2013 जैसे</div>
     <div class="stat"><b>1</b>sample sheet —<br>हर task इसी पर</div>
-    <div class="stat"><b>55</b>practice tasks<br>+ answers</div>
+    <div class="stat"><b>${EXCEL_FORMATTING_TASKS.length}</b>practice tasks<br>+ answers</div>
     <div class="stat"><b>15</b>MCQ + answer key</div>
   </div>
   <div style="margin-top:16px;font-size:10px;color:#334155"><span class="badge ok">✔ Excel 2013</span> Excel 2013 के नाम और रास्ते &nbsp; ${fav} हमारे Excel papers में सबसे ज़्यादा पूछे गए</div>
@@ -94,7 +94,7 @@ pages.push(page("विषय-सूची", `
     <li>REVIEW और VIEW — Comments, Protect, Freeze Panes, Gridlines, Zoom</li>
     <li>Shortcuts — एक page पर सब</li>
     <li>Exam में होने वाली आम गलतियाँ · MCQ Quiz (15)</li>
-    <li>Practice Tasks (55) — Sample Sheet पर</li>
+    <li>Practice Tasks (${EXCEL_FORMATTING_TASKS.length}) — हर tab के, Exam Combo और Fix the Mistake</li>
     <li>Answer Key — Tasks + MCQ</li>
   </ol>
   <div class="tip" style="margin-top:14px"><b>क्या सीखेंगे:</b> Efficiency test के Excel paper में formula के साथ-साथ <b>formatting</b> के सवाल हर बार आते हैं — Bold/Italic, Fill Color, Borders, Percentage, Decimal, Conditional Formatting, Chart, Freeze Panes, Sheet का नाम, Page Setup, Gridlines/Headings। इस booklet में हर ऐसे option का <b>रास्ता</b> (Tab › Group › Command), shortcut और exam वाली सावधानी है। Formulas के लिए अलग <b>Excel Formula booklet</b> है।</div>
@@ -235,13 +235,13 @@ pages.push(page("9. REVIEW और VIEW", `
 const sc = (rows) => `<table>${rows.map(([key, what]) => `<tr><td style="width:42%">${key.split(" / ").map(k).join(" / ")}</td><td>${what}</td></tr>`).join("")}</table>`;
 pages.push(page("10. Shortcuts — एक page पर सब (Excel 2013)", `
   <div class="grid2">
-    <div class="card"><h3>Formatting</h3>${sc([["Ctrl+1", "Format Cells dialog"], ["Ctrl+B / Ctrl+I / Ctrl+U", "Bold / Italic / Underline"], ["Ctrl+5", "Strikethrough"], ["Ctrl+Shift+$", "Currency (2 decimal)"], ["Ctrl+Shift+%", "Percentage (0 decimal)"], ["Ctrl+Shift+!", "Number, 2 decimal, comma"], ["Ctrl+Shift+#", "Date (dd-mmm-yy)"], ["Ctrl+Shift+~", "General"], ["Ctrl+Shift+&amp;", "Outside border"], ["Ctrl+Shift+_", "सारे borders हटाएँ"], ["Alt+Enter", "cell में नई line"], ["F4", "आख़िरी काम दोहराएँ"]])}</div>
+    <div class="card"><h3>Formatting</h3>${sc([["Ctrl+1", "Format Cells dialog"], ["Ctrl+B / Ctrl+I / Ctrl+U", "Bold / Italic / Underline"], ["Ctrl+5", "Strikethrough"], ["Ctrl+Shift+$", "Currency (2 decimal)"], ["Ctrl+Shift+%", "Percentage (0 decimal)"], ["Ctrl+Shift+!", "Number, 2 decimal, comma"], ["Ctrl+Shift+#", "Date (dd-mmm-yy)"], ["Ctrl+Shift+@", "Time"], ["Ctrl+Shift+^", "Scientific"], ["Ctrl+Shift+~", "General"], ["Ctrl+Shift+&amp;", "Outside border"], ["Ctrl+Shift+_", "सारे borders हटाएँ"], ["Alt+Enter", "cell में नई line"], ["F4", "आख़िरी काम दोहराएँ"]])}</div>
     <div class="card"><h3>Rows, Columns, Sheets</h3>${sc([["Ctrl+Space / Shift+Space", "पूरा column / पूरी row"], ["Ctrl+Shift+= / Ctrl+-", "Insert / Delete"], ["Ctrl+9 / Ctrl+Shift+9", "Row hide / unhide"], ["Ctrl+0", "Column hide"], ["Shift+F11", "नई sheet"], ["Ctrl+PageDown / Ctrl+PageUp", "अगली / पिछली sheet"], ["Alt+H O I", "AutoFit Column Width"], ["Alt+H O A", "AutoFit Row Height"], ["Alt+W F F", "Freeze Panes"]])}</div>
     <div class="card"><h3>Editing और Data</h3>${sc([["Ctrl+F / Ctrl+H", "Find / Replace"], ["Ctrl+G / F5", "Go To"], ["Ctrl+D / Ctrl+R", "Fill Down / Fill Right"], ["Ctrl+E", "Flash Fill"], ["Ctrl+Shift+L", "Filter on/off"], ["Ctrl+T", "Format as Table"], ["Alt+=", "AutoSum"], ["Ctrl+;", "आज की date"], ["Ctrl+Z / Ctrl+Y", "Undo / Redo"], ["Delete", "Clear Contents"]])}</div>
     <div class="card"><h3>Insert, Review, View, Print</h3>${sc([["Alt+F1 / F11", "Chart (इसी sheet / नई chart sheet)"], ["Ctrl+K", "Hyperlink"], ["Shift+F2", "Comment"], ["F7", "Spelling"], ["Ctrl+F3", "Name Manager"], ["Ctrl+`", "Show Formulas"], ["Ctrl+P / Ctrl+F2", "Print / Print Preview"], ["Ctrl+S / F12", "Save / Save As"], ["Ctrl+A", "सब select"], ["Ctrl+F1", "Ribbon छुपाएँ / दिखाएँ"]])}</div>
   </div>
   <div class="tip"><b>Alt keys:</b> Alt दबाने पर ribbon पर अक्षर दिखते हैं — Alt › H (HOME) › … जैसे Alt H B A = All Borders, Alt H M C = Merge &amp; Center, Alt H W = Wrap Text, Alt H L = Conditional Formatting। Mouse के बिना तेज़ काम।</div>
-  <div class="tip"><b>sctyping.com पर practice:</b> Excel Formatting में हर task ribbon के buttons से हो जाता है; कुछ shortcuts (जैसे Ctrl+5, Ctrl+K, Shift+F2) website के editor में नहीं हैं — वहाँ ribbon से करें। Exam के असली Excel 2013 में ये सब चलते हैं।</div>`));
+  <div class="tip"><b>sctyping.com पर practice:</b> Excel Formatting के editor में सारे <b>Ctrl+Shift</b> number shortcuts (~ ! @ # $ % ^ &amp; _), Ctrl+1, Ctrl+B/I/U, Ctrl+5, Ctrl+9 / Ctrl+0 / Ctrl+Shift+9, Ctrl+D / Ctrl+R, Ctrl+F / Ctrl+H, Ctrl+\` चलते हैं — Shortcut वाले tasks इन्हीं से करें। कुछ (जैसे Ctrl+K, Shift+F2, Alt keys) website पर नहीं हैं — वहाँ ribbon से करें। Exam के असली Excel 2013 में ये सब चलते हैं।</div>`));
 
 const mcq = [
   ["Format Cells dialog का shortcut?", ["Ctrl+F", "Ctrl+1", "Ctrl+Shift+F", "Alt+1"], 1],
@@ -278,26 +278,49 @@ pages.push(page("11. आम गलतियाँ · MCQ Quiz", `
       <li>Remove Duplicates में सिर्फ़ एक column ✔ रखकर students मिटा देना।</li>
       <li>Size देखे बिना छोड़ देना जब A4 कहा हो।</li>
     </ol></div>
-    <div class="card mcq"><h3>MCQ Quiz (उत्तर page ${pageNo + 4} पर)</h3>${mcq.map(([q, options], at) => `<p><b>${at + 1}.</b> ${esc(q)}<br><span class="small">${options.map((o, j) => `(${"abcd"[j]}) ${esc(o)}`).join(" &nbsp; ")}</span></p>`).join("")}</div>
+    <div class="card mcq"><h3>MCQ Quiz (उत्तर page %%ANSWER_PAGE%% पर)</h3>${mcq.map(([q, options], at) => `<p><b>${at + 1}.</b> ${esc(q)}<br><span class="small">${options.map((o, j) => `(${"abcd"[j]}) ${esc(o)}`).join(" &nbsp; ")}</span></p>`).join("")}</div>
   </div>`));
 
+// Practice tasks grouped by tab (in the website's tab order), split over as many pages as they need. A page holds
+// about PAGE_LINES lines of 11px text; a task's lines are guessed from its length (one line ~ 105 characters).
+const ordered = EXCEL_FORMATTING_TABS.flatMap((tab) => EXCEL_FORMATTING_TASKS.filter((task) => task.tab === tab.id).map((task) => ({ ...task, tabTitle: tab.title })));
+const lines = (text, perLine) => Math.max(1, Math.ceil(String(text).length / perLine));
+/** Splits items into pages: budget(pageIndex) is the room on that page, cost(item, itemsAlreadyOnThePage) an item's size. */
+const chunk = (items, budget, cost) => {
+  const out = [[]]; let used = 0;
+  for (const item of items) {
+    if (used + cost(item, out[out.length - 1]) > budget(out.length - 1) && out[out.length - 1].length) { out.push([]); used = 0; }
+    used += cost(item, out[out.length - 1]);
+    out[out.length - 1].push(item);
+  }
+  return out;
+};
 const taskList = (tasks) => {
   let html = "", tab = "";
   for (const task of tasks) {
-    if (task.tab !== tab) { tab = task.tab; html += `</ol><div class="sec">${EXCEL_FORMATTING_TABS.find((t) => t.id === tab).title}</div><ol class="tasks" start="${task.number}">`; }
-    html += `<li>${esc(task.prompt)}</li>`;
+    if (task.tab !== tab) { tab = task.tab; html += `</ol><div class="sec">${task.tabTitle}</div><ol class="tasks">`; }
+    html += `<li value="${task.number}">${esc(task.prompt)}</li>`;
   }
   return `<ol class="tasks">${html}</ol>`.replace("<ol class=\"tasks\"></ol>", "");
 };
-const half = 28;
-pages.push(page("12. Practice Tasks (1–28) — Sample Sheet पर", `
-  <div class="tip">हर task Sample Sheet (page 3) की <b>fresh copy</b> पर करें — sctyping.com › Efficiency › <b>Excel Formatting</b> में यही tasks हैं; ✓ Check बताता है कि सही हुआ या क्या बाकी है, 2 बार गलत होने पर answer खुलता है।</div>
-  ${taskList(EXCEL_FORMATTING_TASKS.slice(0, half))}`));
-pages.push(page("Practice Tasks (29–55)", taskList(EXCEL_FORMATTING_TASKS.slice(half))));
-pages.push(page("13. Answer Key", `
-  <div class="keycols">${EXCEL_FORMATTING_TASKS.map((t) => `<p><b>${t.number}.</b> ${esc(t.steps)}</p>`).join("")}</div>
-  <div class="card" style="margin-top:6px"><h3>MCQ Answers</h3><p>${mcq.map(([, options, right], at) => `<b>${at + 1}</b>-(${"abcd"[right]}) ${esc(options[right])}`).join(" &nbsp;·&nbsp; ")}</p></div>
-  <div class="tip"><b>आगे:</b> formatting के बाद formulas — <b>Formula Practice</b> (sctyping.com) और Excel Formula booklet। पूरे Excel papers: Efficiency › Excel Efficiency (Hindi + English)। Samradhi Classes · 70143 71324।</div>`));
+// A new tab heading costs about 2 lines; the first page also carries the how-to tip (about 5 lines).
+const taskCost = (task, before) => lines(task.prompt, 105) + (before.length && before[before.length - 1].tab === task.tab ? 0 : 2) + 0.25;
+const PAGE_LINES = 63;
+const taskPages = chunk(ordered, (at) => PAGE_LINES - (at === 0 ? 6 : 0), taskCost);
+const fixTip = `<div class="tip">हर task Sample Sheet (page 3) की <b>fresh copy</b> पर करें — sctyping.com › Efficiency › <b>Excel Formatting</b> में यही ${EXCEL_FORMATTING_TASKS.length} tasks हैं; ✓ Check बताता है कि सही हुआ या क्या बाकी है, 2 बार गलत होने पर answer खुलता है। <b>Exam Combo</b> = exam जैसा एक सवाल जिसमें कई काम; <b>Fix the Mistake</b> = sheet में पहले से गलती है (website पर अपने-आप लगी आती है; कागज़ पर पहले वह गलती खुद बना लें), उसे ठीक करें।</div>`;
+taskPages.forEach((list, at) => {
+  pages.push(page(at === 0 ? `12. Practice Tasks — Sample Sheet पर (${at + 1}/${taskPages.length})` : `Practice Tasks (${at + 1}/${taskPages.length})`, `${at === 0 ? fixTip : ""}${taskList(list)}`));
+});
+// Answer key (the MCQ answers close its last page, which the quiz names): two columns of 9.6px text, about KEY_LINES lines a page (one column line ~ 62 characters).
+const KEY_LINES = 150;
+const keyPages = chunk(ordered, () => KEY_LINES, (task) => lines(`${task.number}. ${task.steps}`, 62) + 0.15);
+keyPages.forEach((list, at) => {
+  const last = at === keyPages.length - 1;
+  pages.push(page(at === 0 ? `13. Answer Key (${at + 1}/${keyPages.length})` : `Answer Key (${at + 1}/${keyPages.length})`, `
+  <div class="keycols">${list.map((t) => `<p><b>${t.number}.</b> ${esc(t.steps)}</p>`).join("")}</div>${last ? `
+  <div class="card" style="margin-top:6px"><h3>MCQ Answers</h3><p>${mcq.map(([, options, right], i) => `<b>${i + 1}</b>-(${"abcd"[right]}) ${esc(options[right])}`).join(" &nbsp;·&nbsp; ")}</p></div>
+  <div class="tip"><b>आगे:</b> formatting के बाद formulas — <b>Formula Practice</b> (sctyping.com) और Excel Formula booklet। पूरे Excel papers: Efficiency › Excel Efficiency (Hindi + English)। Samradhi Classes · 70143 71324।</div>` : ""}`));
+});
 
 const css = `
 @page { size: A4; margin: 0; }
@@ -334,11 +357,11 @@ table.doc th { background: #ddebf7; text-align: center; font-weight: 800; }
 table.doc td.n { text-align: right; }
 table.doc .rc { background: #f1f5f9; color: #64748b; font-size: 8px; text-align: center; font-weight: 700; width: 16px; }
 ol.tasks { margin: 0; padding-left: 22px; }
-ol.tasks li { margin: 0 0 5px; font-size: 12px; }
+ol.tasks li { margin: 0 0 3px; font-size: 11px; line-height: 1.45; }
 .sec { font-size: 10px; font-weight: 800; color: #fff; background: #107c41; display: inline-block; padding: 1px 8px; border-radius: 4px; margin: 6px 0 3px; }
 .mcq p { margin: 0 0 5px; font-size: 11px; }
 .mcq .small { font-size: 10.2px; }
-.keycols { column-count: 2; column-gap: 12px; font-size: 10.4px; }
+.keycols { column-count: 2; column-gap: 12px; font-size: 9.6px; line-height: 1.4; }
 .keycols p { margin: 0 0 2.5px; break-inside: avoid; }
 .toc li { margin: 3px 0; font-size: 12px; }
 .small { font-size: 9px; color: #475569; }
@@ -362,7 +385,7 @@ const html = `<!DOCTYPE html>
 <style>${css}</style>
 </head>
 <body>
-${balanceColumns(pages.join("\n\n"))}
+${balanceColumns(pages.join("\n\n")).replace("%%ANSWER_PAGE%%", String(pageNo))}
 </body>
 </html>
 `;

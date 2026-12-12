@@ -584,21 +584,31 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     void navigator.clipboard?.writeText(text).catch(() => undefined);
     setNotice(cut ? "Select where to paste, then press Paste (Ctrl+V)." : null);
   };
+  /** Where a copy lands: once at the active cell, or -- as in Excel -- repeated over the whole selection when the
+   *  selection is a whole number of copies of it (one copied cell pasted on F4:F15 fills all twelve). */
+  const pasteAnchors = (rows: number, cols: number, allowRepeat: boolean) => {
+    const selRows = selection.r2 - selection.r1 + 1, selCols = selection.c2 - selection.c1 + 1;
+    if (!allowRepeat || (selRows === rows && selCols === cols) || selRows % rows || selCols % cols) return { anchors: [{ row: cursor.row, col: cursor.col }], area: { r1: cursor.row, c1: cursor.col, r2: Math.min(MAX_ROWS, cursor.row + rows - 1), c2: Math.min(MAX_COLS - 1, cursor.col + cols - 1) } };
+    const anchors: { row: number; col: number }[] = [];
+    for (let row = selection.r1; row <= selection.r2; row += rows) for (let col = selection.c1; col <= selection.c2; col += cols) anchors.push({ row, col });
+    return { anchors, area: selection };
+  };
   const paste = () => { if (!singleArea()) return;
     if (!clip) { setNotice("Copy or cut cells first (Ctrl+C / Ctrl+X), then select where to paste."); return; }
     const next = { ...cells };
     if (clip.cut) for (const ref of rectRefs(clip.rect)) delete next[ref];
     const height = clip.rect.r2 - clip.rect.r1, width = clip.rect.c2 - clip.rect.c1;
-    for (let i = 0; i <= height; i++) for (let j = 0; j <= width; j++) {
-      const row = cursor.row + i, col = cursor.col + j;
+    const { anchors, area } = pasteAnchors(height + 1, width + 1, !clip.cut);
+    for (const anchor of anchors) for (let i = 0; i <= height; i++) for (let j = 0; j <= width; j++) {
+      const row = anchor.row + i, col = anchor.col + j;
       if (row > MAX_ROWS || col >= MAX_COLS) continue;
       const source = clip.cells[refAt(clip.rect.r1 + i, clip.rect.c1 + j)] ?? EMPTY_CELL;
       // Relative references move with the paste, as in Excel (a cut keeps them).
-      next[refAt(row, col)] = { ...source, formula: clip.cut ? source.formula : shiftFormula(source.formula, cursor.row - clip.rect.r1, cursor.col - clip.rect.c1) };
+      next[refAt(row, col)] = { ...source, formula: clip.cut ? source.formula : shiftFormula(source.formula, anchor.row - clip.rect.r1, anchor.col - clip.rect.c1) };
     }
-    const destination = rectRefs({ r1: cursor.row, c1: cursor.col, r2: Math.min(MAX_ROWS, cursor.row + height), c2: Math.min(MAX_COLS - 1, cursor.col + width) });
+    const destination = rectRefs(area);
     change("paste", { cells: next }, false, clip.cut ? [...destination, ...rectRefs(clip.rect)] : destination);
-    selectRect({ r1: cursor.row, c1: cursor.col, r2: Math.min(MAX_ROWS, cursor.row + height), c2: Math.min(MAX_COLS - 1, cursor.col + width) });
+    selectRect(area);
     if (clip.cut) setClip(null);
     setNotice(null);
   };
@@ -707,7 +717,25 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     if (ctrl && key.toLowerCase() === "f") { event.preventDefault(); openDialog({ kind: "find", tab: "Find" }); return; }
     if (ctrl && key.toLowerCase() === "h") { event.preventDefault(); if (!submitted) openDialog({ kind: "find", tab: "Replace" }); return; }
     if (ctrl && event.shiftKey && key.toLowerCase() === "l") { event.preventDefault(); if (!submitted) toggleFilter(); return; }
-    if (ctrl && (key === "`" || key === "~")) { event.preventDefault(); setShowFormulas((value) => !value); return; }
+    // Excel's Ctrl+Shift format shortcuts (read from the key's place, so they work whatever the keyboard prints):
+    // ~ General, ! Number (2 decimals, separator), @ Time, # Date, $ Currency, % Percentage, ^ Scientific,
+    // & outline border, _ no borders.
+    const shifted = ctrl && event.shiftKey ? ({ Backquote: "~", Digit1: "!", Digit2: "@", Digit3: "#", Digit4: "$", Digit5: "%", Digit6: "^", Digit7: "&", Minus: "_" } as Record<string, string>)[event.code] ?? (["~", "!", "@", "#", "$", "%", "^", "&", "_"].includes(key) ? key : null) : null;
+    if (shifted) {
+      event.preventDefault();
+      if (submitted) return;
+      if (shifted === "&" || shifted === "_") { change("border", { cells: areas.reduce((next, rect) => applyBorder(next, rect, shifted === "&" ? "outside" : "none"), cells) }); return; }
+      const patch: Partial<SheetCell> = shifted === "~" ? { numberFormat: "General" } : shifted === "!" ? { numberFormat: "Number", decimals: 2 } : shifted === "@" ? { numberFormat: "Time" }
+        : shifted === "#" ? { numberFormat: "ShortDate" } : shifted === "$" ? { numberFormat: "Currency", decimals: 2, currency: null } : shifted === "%" ? { numberFormat: "Percentage", decimals: 0 } : { numberFormat: "Scientific", decimals: 2 };
+      formatSelection(patch, "numberFormat");
+      return;
+    }
+    if (ctrl && key === "`") { event.preventDefault(); setShowFormulas((value) => !value); return; }
+    // Ctrl+5 strikethrough, Ctrl+9 / Ctrl+0 hide rows / columns, Ctrl+Shift+( unhide rows, as in Excel.
+    if (ctrl && !event.shiftKey && (key === "5" || event.code === "Digit5")) { event.preventDefault(); if (!submitted) formatSelection({ strike: !active.strike }, "formatCells"); return; }
+    if (ctrl && !event.shiftKey && (key === "9" || event.code === "Digit9")) { event.preventDefault(); if (!submitted) hideRows(true); return; }
+    if (ctrl && !event.shiftKey && (key === "0" || event.code === "Digit0")) { event.preventDefault(); if (!submitted) hideColumns(true); return; }
+    if (ctrl && event.shiftKey && (key === "(" || event.code === "Digit9")) { event.preventDefault(); if (!submitted) hideRows(false); return; }
     if (event.shiftKey && key === "F2") { event.preventDefault(); if (!submitted) openDialog({ kind: "input", purpose: "comment" }); return; }
     if (event.shiftKey && key === "F3") { event.preventDefault(); if (!submitted) openDialog({ kind: "insertFunction" }); return; }
     if (selectedChart && (key === "Delete" || key === "Backspace")) { event.preventDefault(); if (!submitted) deleteChart(selectedChart); return; }
@@ -1261,9 +1289,10 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     const next = { ...cells };
     let widths = sheet.colWidths;
     const height = clip.rect.r2 - clip.rect.r1, width = clip.rect.c2 - clip.rect.c1;
-    for (let i = 0; i <= height; i++) for (let j = 0; j <= width; j++) {
+    const { anchors } = pasteAnchors(height + 1, width + 1, !choice.transpose && choice.what !== "columnWidths");
+    for (const anchor of anchors) for (let i = 0; i <= height; i++) for (let j = 0; j <= width; j++) {
       const [di, dj] = choice.transpose ? [j, i] : [i, j];
-      const row = cursor.row + di, col = cursor.col + dj;
+      const row = anchor.row + di, col = anchor.col + dj;
       if (row > MAX_ROWS || col >= MAX_COLS) continue;
       const source = clip.cells[refAt(clip.rect.r1 + i, clip.rect.c1 + j)] ?? EMPTY_CELL;
       if (choice.skipBlanks && source.value == null && !source.formula) continue;
@@ -1314,7 +1343,9 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   const fillSeries = (choice: SeriesChoice) => { if (!singleArea()) return;
     closeDialog();
     const columns = choice.direction === "columns";
-    const length = columns ? selection.r2 - selection.r1 + 1 : selection.c2 - selection.c1 + 1;
+    // One cell selected and a Stop value given: Excel keeps filling (down or across) until the Stop value.
+    const picked = columns ? selection.r2 - selection.r1 + 1 : selection.c2 - selection.c1 + 1;
+    const length = picked === 1 && choice.stop !== null && choice.type !== "autofill" ? (columns ? MAX_ROWS - selection.r1 + 1 : MAX_COLS - selection.c1) : picked;
     const lines = columns ? Array.from({ length: selection.c2 - selection.c1 + 1 }, (_, i) => selection.c1 + i) : Array.from({ length: selection.r2 - selection.r1 + 1 }, (_, i) => selection.r1 + i);
     const refOf = (line: number, k: number) => (columns ? refAt(selection.r1 + k, line) : refAt(line, selection.c1 + k));
     // AutoFill: the fill handle's own rules, from the filled cells the selection starts with.
@@ -1397,8 +1428,23 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
       return Boolean(validationFor(ref));
     });
     if (!found.length) { setNotice("No cells were found."); return; }
-    const points = found.map((ref) => parseRef(ref)!);
-    selectRect({ r1: Math.min(...points.map((p) => p.row)), c1: Math.min(...points.map((p) => p.col)), r2: Math.max(...points.map((p) => p.row)), c2: Math.max(...points.map((p) => p.col)) });
+    // Only the cells found are selected, as in Excel (several ranges, like a Ctrl+click selection): each column's
+    // runs of found rows, joined with the run beside them when they cover the same rows.
+    const points = found.map((ref) => parseRef(ref)!).sort((a, b) => a.col - b.col || a.row - b.row);
+    const runs: Rect[] = [];
+    for (const point of points) {
+      const last = runs[runs.length - 1];
+      if (last && last.c1 === point.col && last.r2 === point.row - 1) last.r2 = point.row;
+      else runs.push({ r1: point.row, c1: point.col, r2: point.row, c2: point.col });
+    }
+    const blocks: Rect[] = [];
+    for (const run of runs) {
+      const joined = blocks.find((block) => block.r1 === run.r1 && block.r2 === run.r2 && block.c2 === run.c1 - 1);
+      if (joined) joined.c2 = run.c2; else blocks.push({ ...run });
+    }
+    selectRect(blocks[blocks.length - 1]); // (this clears earlier ranges, so the others are set after it)
+    setExtraAreas(blocks.slice(0, -1));
+    setCursor({ row: blocks[0].r1, col: blocks[0].c1 });
     setNotice(`${found.length} cell${found.length === 1 ? "" : "s"} found: ${found.slice(0, 12).join(", ")}${found.length > 12 ? "…" : ""}`);
   };
 
