@@ -48,11 +48,12 @@ declare def text; before text;
 begin
   def := pg_get_functiondef('public.word_efficiency_rule_criterion_matches(jsonb,jsonb)'::regprocedure);
   before := def;
+  -- chr(13) is taken out of the search text so the patch works whatever line endings this file was saved with.
   def := replace(def,
-$o$  if rule_kind='words' then
+replace($o$  if rule_kind='words' then
    masked:=joined;
-$o$,
-$n$  if rule_kind='words' then
+$o$,chr(13),''),
+replace($n$  if rule_kind='words' then
    -- The paragraph's text is judged on the whole paragraph, not on each piece of it (Live Exam 27 Q4, 12 Dec 2026).
    if jsonb_typeof(criterion->'props')='object' and criterion->'props' ? 'text' then
     cur_text:=btrim(regexp_replace(joined,'\s+',' ','g'));
@@ -65,7 +66,7 @@ $n$  if rule_kind='words' then
     if not public.word_efficiency_prop_matches(to_jsonb(cur_text),sub) then return false;end if;
    end if;
    masked:=joined;
-$n$);
+$n$,chr(13),''));
   if def = before then raise exception 'grader patch 1 did not apply'; end if;
   before := def;
   def := replace(def,
