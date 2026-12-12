@@ -4,7 +4,7 @@
 // it looks like and what happens after the click. The Exam Combo tasks are written out by hand below.
 import type { ExcelFormattingTask } from "./excel-formatting-tasks.ts";
 
-type Place = [RegExp, string];
+export type Place = [RegExp, string];
 // Longest / most specific first. Each note is added once per answer, after the first step that names the button.
 const PLACES: Place[] = [
   // dialogs and keys
@@ -231,14 +231,20 @@ const COMBO: Record<number, string[]> = {
 
 export type DetailedAnswer = { steps: string[]; notes: string[] };
 
-/** The full answer of a task: numbered steps, plus where each button used is (once each). */
-export function detailedAnswer(task: Pick<ExcelFormattingTask, "number" | "hint">): DetailedAnswer {
-  const steps = COMBO[task.number] ?? stepsFromParts(splitHint(task.hint));
-  // Where-is-it notes come from the hint's own words (and the combo's), not from the sentences made above.
-  const text = `${task.hint} → ${(COMBO[task.number] ?? []).join(" → ").replace(/<[^>]+>/g, "")}`;
+/** Numbered steps from a hint (or the given hand-written steps), plus where each named button is (once each). Word
+ *  Practice uses it too, with its own list of places. */
+export function answerFromHint(hint: string, places: Place[], written?: string[]): DetailedAnswer {
+  const steps = written ?? stepsFromParts(splitHint(hint));
+  // Where-is-it notes come from the hint's own words (and the hand-written steps), not from the sentences made above.
+  const text = `${hint} → ${(written ?? []).join(" → ").replace(/<[^>]+>/g, "")}`;
   const notes: string[] = [];
-  for (const [pattern, note] of PLACES) if (pattern.test(text) && !notes.includes(note)) notes.push(note);
+  for (const [pattern, note] of places) if (pattern.test(text) && !notes.includes(note)) notes.push(note);
   return { steps, notes: notes.slice(0, 4) };
+}
+
+/** The full answer of an Excel Formatting task. */
+export function detailedAnswer(task: Pick<ExcelFormattingTask, "number" | "hint">): DetailedAnswer {
+  return answerFromHint(task.hint, PLACES, COMBO[task.number]);
 }
 
 /** Plain text of the answer (no HTML), for places that show text only. */

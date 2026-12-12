@@ -64,7 +64,8 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
       <p className="mr-auto min-w-[16rem] flex-1 text-sm font-bold leading-5">{task.prompt}</p>
       <button type="button" onClick={() => trigger.current?.()} className="rounded-md bg-emerald-700 px-3 py-1 text-xs font-black text-white hover:bg-emerald-800">✓ Check</button>
       <button type="button" onClick={reset} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50" title="Sample sheet फिर से शुरू से">↺ Reset</button>
-      {!showSteps && (tries[task.id] ?? 0) > 0 && <button type="button" onClick={() => setShowSteps(true)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700">Answer देखें</button>}
+      {/* The answer can be opened any time (owner, 12 Dec 2026); it also opens by itself after 2 wrong tries. */}
+      <button type="button" onClick={() => setShowSteps((value) => !value)} aria-expanded={showSteps} className="rounded-md border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 hover:bg-amber-100">{showSteps ? "Answer छिपाएँ" : "📖 Answer देखें"}</button>
       <button type="button" disabled={index === 0} onClick={() => open(index - 1)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 disabled:opacity-40">← Previous</button>
       <button type="button" disabled={index === tasks.length - 1} onClick={() => open(index + 1)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 disabled:opacity-40">Next →</button>
     </div>
