@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
     ],
     "/typing/formula-practice/booklet": ["private/formula-practice/*.pdf"],
     "/typing/word-practice/booklet": ["private/word-booklet/*.pdf"],
+    "/typing/excel-formatting/booklet": ["private/excel-formatting-booklet/*.pdf"],
   },
   turbopack: {
     root: projectRoot,

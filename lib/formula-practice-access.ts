@@ -9,7 +9,7 @@ export type FormulaPracticeAccess =
   | { state: "ok"; userId: string; isAdmin: boolean; name: string };
 
 // Word Practice (the Word booklet) follows the same rule; only the messages name it.
-export async function formulaPracticeAccess(product: "Formula Practice" | "Word Practice" = "Formula Practice"): Promise<FormulaPracticeAccess> {
+export async function formulaPracticeAccess(product: "Formula Practice" | "Word Practice" | "Excel Formatting" = "Formula Practice"): Promise<FormulaPracticeAccess> {
   const supabase = await createClient();
   const user = await sessionUser(supabase);
   if (!user) return { state: "signin" };

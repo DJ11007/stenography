@@ -1,0 +1,81 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RichSheetEditor } from "@/app/typing/excel-efficiency/[language]/[testId]/workspace/rich-sheet-editor";
+import { FullscreenButton } from "@/components/efficiency/exam-chrome";
+import { EXCEL_FORMATTING_TABS, checkExcelFormattingTask, formattingTaskStart, formattingTasksOfTab, type CheckResult } from "@/lib/excel-formatting-tasks";
+import { saveExcelFormattingTask } from "../actions";
+
+// Excel Formatting on the Excel 2013 editor (the Excel Efficiency workspace): one booklet task at a time on a fresh
+// copy of the sample fee record. ✓ Check (the editor's own button, or the one in the task bar) reads the sheet the
+// editor saves and says what is still missing; after 2 wrong tries the booklet's steps open. Only solved tasks go to
+// the server (checked there again); the sheet itself is not kept. The admin can try every task; nothing is saved.
+const noAutosave = async () => ({ ok: true, error: "" });
+
+export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string; initialSolved: string[]; canSave: boolean }) {
+  const tasks = useMemo(() => formattingTasksOfTab(tab), [tab]);
+  const info = EXCEL_FORMATTING_TABS.find((item) => item.id === tab)!;
+  const next = EXCEL_FORMATTING_TABS[EXCEL_FORMATTING_TABS.findIndex((item) => item.id === tab) + 1];
+  const [solved, setSolved] = useState(() => new Set(initialSolved));
+  const [index, setIndex] = useState(() => Math.max(0, tasks.findIndex((task) => !initialSolved.includes(task.id))));
+  const [tries, setTries] = useState<Record<string, number>>({});
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const [showSteps, setShowSteps] = useState(false);
+  const [run, setRun] = useState(0);
+  const [saveError, setSaveError] = useState("");
+  const trigger = useRef<(() => void) | null>(null);
+  const task = tasks[index];
+  const start = useMemo(() => formattingTaskStart(), []);
+  const attemptId = `excel-formatting-${task.id}-${run}`;
+
+  const open = (to: number) => { setIndex(to); setResult(null); setShowSteps(false); setRun(run + 1); };
+  const reset = () => { setResult(null); setRun(run + 1); };
+  // The latest solved / tries for the check, which the editor may hold from an earlier render.
+  const solvedRef = useRef(solved), triesRef = useRef(tries);
+  useEffect(() => { solvedRef.current = solved; triesRef.current = tries; }, [solved, tries]);
+  const check = useCallback(async (_id: string, document: unknown) => {
+    // Development only: the sheet last checked, for testing the tasks by hand (window.__sheet).
+    if (process.env.NODE_ENV === "development") (window as unknown as { __sheet?: unknown }).__sheet = document;
+    const outcome = checkExcelFormattingTask(task, document);
+    setResult(outcome);
+    const count = (triesRef.current[task.id] ?? 0) + 1;
+    setTries((value) => ({ ...value, [task.id]: count }));
+    if (!outcome.ok) { if (count >= 2) setShowSteps(true); return { ok: true, error: "" }; }
+    const first = !solvedRef.current.has(task.id);
+    setSolved((value) => new Set(value).add(task.id));
+    if (canSave && first) {
+      const saved = await saveExcelFormattingTask(task.id, document, count);
+      setSaveError(saved.error ?? "");
+    }
+    return { ok: true, error: "" };
+  }, [task, canSave]);
+  const done = tasks.filter((item) => solved.has(item.id)).length;
+
+  const bar = <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-slate-900">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-black text-white">Task {task.number}</span>
+      <p className="mr-auto min-w-[16rem] flex-1 text-[15px] font-bold leading-6">{task.prompt}</p>
+      <button type="button" onClick={() => trigger.current?.()} className="rounded-lg bg-emerald-700 px-4 py-1.5 text-sm font-black text-white hover:bg-emerald-800">✓ Check</button>
+      <button type="button" onClick={reset} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-50" title="Sample sheet फिर से शुरू से">↺ Reset</button>
+      {!showSteps && (tries[task.id] ?? 0) > 0 && <button type="button" onClick={() => setShowSteps(true)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700">Answer देखें</button>}
+      <button type="button" disabled={index === 0} onClick={() => open(index - 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 disabled:opacity-40">← Previous</button>
+      <button type="button" disabled={index === tasks.length - 1} onClick={() => open(index + 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 disabled:opacity-40">Next →</button>
+    </div>
+    {result && <p role="status" className={`mt-2 rounded-lg px-3 py-1.5 text-sm font-bold ${result.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>{result.ok ? `✓ सही! ${index < tasks.length - 1 ? "Next → से अगला task।" : next ? `इस tab के सब tasks हो गए — अब ${next.title}।` : "सब tasks हो गए!"}` : `✗ ${result.hint ?? "अभी सही नहीं।"}${(tries[task.id] ?? 0) === 1 ? ` Hint: ${task.hint}` : ""}`}{saveError && result.ok && <span className="ml-2 text-xs font-bold text-amber-800">(progress save नहीं हुई: {saveError})</span>}</p>}
+    {showSteps && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-1.5 text-sm font-bold text-amber-950">Answer: {task.steps}</p>}
+  </div>;
+
+  return <main className="flex h-dvh flex-col overflow-hidden bg-slate-100">
+    <header className="flex flex-wrap items-center gap-3 bg-slate-950 px-4 py-2.5 text-white">
+      <Link href="/typing/excel-formatting" className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-black hover:bg-white/20">← Excel Formatting</Link>
+      <div className="mr-auto"><p className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Excel Formatting · {info.title}</p><p className="text-sm font-black">{done} / {tasks.length} solved</p></div>
+      <nav aria-label="Tasks" className="flex flex-wrap gap-1">{tasks.map((item, at) => <button key={item.id} type="button" onClick={() => open(at)} aria-current={at === index || undefined} title={item.prompt} className={`h-7 min-w-7 rounded-md px-1.5 text-xs font-black ${at === index ? "bg-white text-slate-950" : solved.has(item.id) ? "bg-emerald-600 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{item.number}</button>)}</nav>
+      {next && <Link href={`/typing/excel-formatting/${next.id}`} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-black hover:bg-emerald-500">{next.title} →</Link>}
+      <FullscreenButton />
+    </header>
+    <div className="min-h-0 flex-1">
+      <RichSheetEditor key={attemptId} attemptId={attemptId} mode="authoring" original={start} locked={false} questionBar={bar}
+        autosaveAction={noAutosave} submitAction={check} submitLabel="✔ Check" submitConfirmMessage={null} oneTimeSubmit={false} submitTriggerRef={trigger} />
+    </div>
+  </main>;
+}

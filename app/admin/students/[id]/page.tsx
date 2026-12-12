@@ -18,6 +18,7 @@ import { studentPhotoUrl } from "@/lib/student-photo";
 import { allPracticeQuestionIds, practiceSets } from "@/lib/formula-practice-sets";
 import { formatIST } from "@/lib/format-datetime";
 import { WORD_PRACTICE_TABS, WORD_PRACTICE_TASKS, tasksOfTab } from "@/lib/word-practice-tasks";
+import { EXCEL_FORMATTING_TABS, EXCEL_FORMATTING_TASKS, formattingTasksOfTab } from "@/lib/excel-formatting-tasks";
 
 export const metadata: Metadata = { title: "Student Profile | Admin" };
 
@@ -47,6 +48,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   const { data: formulaRows } = await supabase.from("formula_practice_progress").select("question_id,tries,solved_at").eq("student_id", id);
   // Same: before migration 202612071200 the Word Practice box shows no progress.
   const { data: wordRows } = await supabase.from("word_practice_progress").select("task_id,tries,solved_at").eq("student_id", id);
+  // Same: before migration 202612121200 the Excel Formatting box shows no progress.
+  const { data: formattingRows } = await supabase.from("excel_formatting_progress").select("task_id,tries,solved_at").eq("student_id", id);
   // Steno student tick (migration 202612061800; before it the box says "not known yet").
   const [{ data: stenoRow, error: stenoError }, stenoStudent] = await Promise.all([
     supabase.from("profiles").select("is_steno_student").eq("id", id).maybeSingle(),
@@ -98,7 +101,10 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             <AppAccessControls studentId={student.id} accessUntil={appAccount?.access_until ?? null} boundAt={appAccount?.bound_at ?? null} lastSeenAt={appAccount?.last_seen_at ?? null} />
           </div>
           <div className="mt-5">
-            <WordPracticeProgress rows={(wordRows ?? []) as { task_id: string; tries: number; solved_at: string }[]} />
+            <TaskPracticeProgress title="Word Practice (Word 2013)" tone="blue" total={WORD_PRACTICE_TASKS.length} tabs={WORD_PRACTICE_TABS} tasksOf={tasksOfTab} rows={(wordRows ?? []) as { task_id: string; tries: number; solved_at: string }[]} />
+          </div>
+          <div className="mt-5">
+            <TaskPracticeProgress title="Excel Formatting (Excel 2013)" tone="emerald" total={EXCEL_FORMATTING_TASKS.length} tabs={EXCEL_FORMATTING_TABS} tasksOf={formattingTasksOfTab} rows={(formattingRows ?? []) as { task_id: string; tries: number; solved_at: string }[]} />
           </div>
           <div className="mt-5">
             <FormulaPracticeProgress rows={(formulaRows ?? []) as { question_id: string; tries: number; solved_at: string }[]} />
@@ -112,19 +118,19 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
   );
 }
 
-/** Word Practice progress by ribbon tab (booklet tasks W01-W50), and the tasks that needed many tries. */
-function WordPracticeProgress({ rows }: { rows: { task_id: string; tries: number; solved_at: string }[] }) {
+/** Word Practice / Excel Formatting progress by ribbon tab (booklet tasks), and the tasks that needed many tries. */
+function TaskPracticeProgress({ title, tone, total, tabs, tasksOf, rows }: { title: string; tone: "blue" | "emerald"; total: number; tabs: { id: string; title: string }[]; tasksOf: (tab: string) => { id: string; number: number }[]; rows: { task_id: string; tries: number; solved_at: string }[] }) {
   const byId = new Map(rows.map((row) => [row.task_id, row]));
   const last = rows.reduce<string | null>((latest, row) => (!latest || row.solved_at > latest ? row.solved_at : latest), null);
   return (
-    <div className="rounded-xl border border-blue-200 p-4">
+    <div className={`rounded-xl border p-4 ${tone === "blue" ? "border-blue-200" : "border-emerald-200"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-blue-700">Word Practice (Word 2013)</p>
-        <p className="text-sm font-black text-slate-800">{rows.length} / {WORD_PRACTICE_TASKS.length} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
+        <p className={`text-xs font-bold uppercase tracking-wide ${tone === "blue" ? "text-blue-700" : "text-emerald-700"}`}>{title}</p>
+        <p className="text-sm font-black text-slate-800">{rows.length} / {total} solved{last ? ` · last ${formatIST(last)}` : ""}</p>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {WORD_PRACTICE_TABS.map((tab) => {
-          const list = tasksOfTab(tab.id);
+        {tabs.map((tab) => {
+          const list = tasksOf(tab.id);
           const done = list.filter((task) => byId.has(task.id));
           const hard = done.filter((task) => (byId.get(task.id)?.tries ?? 1) >= 3);
           return (
