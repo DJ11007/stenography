@@ -184,7 +184,7 @@ const FIRST_TASKS: ExcelFormattingTask[] = [
     return allCells(doc, HEAD, (c) => c.align === "center") ? ok() : no("Center नहीं लगा।");
   }),
   T(9, "alignment", "Headings (A3:J3) का text 45° तिरछा करें (Orientation → Angle Counterclockwise)।", "A3:J3 → HOME → Alignment → Orientation (ab↗) → Angle Counterclockwise।", "A3:J3 → Orientation ▾ → Angle Counterclockwise", (doc) => allCells(doc, HEAD, (c) => Number(c.rotate) === 45) ? ok() : no("Headings 45° (Angle Counterclockwise) पर नहीं हैं।")),
-  T(10, "alignment", "Student Name (B4:B15) पर Indent 1 लगाएँ।", "B4:B15 → HOME → Alignment → Increase Indent (एक बार)।", "B4:B15 → Increase Indent", (doc) => { const bad = firstBad(doc, STUDENTS("B"), (c) => Number(c.indent) === 1); return bad ? no(`${bad} पर Indent 1 नहीं है।`) : ok(); }),
+  T(10, "alignment", "Student Name (B4:B15) पर बाईं ओर (Left) Indent 1 लगाएँ — Increase Indent एक बार।", "B4:B15 → HOME → Alignment → Increase Indent (एक बार)।", "B4:B15 → Increase Indent", (doc) => { const bad = firstBad(doc, STUDENTS("B"), (c) => Number(c.indent) === 1); return bad ? no(`${bad} पर Indent 1 नहीं है।`) : ok(); }),
   T(11, "alignment", "City (D4:D15) को Align Right और Course (C4:C15) को Center करें।", "D4:D15 → Align Right; C4:C15 → Center।", "D4:D15 → Align Right → C4:C15 → Center", (doc) => {
     if (!allCells(doc, STUDENTS("D"), (c) => c.align === "right")) return no("City column Align Right नहीं है।");
     return allCells(doc, STUDENTS("C"), (c) => c.align === "center") ? ok() : no("Course column Center नहीं है।");
