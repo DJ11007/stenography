@@ -303,7 +303,7 @@ export type FontValues = {
 const FONT_SIZES = WORD_FONT_SIZE_LIST;
 const themeLabel = (font: string) => (font === "Calibri Light (Headings)" ? "+Headings" : font === "Calibri (Body)" ? "+Body" : font);
 
-function ListBox13({ items, value, onPick, label }: { items: { id: string; label: string }[]; value: string; onPick: (id: string) => void; label: string }) {
+function ListBox13({ items, value, onPick, label }: { items: { id: string; label: string; title?: string }[]; value: string; onPick: (id: string) => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }); }, [value]);
   return (
@@ -312,7 +312,7 @@ function ListBox13({ items, value, onPick, label }: { items: { id: string; label
       if (event.key === "ArrowDown" && index < items.length - 1) { event.preventDefault(); onPick(items[index + 1].id); }
       if (event.key === "ArrowUp" && index > 0) { event.preventDefault(); onPick(items[index - 1].id); }
     }}>
-      {items.map(item => <button key={item.id} type="button" role="option" tabIndex={-1} aria-selected={item.id === value} onMouseDown={event => event.preventDefault()} onClick={() => onPick(item.id)}>{item.label}</button>)}
+      {items.map(item => <button key={item.id} type="button" role="option" tabIndex={-1} aria-selected={item.id === value} title={item.title} onMouseDown={event => event.preventDefault()} onClick={() => onPick(item.id)}>{item.label}</button>)}
     </div>
   );
 }
@@ -811,12 +811,14 @@ export function WatermarkDialog2013({ values: initial, onSubmit }: { values: Wat
   );
 }
 
-export function DateTimeDialog2013({ formats, languages, onSubmit }: { formats: (language: string) => string[]; languages: readonly string[]; onSubmit: (text: string) => void }) {
+export function DateTimeDialog2013({ formats, codes, languages, onSubmit }: { formats: (language: string) => string[]; codes?: (language: string) => string[]; languages: readonly string[]; onSubmit: (text: string) => void }) {
   const chrome = useContext(Word13Chrome);
   const [language, setLanguage] = useState(languages[0]);
   const [index, setIndex] = useState(0), [auto, setAuto] = useState(false);
   const list = formats(language);
-  const items = list.map((label, position) => ({ id: String(position), label }));
+  const codeList = codes?.(language) ?? [];
+  // Hovering a format shows its code (dd-MMM-yyyy ...), so the format a paper names can be found in the list.
+  const items = list.map((label, position) => ({ id: String(position), label, title: codeList[position] ? `Format: ${codeList[position]}` : undefined }));
   return (
     <Window13 title="Date and Time" width={430}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 160px", gap: 12, marginTop: 6 }}>

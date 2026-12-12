@@ -28,7 +28,7 @@ import { PageSetupDialog2013, InsertHyperlinkDialog2013, BookmarkDialog2013, BLA
 import { borderOnSheet, defaultBorderOptions, formatPageBorder, pageBorderRect, parsePageBorder, PT_PX, WHOLE_DOCUMENT } from "@/lib/word-page-border";
 import { caretInPosition, emptyPositionAt, ensureHeaderFooterMarkers, headerFooterZone, keepPositionTypeable, mergeHeaderFooterPositions, repairHeaderFooterZones, restoreHeaderFooterTabs, typeInPosition } from "@/lib/word-header-footer-tabs";
 import { nextWordFontSize } from "@/lib/word-font-sizes";
-import { DATE_LANGUAGES, FOOTER_STYLES, HEADER_STYLES, PAGE_NUMBER_FORMATS as WORD_PAGE_NUMBER_FORMATS, PAGE_NUMBER_GALLERIES, QUICK_TABLES, SPECIAL_CHARACTERS, SYMBOL_SUBSETS, CUSTOM_HEADER_FOOTER_KEY, dateTimeFormats, formatPageNumber, loadCustomHeaderFooterStyles, pageNumberLabel, recentSymbols, rememberSymbol, symbolsInSubset } from "@/lib/word-insert-gallery";
+import { DATE_LANGUAGES, FOOTER_STYLES, HEADER_STYLES, PAGE_NUMBER_FORMATS as WORD_PAGE_NUMBER_FORMATS, PAGE_NUMBER_GALLERIES, QUICK_TABLES, SPECIAL_CHARACTERS, SYMBOL_SUBSETS, CUSTOM_HEADER_FOOTER_KEY, dateTimeFormatCodes, dateTimeFormats, formatPageNumber, loadCustomHeaderFooterStyles, pageNumberLabel, recentSymbols, rememberSymbol, symbolsInSubset } from "@/lib/word-insert-gallery";
 
 type ViewState = { zoom:number; ruler:boolean; gridlines:boolean; documentMap:boolean; thumbnails:boolean; formattingMarks:boolean; statusBar:boolean; mode:"print"|"reading"|"web"|"outline"|"draft" };
 const ATTEMPT_AUTOSAVE_INTERVAL_MS=20_000;
@@ -1540,7 +1540,7 @@ function CommandDialog({dialog,onPageSetup,onPageBorder,onClose,onOpenCustomTabl
     {dialog.kind==="watermark"&&<WatermarkDialog2013 values={dialog.values} onSubmit={onWatermark}/>}
     {dialog.kind==="dropCapOptions"&&<DropCapDialog2013 values={dialog} onSubmit={values=>onDropCap(values.position,values.fontFamily,values.lines,values.distance)}/>}
     {dialog.kind==="pageNumberFormat"&&<PageNumberFormatDialog2013 values={dialog} formats={WORD_PAGE_NUMBER_FORMATS} onSubmit={onPageNumberFormat}/>}
-    {dialog.kind==="hyperlink"&&<InsertHyperlinkDialog2013 text={dialog.text} onSubmit={onHyperlink}/>}{dialog.kind==="bookmark"&&<BookmarkDialog2013 names={dialog.names} onAdd={onBookmark}/>}{dialog.kind==="dateTime"&&<DateTimeDialog2013 formats={language=>dateTimeFormats(new Date(),language)} languages={DATE_LANGUAGES} onSubmit={onDateTime}/>}
+    {dialog.kind==="hyperlink"&&<InsertHyperlinkDialog2013 text={dialog.text} onSubmit={onHyperlink}/>}{dialog.kind==="bookmark"&&<BookmarkDialog2013 names={dialog.names} onAdd={onBookmark}/>}{dialog.kind==="dateTime"&&<DateTimeDialog2013 formats={language=>dateTimeFormats(new Date(),language)} codes={language=>dateTimeFormatCodes(new Date(),language)} languages={DATE_LANGUAGES} onSubmit={onDateTime}/>}
     {dialog.kind==="tableProperties"&&<TablePropertiesDialog2013 values={dialog.values} initialTab={dialog.tab} onSubmit={values=>onTableDialog("tableProperties",values)}
       renderOptions={close=><TableOptionsDialog2013 values={dialog.options} onSubmit={values=>{onTableDialog("tableOptions",values,true);close()}}/>}
       renderBordersShading={close=><BordersShadingDialog2013 initial={dialog.borders} widths={BORDER_WIDTHS} onSubmit={values=>{onTableDialog("bordersShading",values,true);close()}}/>}

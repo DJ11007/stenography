@@ -166,36 +166,45 @@ export const SPECIAL_CHARACTERS: { name: string; char: string; shortcut: string 
   { name: "Double Closing Quote", char: "”", shortcut: "Ctrl+',\"" },
 ];
 
-// Date and Time dialog: the "Available formats" list, in Word 2013's order.
+// Date and Time dialog: the "Available formats" list. The first 17 of each language are Word 2013's own, in its
+// order; after them come the other formats exam papers ask for (dd-MMM-yyyy, dd-MM-yyyy, "24 December 2026 3:30 PM"
+// ...) so a student can always pick the asked format (owner, 12 Dec 2026). Each entry is a Word format code
+// (d, dd, ddd, dddd, M, MM, MMM, MMMM, yy, yyyy, h, hh, H, HH, mm, ss, am/pm); the dialog shows the code on hover.
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const DATE_LANGUAGES = ["English (United States)", "English (United Kingdom)", "English (India)"] as const;
-export function dateTimeFormats(date: Date, language: string = DATE_LANGUAGES[0]) {
-  const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear(), yy = String(y).slice(-2);
-  const month = MONTHS[date.getMonth()], mon = month.slice(0, 3), day = DAYS[date.getDay()];
-  const h24 = date.getHours(), h12 = h24 % 12 || 12, mm = String(date.getMinutes()).padStart(2, "0"), ss = String(date.getSeconds()).padStart(2, "0"), ampm = h24 < 12 ? "AM" : "PM";
+const WORD_US = ["M/d/yyyy", "dddd, MMMM d, yyyy", "MMMM d, yyyy", "M/d/yy", "yyyy-MM-dd", "d-MMM-yy", "M.d.yyyy", "MMM. d, yy", "d MMMM yyyy", "MMMM yy", "MMM-yy", "M/d/yyyy h:mm am/pm", "M/d/yyyy h:mm:ss am/pm", "h:mm am/pm", "h:mm:ss am/pm", "HH:mm", "HH:mm:ss"];
+const WORD_UK = ["dd/MM/yyyy", "dddd, d MMMM yyyy", "d MMMM yyyy", "dd/MM/yy", "yyyy-MM-dd", "d-MMM-yy", "dd.MM.yyyy", "d MMM. yy", "d MMMM yyyy", "MMMM yy", "MMM-yy", "dd/MM/yyyy h:mm am/pm", "dd/MM/yyyy h:mm:ss am/pm", "h:mm am/pm", "h:mm:ss am/pm", "HH:mm", "HH:mm:ss"];
+const EXTRA = [
+  "dd-MM-yyyy", "dd/MM/yyyy", "dd.MM.yyyy", "d/M/yyyy", "dd-MM-yy", "dd-MMM-yyyy", "dd-MMM-yy", "d-MMM-yyyy", "dd MMM yyyy", "d MMM yyyy",
+  "dd MMMM yyyy", "d MMMM, yyyy", "dddd, dd MMMM yyyy", "dddd, d MMMM yyyy", "dddd, MMMM d, yyyy", "MMMM d, yyyy", "MMMM dd, yyyy", "MMM d, yyyy",
+  "MMM dd, yyyy", "MM/dd/yyyy", "M/d/yyyy", "MM-dd-yyyy", "yyyy-MM-dd", "yyyy/MM/dd", "dd-MMMM-yyyy", "MMMM yyyy", "MMM-yyyy", "MMM yyyy", "dddd", "ddd, dd MMM yyyy",
+  "d MMMM yyyy h:mm am/pm", "d MMMM yyyy h:mm:ss am/pm", "dd MMMM yyyy HH:mm", "MMMM d, yyyy h:mm am/pm", "dd-MM-yyyy h:mm am/pm", "dd-MM-yyyy h:mm:ss am/pm",
+  "dd/MM/yyyy h:mm am/pm", "dd-MMM-yyyy h:mm am/pm", "M/d/yyyy h:mm am/pm", "M/d/yyyy h:mm:ss am/pm", "MM/dd/yyyy hh:mm:ss am/pm", "dd-MM-yyyy HH:mm", "hh:mm am/pm", "hh:mm:ss am/pm",
+];
+/** A date written in a Word format code. */
+export function formatWordDate(date: Date, code: string) {
   const pad = (n: number) => String(n).padStart(2, "0");
-  const us = language === "English (United States)";
-  const numeric = us ? `${m}/${d}/${y}` : `${pad(d)}/${pad(m)}/${y}`;
-  return [
-    numeric,
-    us ? `${day}, ${month} ${d}, ${y}` : `${day}, ${d} ${month} ${y}`,
-    us ? `${month} ${d}, ${y}` : `${d} ${month} ${y}`,
-    us ? `${m}/${d}/${yy}` : `${pad(d)}/${pad(m)}/${yy}`,
-    `${y}-${pad(m)}-${pad(d)}`,
-    `${d}-${mon}-${yy}`,
-    us ? `${m}.${d}.${y}` : `${pad(d)}.${pad(m)}.${y}`,
-    us ? `${mon}. ${d}, ${yy}` : `${d} ${mon}. ${yy}`,
-    `${d} ${month} ${y}`,
-    `${month} ${yy}`,
-    `${mon}-${yy}`,
-    `${numeric} ${h12}:${mm} ${ampm}`,
-    `${numeric} ${h12}:${mm}:${ss} ${ampm}`,
-    `${h12}:${mm} ${ampm}`,
-    `${h12}:${mm}:${ss} ${ampm}`,
-    `${pad(h24)}:${mm}`,
-    `${pad(h24)}:${mm}:${ss}`,
-  ];
+  const h24 = date.getHours(), h12 = h24 % 12 || 12;
+  const parts: Record<string, string> = {
+    dddd: DAYS[date.getDay()], ddd: DAYS[date.getDay()].slice(0, 3), dd: pad(date.getDate()), d: String(date.getDate()),
+    MMMM: MONTHS[date.getMonth()], MMM: MONTHS[date.getMonth()].slice(0, 3), MM: pad(date.getMonth() + 1), M: String(date.getMonth() + 1),
+    yyyy: String(date.getFullYear()), yy: String(date.getFullYear()).slice(-2),
+    HH: pad(h24), H: String(h24), hh: pad(h12), h: String(h12), mm: pad(date.getMinutes()), ss: pad(date.getSeconds()), "am/pm": h24 < 12 ? "AM" : "PM",
+  };
+  return code.replace(/am\/pm|dddd|ddd|dd|d|MMMM|MMM|MM|M|yyyy|yy|HH|H|hh|h|mm|ss/g, (token) => parts[token]);
+}
+/** The format codes of the list, without two codes that give the same text. */
+export function dateTimeFormatCodes(date: Date, language: string = DATE_LANGUAGES[0]) {
+  const seen = new Set<string>(), out: string[] = [];
+  for (const code of [...(language === "English (United States)" ? WORD_US : WORD_UK), ...EXTRA]) {
+    const text = formatWordDate(date, code);
+    if (!seen.has(text)) { seen.add(text); out.push(code); }
+  }
+  return out;
+}
+export function dateTimeFormats(date: Date, language: string = DATE_LANGUAGES[0]) {
+  return dateTimeFormatCodes(date, language).map((code) => formatWordDate(date, code));
 }
 
 // Insert > Table > Quick Tables.

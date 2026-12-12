@@ -4,6 +4,7 @@
 //   node docs/excel-formatting/build-booklet.mjs && node docs/excel-formatting/print-pdf.mjs
 import { writeFileSync } from "node:fs";
 import { EXCEL_FORMATTING_TABS, EXCEL_FORMATTING_TASKS, HEADINGS, SAMPLE_STUDENTS } from "../../lib/excel-formatting-tasks.ts";
+import { detailedAnswer, plain } from "../../lib/excel-formatting-answers.ts";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const k = (s) => `<span class="kbd">${s}</span>`;
@@ -311,13 +312,24 @@ const fixTip = `<div class="tip">हर task Sample Sheet (page 3) की <b>fre
 taskPages.forEach((list, at) => {
   pages.push(page(at === 0 ? `12. Practice Tasks — Sample Sheet पर (${at + 1}/${taskPages.length})` : `Practice Tasks (${at + 1}/${taskPages.length})`, `${at === 0 ? fixTip : ""}${taskList(list)}`));
 });
-// Answer key (the MCQ answers close its last page, which the quiz names): two columns of 9.6px text, about KEY_LINES lines a page (one column line ~ 62 characters).
-const KEY_LINES = 150;
-const keyPages = chunk(ordered, () => KEY_LINES, (task) => lines(`${task.number}. ${task.steps}`, 62) + 0.15);
+// Answer key, in full (owner, 12 Dec 2026): every task with its numbered steps and where each button is. Two
+// columns of 9.4px text, about KEY_LINES lines a page (one column line ~ 60 characters). The MCQ answers close its
+// last page, which the quiz names.
+const KEY_LINES = 168;
+const answerOf = (task) => detailedAnswer(task);
+const keyCost = (task) => {
+  const a = answerOf(task);
+  return lines(`${task.number}. ${task.prompt}`, 60) + a.steps.reduce((n, step) => n + lines(plain(step), 56), 0) + a.notes.reduce((n, note) => n + lines(plain(note), 64) * 0.85, 0) + 0.8;
+};
+const keyEntry = (task) => {
+  const a = answerOf(task);
+  return `<div class="ans"><p class="q"><b>${task.number}.</b> ${esc(task.prompt)}</p><ol>${a.steps.map((step) => `<li>${step}</li>`).join("")}</ol>${a.notes.length ? `<div class="where2">${a.notes.map((note) => `<span>📍 ${note}</span>`).join("")}</div>` : ""}</div>`;
+};
+const keyPages = chunk(ordered, () => KEY_LINES, keyCost);
 keyPages.forEach((list, at) => {
   const last = at === keyPages.length - 1;
-  pages.push(page(at === 0 ? `13. Answer Key (${at + 1}/${keyPages.length})` : `Answer Key (${at + 1}/${keyPages.length})`, `
-  <div class="keycols">${list.map((t) => `<p><b>${t.number}.</b> ${esc(t.steps)}</p>`).join("")}</div>${last ? `
+  pages.push(page(at === 0 ? `13. Answer Key — पूरे steps के साथ (${at + 1}/${keyPages.length})` : `Answer Key (${at + 1}/${keyPages.length})`, `${at === 0 ? `<div class="tip">हर answer में <b>1, 2, 3…</b> क्रम से steps हैं; <b>📍</b> वाली line बताती है कि वह बटन / dialog कहाँ है (tab › group › बटन)। ▾ = बटन के बगल का छोटा तीर, › = उसके अंदर का option। Exam में वही क्रम रखें: पहले cells select, फिर command।</div>` : ""}
+  <div class="keycols">${list.map(keyEntry).join("")}</div>${last ? `
   <div class="card" style="margin-top:6px"><h3>MCQ Answers</h3><p>${mcq.map(([, options, right], i) => `<b>${i + 1}</b>-(${"abcd"[right]}) ${esc(options[right])}`).join(" &nbsp;·&nbsp; ")}</p></div>
   <div class="tip"><b>आगे:</b> formatting के बाद formulas — <b>Formula Practice</b> (sctyping.com) और Excel Formula booklet। पूरे Excel papers: Efficiency › Excel Efficiency (Hindi + English)। Samradhi Classes · 70143 71324।</div>` : ""}`));
 });
@@ -363,6 +375,15 @@ ol.tasks li { margin: 0 0 3px; font-size: 11px; line-height: 1.45; }
 .mcq .small { font-size: 10.2px; }
 .keycols { column-count: 2; column-gap: 12px; font-size: 9.6px; line-height: 1.4; }
 .keycols p { margin: 0 0 2.5px; break-inside: avoid; }
+.keycols { font-size: 9.4px; line-height: 1.38; }
+.ans { break-inside: avoid; margin: 0 0 5px; padding: 0 0 4px; border-bottom: 1px dotted #b7c9bd; }
+.ans .q { margin: 0 0 1px; color: #0b3d24; }
+.ans ol { margin: 0; padding-left: 15px; }
+.ans li { margin: 0; }
+.ans .alt { color: #475569; font-style: italic; }
+.ans .alt::before { content: " ("; } .ans .alt::after { content: ")"; }
+.where2 { margin-top: 1px; font-size: 8.4px; color: #475569; line-height: 1.3; }
+.where2 span { display: block; }
 .toc li { margin: 3px 0; font-size: 12px; }
 .small { font-size: 9px; color: #475569; }
 .cover { padding: 14mm; }

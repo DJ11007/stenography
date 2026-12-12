@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RichSheetEditor } from "@/app/typing/excel-efficiency/[language]/[testId]/workspace/rich-sheet-editor";
 import { FullscreenButton } from "@/components/efficiency/exam-chrome";
+import { detailedAnswer } from "@/lib/excel-formatting-answers";
 import { EXCEL_FORMATTING_TABS, checkExcelFormattingTask, formattingTaskStart, formattingTasksOfTab, type CheckResult } from "@/lib/excel-formatting-tasks";
 import { saveExcelFormattingTask } from "../actions";
 
@@ -52,6 +53,7 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
   }, [task, canSave]);
   const done = tasks.filter((item) => solved.has(item.id)).length;
 
+  const answer = detailedAnswer(task);
   const bar = <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-slate-900">
     <div className="flex flex-wrap items-center gap-2">
       <span className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-black text-white">Task {task.number}</span>
@@ -63,7 +65,12 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
       <button type="button" disabled={index === tasks.length - 1} onClick={() => open(index + 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 disabled:opacity-40">Next →</button>
     </div>
     {result && <p role="status" className={`mt-2 rounded-lg px-3 py-1.5 text-sm font-bold ${result.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>{result.ok ? `✓ सही! ${index < tasks.length - 1 ? "Next → से अगला task।" : next ? `इस tab के सब tasks हो गए — अब ${next.title}।` : "सब tasks हो गए!"}` : `✗ ${result.hint ?? "अभी सही नहीं।"}${(tries[task.id] ?? 0) === 1 ? ` Hint: ${task.hint}` : ""}`}{saveError && result.ok && <span className="ml-2 text-xs font-bold text-amber-800">(progress save नहीं हुई: {saveError})</span>}</p>}
-    {showSteps && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-1.5 text-sm font-bold text-amber-950">Answer: {task.steps}</p>}
+    {showSteps && <div className="mt-2 max-h-52 overflow-y-auto rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-950">
+      {/* The full answer (lib/excel-formatting-answers.ts, our own fixed text): numbered steps, then where each button is. */}
+      <p className="font-black">Answer (step by step):</p>
+      <ol className="ml-5 list-decimal">{answer.steps.map((step, at) => <li key={at} dangerouslySetInnerHTML={{ __html: step }} />)}</ol>
+      {answer.notes.length > 0 && <ul className="mt-1 text-xs text-amber-900/80">{answer.notes.map((note, at) => <li key={at} dangerouslySetInnerHTML={{ __html: `📍 ${note}` }} />)}</ul>}
+    </div>}
   </div>;
 
   return <main className="flex h-dvh flex-col overflow-hidden bg-slate-100">
