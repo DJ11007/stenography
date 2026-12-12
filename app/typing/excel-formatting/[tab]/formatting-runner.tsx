@@ -35,6 +35,9 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
   // The latest solved / tries for the check, which the editor may hold from an earlier render.
   const solvedRef = useRef(solved), triesRef = useRef(tries);
   useEffect(() => { solvedRef.current = solved; triesRef.current = tries; }, [solved, tries]);
+  const navRef = useRef<HTMLElement>(null);
+  // The open task's number stays in sight in the one-row task strip.
+  useEffect(() => { navRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [index]);
   const check = useCallback(async (_id: string, document: unknown) => {
     // Development only: the sheet last checked, for testing the tasks by hand (window.__sheet).
     if (process.env.NODE_ENV === "development") (window as unknown as { __sheet?: unknown }).__sheet = document;
@@ -54,18 +57,19 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
   const done = tasks.filter((item) => solved.has(item.id)).length;
 
   const answer = detailedAnswer(task);
-  const bar = <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-slate-900">
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-black text-white">Task {task.number}</span>
-      <p className="mr-auto min-w-[16rem] flex-1 text-[15px] font-bold leading-6">{task.prompt}</p>
-      <button type="button" onClick={() => trigger.current?.()} className="rounded-lg bg-emerald-700 px-4 py-1.5 text-sm font-black text-white hover:bg-emerald-800">✓ Check</button>
-      <button type="button" onClick={reset} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-50" title="Sample sheet फिर से शुरू से">↺ Reset</button>
-      {!showSteps && (tries[task.id] ?? 0) > 0 && <button type="button" onClick={() => setShowSteps(true)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700">Answer देखें</button>}
-      <button type="button" disabled={index === 0} onClick={() => open(index - 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 disabled:opacity-40">← Previous</button>
-      <button type="button" disabled={index === tasks.length - 1} onClick={() => open(index + 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-700 disabled:opacity-40">Next →</button>
+  const bar = <div className="border-b border-emerald-200 bg-emerald-50 px-3 py-1 text-slate-900">
+    {/* Kept to one slim row so the sheet gets the height (owner, 12 Dec 2026). */}
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-black text-white">Task {task.number}</span>
+      <p className="mr-auto min-w-[16rem] flex-1 text-sm font-bold leading-5">{task.prompt}</p>
+      <button type="button" onClick={() => trigger.current?.()} className="rounded-md bg-emerald-700 px-3 py-1 text-xs font-black text-white hover:bg-emerald-800">✓ Check</button>
+      <button type="button" onClick={reset} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50" title="Sample sheet फिर से शुरू से">↺ Reset</button>
+      {!showSteps && (tries[task.id] ?? 0) > 0 && <button type="button" onClick={() => setShowSteps(true)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700">Answer देखें</button>}
+      <button type="button" disabled={index === 0} onClick={() => open(index - 1)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 disabled:opacity-40">← Previous</button>
+      <button type="button" disabled={index === tasks.length - 1} onClick={() => open(index + 1)} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 disabled:opacity-40">Next →</button>
     </div>
-    {result && <p role="status" className={`mt-2 rounded-lg px-3 py-1.5 text-sm font-bold ${result.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>{result.ok ? `✓ सही! ${index < tasks.length - 1 ? "Next → से अगला task।" : next ? `इस tab के सब tasks हो गए — अब ${next.title}।` : "सब tasks हो गए!"}` : `✗ ${result.hint ?? "अभी सही नहीं।"}${(tries[task.id] ?? 0) === 1 ? ` Hint: ${task.hint}` : ""}`}{saveError && result.ok && <span className="ml-2 text-xs font-bold text-amber-800">(progress save नहीं हुई: {saveError})</span>}</p>}
-    {showSteps && <div className="mt-2 max-h-52 overflow-y-auto rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-950">
+    {result && <p role="status" className={`mt-1 rounded-md px-2.5 py-1 text-xs font-bold leading-5 ${result.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>{result.ok ? `✓ सही! ${index < tasks.length - 1 ? "Next → से अगला task।" : next ? `इस tab के सब tasks हो गए — अब ${next.title}।` : "सब tasks हो गए!"}` : `✗ ${result.hint ?? "अभी सही नहीं।"}${(tries[task.id] ?? 0) === 1 ? ` Hint: ${task.hint}` : ""}`}{saveError && result.ok && <span className="ml-2 text-xs font-bold text-amber-800">(progress save नहीं हुई: {saveError})</span>}</p>}
+    {showSteps && <div className="mt-1 max-h-36 overflow-y-auto rounded-md bg-amber-100 px-2.5 py-1.5 text-xs leading-5 text-amber-950">
       {/* The full answer (lib/excel-formatting-answers.ts, our own fixed text): numbered steps, then where each button is. */}
       <p className="font-black">Answer (step by step):</p>
       <ol className="ml-5 list-decimal">{answer.steps.map((step, at) => <li key={at} dangerouslySetInnerHTML={{ __html: step }} />)}</ol>
@@ -74,11 +78,12 @@ export function FormattingRunner({ tab, initialSolved, canSave }: { tab: string;
   </div>;
 
   return <main className="flex h-dvh flex-col overflow-hidden bg-slate-100">
-    <header className="flex flex-wrap items-center gap-3 bg-slate-950 px-4 py-2.5 text-white">
-      <Link href="/typing/excel-formatting" className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-black hover:bg-white/20">← Excel Formatting</Link>
-      <div className="mr-auto"><p className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Excel Formatting · {info.title}</p><p className="text-sm font-black">{done} / {tasks.length} solved</p></div>
-      <nav aria-label="Tasks" className="flex flex-wrap gap-1">{tasks.map((item, at) => <button key={item.id} type="button" onClick={() => open(at)} aria-current={at === index || undefined} title={item.prompt} className={`h-7 min-w-7 rounded-md px-1.5 text-xs font-black ${at === index ? "bg-white text-slate-950" : solved.has(item.id) ? "bg-emerald-600 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{item.number}</button>)}</nav>
-      {next && <Link href={`/typing/excel-formatting/${next.id}`} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-black hover:bg-emerald-500">{next.title} →</Link>}
+    <header className="flex items-center gap-2 bg-slate-950 px-3 py-1 text-white">
+      <Link href="/typing/excel-formatting" className="shrink-0 rounded-md bg-white/10 px-2 py-1 text-xs font-black hover:bg-white/20">← Excel Formatting</Link>
+      <p className="shrink-0 text-xs font-black"><span className="text-emerald-300">{info.title}</span> · {done}/{tasks.length} solved</p>
+      {/* One row: the task numbers scroll sideways instead of wrapping onto a second line. */}
+      <nav ref={navRef} aria-label="Tasks" className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-0.5 [scrollbar-width:thin]">{tasks.map((item, at) => <button key={item.id} type="button" onClick={() => open(at)} aria-current={at === index || undefined} title={item.prompt} className={`h-6 min-w-7 shrink-0 rounded px-1 text-[11px] font-black ${at === index ? "bg-white text-slate-950" : solved.has(item.id) ? "bg-emerald-600 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{item.number}</button>)}</nav>
+      {next && <Link href={`/typing/excel-formatting/${next.id}`} className="shrink-0 rounded-md bg-emerald-600 px-2 py-1 text-xs font-black hover:bg-emerald-500">{next.title} →</Link>}
       <FullscreenButton />
     </header>
     <div className="min-h-0 flex-1">
