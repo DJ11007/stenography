@@ -84,6 +84,18 @@ function Number13({ value, onChange, unit = "", dimension = "plain", step = 1, m
   const show = (current: number | null) => (current === null ? "" : inches ? `${formatNumber(current / 2.54, decimals)}"` : `${formatNumber(current, decimals)}${unit ? ` ${unit}` : ""}`);
   const [text, setText] = useState(() => show(value));
   const [editing, setEditing] = useState(false);
+  // What the box showed when the student clicked into it. Typing after it without clearing ("1 pt" + "1.15" =
+  // "1 pt1.15") could not be read, so the box quietly went back to 1 pt and 1 pt was saved (Live Exam 27 Word Q13,
+  // Expanded 1.15, 12 Dec 2026). The number typed after the old text is what the student meant.
+  const shownAtFocus = useRef("");
+  const parseTyped = (typed: string) => {
+    const whole = parseMeasure(typed, dimension);
+    if (whole !== null) return whole;
+    const before = shownAtFocus.current;
+    if (before && typed.startsWith(before)) return parseMeasure(typed.slice(before.length), dimension);
+    if (before && typed.endsWith(before)) return parseMeasure(typed.slice(0, typed.length - before.length), dimension);
+    return null;
+  };
   useEffect(() => { if (!editing) setText(show(value)); }, [value, editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const clamp = (number: number) => Math.min(max, Math.max(min, number));
   // with inches the step is in inches (0.1" a click, as in Word)
@@ -91,9 +103,9 @@ function Number13({ value, onChange, unit = "", dimension = "plain", step = 1, m
   return (
     <span className="w13-spin" style={{ width }}>
       <input aria-label={label} inputMode="decimal" disabled={disabled} value={blankWhenEmpty && value === null ? "" : text} placeholder=""
-        onFocus={() => setEditing(true)}
-        onChange={event => { setText(event.target.value); const parsed = parseMeasure(event.target.value, dimension); if (parsed !== null) onChange(clamp(parsed)); }}
-        onBlur={() => { setEditing(false); const parsed = parseMeasure(text, dimension); if (parsed === null) { setText(show(value)); return; } const next = clamp(parsed); onChange(next); setText(show(next)); }}
+        onFocus={event => { shownAtFocus.current = event.target.value; setEditing(true); }}
+        onChange={event => { setText(event.target.value); const parsed = parseTyped(event.target.value); if (parsed !== null) onChange(clamp(parsed)); }}
+        onBlur={() => { setEditing(false); const parsed = parseTyped(text); if (parsed === null) { setText(show(value)); return; } const next = clamp(parsed); onChange(next); setText(show(next)); }}
         onKeyDown={event => { if (event.key === "ArrowUp") { event.preventDefault(); spin(1); } else if (event.key === "ArrowDown") { event.preventDefault(); spin(-1); } else if (event.key === "Enter") { (event.target as HTMLInputElement).blur(); } }} />
       <span className="w13-spin-buttons">
         <button type="button" tabIndex={-1} aria-label={`Increase ${label}`} disabled={disabled} onMouseDown={event => event.preventDefault()} onClick={() => spin(1)}>▲</button>
@@ -387,7 +399,7 @@ export function FontDialog2013({ values: initial, onSubmit, title = "Font" }: { 
             <span>S<u>c</u>ale:</span><select className="w13-select" aria-label="Scale" style={{ width: 120 }} value={values.charScale} onChange={event => set("charScale", event.target.value)}>{["200", "150", "100", "90", "80", "66", "50", "33", "25"].map(preset => <option key={preset} value={preset}>{preset}%</option>)}</select><span /><span />
             <span>S<u>p</u>acing:</span>
             <select className="w13-select" aria-label="Spacing" style={{ width: 120 }} value={spacingMode} onChange={event => { const mode = event.target.value as typeof spacingMode; setSpacingMode(mode); const magnitude = Math.abs(spacingNumber) || 1; set("charSpacing", event.target.value === "normal" ? "0" : String(event.target.value === "condensed" ? -magnitude : magnitude)); }}><option value="normal">Normal</option><option value="expanded">Expanded</option><option value="condensed">Condensed</option></select>
-            <span>B<u>y</u>:</span><Number13 label="Spacing by" value={spacingMode === "normal" ? null : Math.abs(spacingNumber)} blankWhenEmpty unit="pt" dimension="points" step={0.1} min={0} max={100} decimals={1} onChange={n => { /* As in Word 2013: By is open while Spacing is Normal, and a number typed there (or the up arrow) makes it Expanded. */ const mode = spacingMode === "normal" && (n ?? 0) > 0 ? "expanded" : spacingMode; if (mode !== spacingMode) setSpacingMode(mode); set("charSpacing", mode === "normal" ? "0" : String(mode === "condensed" ? -(n ?? 0) : n ?? 0)); }} />
+            <span>B<u>y</u>:</span><Number13 label="Spacing by" value={spacingMode === "normal" ? null : Math.abs(spacingNumber)} blankWhenEmpty unit="pt" dimension="points" step={0.1} min={0} max={100} decimals={2} onChange={n => { /* As in Word 2013: By is open while Spacing is Normal, and a number typed there (or the up arrow) makes it Expanded. */ const mode = spacingMode === "normal" && (n ?? 0) > 0 ? "expanded" : spacingMode; if (mode !== spacingMode) setSpacingMode(mode); set("charSpacing", mode === "normal" ? "0" : String(mode === "condensed" ? -(n ?? 0) : n ?? 0)); }} />
             <span>Posi<u>t</u>ion:</span>
             <select className="w13-select" aria-label="Position" style={{ width: 120 }} value={positionMode} onChange={event => { const mode = event.target.value as typeof positionMode; setPositionMode(mode); const magnitude = Math.abs(positionNumber) || 3; set("charPosition", event.target.value === "normal" ? "0" : String(event.target.value === "lowered" ? -magnitude : magnitude)); }}><option value="normal">Normal</option><option value="raised">Raised</option><option value="lowered">Lowered</option></select>
             <span>By:</span><Number13 label="Position by" value={positionMode === "normal" ? null : Math.abs(positionNumber)} blankWhenEmpty unit="pt" dimension="points" step={0.5} min={0} max={100} decimals={1} onChange={n => { /* As in Word 2013: By is open while Position is Normal, and a number typed there (or the up arrow) makes it Raised. */ const mode = positionMode === "normal" && (n ?? 0) > 0 ? "raised" : positionMode; if (mode !== positionMode) setPositionMode(mode); set("charPosition", mode === "normal" ? "0" : String(mode === "lowered" ? -(n ?? 0) : n ?? 0)); }} />
