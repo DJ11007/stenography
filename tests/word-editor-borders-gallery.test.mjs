@@ -14,8 +14,9 @@ test("applying a per-side border clears the other sides first (so switching from
   const editor = await read("app/typing/word-efficiency/[language]/[testId]/workspace/rich-document-editor.tsx");
   assert.match(editor, /function applyBorderStyle\(html:HTMLElement,kind:string\)\{html\.style\.borderTop=html\.style\.borderRight=html\.style\.borderBottom=html\.style\.borderLeft=html\.style\.border="";/);
   assert.match(editor, /if\(id==="borders"\)\{if\(value==="horizontal-line"\)\{insertHorizontalLine\(\);return\}/);
-  // An <hr> is saved as a page break, so the line is an empty paragraph with a grey bottom border (9 Dec 2026).
-  assert.match(editor, /line\.dataset\.horizontalLine="true";[^]*setBlockBorderSides\(line,\["bottom"\],"2px solid #A0A0A0"\)/);
+  // An <hr> is saved as a page break, so the line is its own paragraph (9 Dec 2026); since 13 Dec it holds a bar with
+  // Word's Format Horizontal Line settings (tests/word-horizontal-line.test.mjs).
+  assert.match(editor, /anchor\.after\(line\);applyHorizontalLine\(line,DEFAULT_HORIZONTAL_LINE\)/);
 });
 
 test("a saved border (per-side keyword or legacy raw CSS) round-trips: makeBlock captures it from the dataset marker, renderSnapshot restores the correct sides and re-attaches the marker", async () => {

@@ -1,4 +1,5 @@
 "use client";
+import type { HorizontalLineValues } from "@/lib/word-horizontal-line";
 import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { APPROVED_WORD_FONTS, WORD_THEME_FONTS } from "@/lib/word-editor-capabilities";
@@ -67,7 +68,7 @@ type Dimension = "length" | "inches" | "points" | "plain";
 const TO_CM: Record<string, number> = { cm: 1, mm: 0.1, in: 2.54, '"': 2.54, pt: 2.54 / 72, pc: 2.54 / 6 };
 const TO_PT: Record<string, number> = { pt: 1, in: 72, '"': 72, cm: 72 / 2.54, mm: 72 / 25.4, pc: 12 };
 function parseMeasure(text: string, dimension: Dimension): number | null {
-  const match = /^\s*(-?\d*\.?\d+)\s*(cm|mm|in|"|pt|pc)?\s*$/i.exec(text.replace(",", "."));
+  const match = /^\s*(-?\d*\.?\d+)\s*(cm|mm|in|"|pt|pc|%)?\s*$/i.exec(text.replace(",", "."));
   if (!match) return null;
   const amount = Number(match[1]);
   const unit = (match[2] ?? "").toLowerCase();
@@ -81,7 +82,7 @@ function Number13({ value, onChange, unit = "", dimension = "plain", step = 1, m
   value: number | null; onChange: (value: number | null) => void; unit?: string; dimension?: Dimension; step?: number; min?: number; max?: number; decimals?: number; disabled?: boolean; label: string; width?: number; blankWhenEmpty?: boolean;
 }) {
   const inches = dimension === "inches";
-  const show = (current: number | null) => (current === null ? "" : inches ? `${formatNumber(current / 2.54, decimals)}"` : `${formatNumber(current, decimals)}${unit ? ` ${unit}` : ""}`);
+  const show = (current: number | null) => (current === null ? "" : inches ? `${formatNumber(current / 2.54, decimals)}"` : `${formatNumber(current, decimals)}${unit === "%" ? "%" : unit ? ` ${unit}` : ""}`);
   const [text, setText] = useState(() => show(value));
   const [editing, setEditing] = useState(false);
   // What the box showed when the student clicked into it. Typing after it without clearing ("1 pt" + "1.15" =
@@ -774,6 +775,56 @@ export function DropCapDialog2013({ values: initial, onSubmit }: { values: DropC
         </select>
         <div className="w13-row"><span className="w13-label" style={{ width: 140, ...dim }}><u>L</u>ines to drop:</span><Number13 label="Lines to drop" value={Number(values.lines) || 3} onChange={value => set({ lines: String(Math.round(value ?? 3)) })} min={1} max={10} decimals={0} width={80} disabled={off} /></div>
         <div className="w13-row"><span className="w13-label" style={{ width: 140, ...dim }}>Distance from te<u>x</u>t:</span><Number13 label="Distance from text" value={(Number(values.distance) || 0) * 2.54} unit="cm" dimension="length" step={0.1} min={0} max={5} decimals={2} onChange={value => set({ distance: String((value ?? 0) / 2.54) })} width={80} disabled={off} /></div>
+      </div>
+      <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
+    </Window13>
+  );
+}
+
+// Word 2013's Format Horizontal Line dialog: double-click a line inserted from HOME > Borders > Horizontal Line.
+// Width (Percent or Inches), Height in pt, Color (Use solid color (no shade) + colour), Alignment Left/Center/Right.
+export function HorizontalLineDialog2013({ values: initial, onSubmit }: { values: HorizontalLineValues; onSubmit: (values: HorizontalLineValues) => void }) {
+  const chrome = useContext(Word13Chrome);
+  const [values, setValues] = useState(initial);
+  const set = (patch: Partial<HorizontalLineValues>) => setValues(current => ({ ...current, ...patch }));
+  const percent = values.unit === "percent";
+  return (
+    <Window13 title="Format Horizontal Line" width={340}>
+      <Tabs13 tabs={[{ id: "line", label: "Horizontal Line" }]} value="line" onChange={() => undefined} />
+      <Group13>Width</Group13>
+      <div className="w13-row" style={{ marginLeft: 12, gap: 10 }}>
+        <span className="w13-label" style={{ width: 46 }}>W<u>i</u>dth:</span>
+        {percent
+          ? <Number13 key="percent" label="Width" value={values.width} unit="%" min={1} max={100} decimals={0} width={78} onChange={value => set({ width: Math.round(value ?? 100) })} />
+          : <Number13 key="inches" label="Width" value={values.width * 2.54} dimension="inches" step={0.254} min={0.0254} max={22 * 2.54} decimals={2} width={78} onChange={value => set({ width: Number(((value ?? 2.54) / 2.54).toFixed(2)) })} />}
+        <span className="w13-label"><u>M</u>easure in:</span>
+        <select className="w13-select" style={{ width: 96 }} aria-label="Measure in" value={values.unit}
+          onChange={event => { const unit = event.target.value as HorizontalLineValues["unit"]; if (unit !== values.unit) set(unit === "inches" ? { unit, width: 6.5 } : { unit, width: 100 }); }}>
+          <option value="percent">Percent</option><option value="inches">Inches</option>
+        </select>
+      </div>
+      <Group13>Height</Group13>
+      <div className="w13-row" style={{ marginLeft: 12 }}>
+        <Number13 label="Height" value={values.height} unit="pt" dimension="points" step={0.5} min={0.5} max={1584} decimals={2} width={78} onChange={value => set({ height: value ?? 1.5 })} />
+      </div>
+      <Group13>Color</Group13>
+      <div className="w13-row" style={{ marginLeft: 12, gap: 12, alignItems: "center" }}>
+        <Check13 checked={values.solid} onChange={solid => set({ solid })}><u>U</u>se solid color (no shade)</Check13>
+        {values.solid
+          ? <PaletteSelect13 value={values.color} onChange={hex => set({ color: hex ?? "A0A0A0" })} label="Horizontal line color" autoLabel="Automatic" width={110} />
+          : <select className="w13-select" style={{ width: 110 }} disabled aria-label="Horizontal line color"><option>{colorLabel(values.color)}</option></select>}
+      </div>
+      <Group13>Alignment</Group13>
+      <div className="w13-row" style={{ gap: 26, justifyContent: "center", marginTop: 4 }}>
+        {([["left", "Left"], ["center", "Center"], ["right", "Right"]] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={values.align === id} aria-label={`Align ${label}`} onMouseDown={event => event.preventDefault()} onClick={() => set({ align: id })}
+            style={{ display: "grid", justifyItems: "center", gap: 3, border: "none", background: "transparent", padding: 0, font: "inherit", cursor: "default" }}>
+            <span style={{ display: "flex", alignItems: "center", justifyContent: id === "left" ? "flex-start" : id === "right" ? "flex-end" : "center", width: 52, height: 52, padding: 8, boxSizing: "border-box", background: "#fff", border: values.align === id ? "2px solid #2b579a" : "1px solid #ababab", outline: values.align === id ? "1px solid #fff" : undefined, outlineOffset: -4 }}>
+              <span style={{ width: 16, height: 3, background: "#000" }} />
+            </span>
+            <span><u>{label[0]}</u>{label.slice(1)}</span>
+          </button>
+        ))}
       </div>
       <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
     </Window13>

@@ -43,7 +43,7 @@ const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont
 const COMMON_BLOCK_ATTRS = new Set(["marginLeft", "marginRight", "lineHeight", "marginTop", "marginBottom", "border", "backgroundColor", "hyphens"]);
 export const WORD_LIST_STYLES = new Set(["bullet", "bullet-disc", "bullet-circle", "bullet-square", "bullet-diamond", "bullet-arrow", "bullet-check", "decimal", "decimal-paren", "upper-roman", "upper-alpha", "lower-alpha-paren", "lower-alpha", "lower-roman", "multilevel-decimal", "multilevel-paren", "multilevel-outline", "multilevel-bullet"]);
 const ATTRS: Record<string, Set<string>> = {
-  paragraph: new Set([...COMMON_BLOCK_ATTRS, "lineNumbers", "dropCap", "specialIndentMode", "specialIndentAmount", "dropCapLines", "dropCapDistance", "dropCapMargin"]),
+  paragraph: new Set([...COMMON_BLOCK_ATTRS, "lineNumbers", "dropCap", "specialIndentMode", "specialIndentAmount", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign"]),
   "list-item": new Set([...COMMON_BLOCK_ATTRS, "listStyle", "listLevel", "specialIndentMode", "specialIndentAmount", "dropCap", "dropCapLines", "dropCapDistance", "dropCapMargin"]),
   table: new Set(["rows", "tableLayout", "cellFormats", ...TABLE_SETTING_KEYS]), image: new Set(["src", "alt", "width", "height", "localAsset"]),
   "page-break": new Set(["kind"]), "section-break": new Set(["kind"]),
