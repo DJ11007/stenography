@@ -4038,6 +4038,732 @@
           "solution": "1. चौथी रो (पार्सल) में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → **Split Table**।\n\nजाँच: टेबल दो भागों में; दूसरा भाग \"पार्सल\" से शुरू।"
         }
       ]
+    },
+    {
+      "title": "EFFICIENCY TEST 24",
+      "topic": "डिजिटल सेवाएँ",
+      "pattern": "new paper",
+      "matter": {
+        "schemaVersion": "1",
+        "language": "Hindi",
+        "paragraphs": [
+          {
+            "id": "matter-p-1",
+            "type": "paragraph",
+            "paragraphNumber": 1,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "डिजिटल इंडिया कार्यक्रम ने देश के नागरिकों को ऑनलाइन सेवाओं से जोड़ा है। अब प्रमाण-पत्र, छात्रवृत्ति और पेंशन के आवेदन घर बैठे किए जा सकते हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-2",
+            "type": "paragraph",
+            "paragraphNumber": 2,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "DIGITAL INDIA is a flagship programme of the Government of India. Under digital india, every village of india is being connected to the internet.",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Times New Roman"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-3",
+            "type": "paragraph",
+            "paragraphNumber": 3,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "ई-मित्र केंद्रों पर बिजली-पानी के बिल, परीक्षा शुल्क और अन्य सरकारी शुल्क आसानी से जमा किए जाते हैं।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-4",
+            "type": "paragraph",
+            "paragraphNumber": 4,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "किसी भी समस्या के लिए हेल्पलाइन नंबर 181 पर सम्पर्क करें। यह सेवा सभी नागरिकों के लिए निःशुल्क है।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-5",
+            "type": "paragraph",
+            "paragraphNumber": 5,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "आधार",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-6",
+            "type": "paragraph",
+            "paragraphNumber": 6,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "UPI",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-7",
+            "type": "paragraph",
+            "paragraphNumber": 7,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "DigiLocker",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-8",
+            "type": "paragraph",
+            "paragraphNumber": 8,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "उमंग ऐप",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-9",
+            "type": "paragraph",
+            "paragraphNumber": 9,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "कंप्यूटर टाइपिंग और दक्षता परीक्षा का अभ्यास SCTyping पर करें।",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "justify",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-10",
+            "type": "table",
+            "rows": [
+              [
+                "कोर्स",
+                "अवधि",
+                "फीस (₹)",
+                "टिप्पणी"
+              ],
+              [
+                "RS-CIT",
+                "3 माह",
+                "4500",
+                "सरकारी मान्यता"
+              ],
+              [
+                "CCC",
+                "3 माह",
+                "3000",
+                "NIELIT"
+              ],
+              [
+                "O Level",
+                "1 वर्ष",
+                "15000",
+                "NIELIT"
+              ],
+              [
+                "औसत",
+                "",
+                "",
+                ""
+              ]
+            ],
+            "cellFonts": [
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ],
+              [
+                "Mangal",
+                "Mangal",
+                "Mangal",
+                "Mangal"
+              ]
+            ],
+            "cellSizes": [
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ],
+              [
+                12,
+                12,
+                12,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "matter-p-11",
+            "type": "paragraph",
+            "paragraphNumber": 11,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "नाम\tकोर्स\tफीस",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-12",
+            "type": "paragraph",
+            "paragraphNumber": 12,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "राम\tRS-CIT\t4500",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 0
+          },
+          {
+            "id": "matter-p-13",
+            "type": "paragraph",
+            "paragraphNumber": 13,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "सीता\tCCC\t3000",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 14,
+                "fontFamily": "Mangal"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          },
+          {
+            "id": "matter-p-14",
+            "type": "paragraph",
+            "paragraphNumber": 14,
+            "listGroup": null,
+            "runs": [
+              {
+                "text": "",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "strike": false,
+                "color": null,
+                "highlight": null,
+                "fontSize": 12,
+                "fontFamily": "Segoe UI"
+              }
+            ],
+            "alignment": "left",
+            "leftIndent": 0,
+            "rightIndent": 0,
+            "lineSpacing": 1.15,
+            "spaceBefore": 0,
+            "spaceAfter": 8
+          }
+        ],
+        "warnings": [],
+        "formattingSummary": {
+          "paragraphs": 14,
+          "runs": 14,
+          "italicParagraphs": 0,
+          "justifiedParagraphs": 0,
+          "listItems": 0,
+          "tables": 1,
+          "fonts": [
+            "Mangal",
+            "Segoe UI"
+          ]
+        }
+      },
+      "questions": [
+        {
+          "instruction": "प्रथम पैराग्राफ को Font डायलॉग से Thick अंडरलाइन दीजिए एवं Underline color Theme Colors से \"Orange, Accent 2\" कीजिए।",
+          "criteria": [
+            {
+              "rule": "words",
+              "kind": "body",
+              "place": 0,
+              "props": {
+                "underline": [
+                  true
+                ],
+                "underlineStyle": [
+                  "thick"
+                ],
+                "underlineColor": [
+                  "ED7D31"
+                ]
+              }
+            }
+          ],
+          "solution": "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Underline style: **Thick (मोटी लाइन)** → Underline color: Theme Colors से **Orange, Accent 2** → **OK**।\n\nजाँच: पैराग्राफ के नीचे मोटी नारंगी लाइन।"
+        },
+        {
+          "instruction": "चतुर्थ पैराग्राफ पर Borders and Shading → Shading → Patterns से Style 20% एवं Color Theme Colors से \"Gold, Accent 4\" दीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 3,
+              "target": "blocks.0.attrs.backgroundColor",
+              "spec": {
+                "regex": "^(rgb\\(255, ?242, ?204\\)|#?FFF2CC)$"
+              }
+            }
+          ],
+          "solution": "1. चतुर्थ पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Shading** टैब।\n3. Patterns: Style **20%**, Color: Theme Colors से **Gold, Accent 4** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के पीछे हल्की सुनहरी (बिंदुओं वाली) छाया।"
+        },
+        {
+          "instruction": "तृतीय पैराग्राफ पर Borders and Shading से Shadow बॉर्डर लगाइए, जिसका कलर Theme Colors से \"Blue, Accent 1, Darker 25%\" एवं Width 3 pt हो।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 2,
+              "target": "blocks.0.attrs.border",
+              "spec": {
+                "regex": "^4px solid (#4474A0|rgb\\(68, ?116, ?160\\)) effect:shadow$"
+              }
+            }
+          ],
+          "solution": "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Borders** टैब।\n3. Setting: **Shadow**, Color: Theme Colors से **Blue, Accent 1, Darker 25%**, Width: **3 pt** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के चारों ओर नीली बॉर्डर, दाईं और नीचे छाया।"
+        },
+        {
+          "instruction": "दी गई सूची (आधार … उमंग ऐप) पर Bullet Library से Hollow round (○) बुलेट लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 4,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-circle"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 5,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-circle"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 6,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-circle"
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 7,
+              "target": "blocks.0.attrs.listStyle",
+              "spec": [
+                "bullet-circle"
+              ]
+            }
+          ],
+          "solution": "1. सूची की चारों लाइनें सेलेक्ट करें।\n2. HOME → **Bullets ▾** → Bullet Library से **Hollow round (○)** बुलेट।\n\nजाँच: चारों लाइनों के आगे खाली गोल (○) बुलेट।"
+        },
+        {
+          "instruction": "द्वितीय पैराग्राफ में Replace से Match case लगाकर केवल छोटे अक्षरों वाले \"india\" को \"India\" से Replace All कीजिए (\"INDIA\" वैसा ही रहे)।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 1,
+              "find": "DIGITAL INDIA is a flagship programme of the Government of India. Under digital India, every village of India is",
+              "caseSensitive": true
+            }
+          ],
+          "solution": "1. HOME → **Replace** (Ctrl+H)।\n2. Find what: **india**, Replace with: **India**।\n3. **More >>** → **Match case** ✔ → **Replace All** → OK → Close।\n\nजाँच: \"digital India\", \"village of India\"; ऊपर का \"DIGITAL INDIA\" वैसा ही बड़े अक्षरों में।"
+        },
+        {
+          "instruction": "अंतिम पैराग्राफ के शब्द \"SCTyping\" पर INSERT → Hyperlink से https://www.sctyping.com लिंक लगाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 8,
+              "find": "SCTyping",
+              "props": {
+                "href": {
+                  "regex": "^https?://(www\\.)?sctyping\\.com/?$"
+                }
+              }
+            }
+          ],
+          "solution": "1. शब्द **SCTyping** सेलेक्ट करें।\n2. INSERT → **Hyperlink** (Ctrl+K) → Address: **https://www.sctyping.com** → **OK**।\n\nजाँच: SCTyping नीले रंग में, नीचे लाइन (लिंक)।"
+        },
+        {
+          "instruction": "चतुर्थ पैराग्राफ के शब्द \"सम्पर्क\" पर INSERT → Bookmark से \"Contact\" नाम का बुकमार्क बनाइए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "body",
+              "place": 3,
+              "find": "सम्पर्क",
+              "props": {
+                "bookmark": {
+                  "regex": "^contact$"
+                }
+              }
+            }
+          ],
+          "solution": "1. शब्द **सम्पर्क** सेलेक्ट करें।\n2. INSERT → **Bookmark** → Bookmark name: **Contact** → **Add**।\n\nजाँच: Bookmark सूची में Contact।"
+        },
+        {
+          "instruction": "INSERT → Cover Page से कवर पेज लगाइए एवं उसके Title में \"डिजिटल इंडिया\" लिखिए।",
+          "criteria": [
+            {
+              "rule": "text",
+              "kind": "cover-page",
+              "find": "डिजिटल इंडिया"
+            }
+          ],
+          "solution": "1. INSERT → **Cover Page ▾** → कोई भी डिज़ाइन।\n2. कवर पेज के Title (Document title) पर क्लिक करके **डिजिटल इंडिया** लिखें।\n\nजाँच: पहले पेज पर कवर पेज, जिसका शीर्षक \"डिजिटल इंडिया\"।"
+        },
+        {
+          "instruction": "डॉक्यूमेंट के अंत में Tab से अलग की गई 3 लाइनों (नाम / कोर्स / फीस) को INSERT → Table → Convert Text to Table से 3 कॉलम की टेबल बनाइए।",
+          "criteria": [
+            {
+              "rule": "table",
+              "place": 1,
+              "columns": 3,
+              "rowCount": 3,
+              "headerAt": {
+                "0": "नाम",
+                "2": "फीस"
+              }
+            }
+          ],
+          "solution": "1. अंत की तीनों लाइनें (नाम … 3000) सेलेक्ट करें।\n2. INSERT → **Table ▾** → **Convert Text to Table…** → Number of columns: **3**, Separate text at: **Tabs** → **OK**।\n\nजाँच: 3 कॉलम और 3 रो की नई टेबल।"
+        },
+        {
+          "instruction": "DESIGN → Page Borders से पेज पर 3-D बॉर्डर लगाइए, जिसका कलर Theme Colors से \"Green, Accent 6\" एवं Width 3 pt हो।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.border",
+              "spec": {
+                "regex": "^4px solid #70AD47 effect:3d( |$)"
+              }
+            }
+          ],
+          "solution": "1. DESIGN → **Page Borders** → Setting: **3-D**।\n2. Color: Theme Colors से **Green, Accent 6**, Width: **3 pt** → **OK**।\n\nजाँच: पेज के चारों ओर हरी 3-D बॉर्डर।"
+        },
+        {
+          "instruction": "PAGE LAYOUT से पेज का Size \"B4 (JIS)\" कीजिए एवं Margins → Custom Margins से Top 1.2\" और Left 1.1\" कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.aspectRatio",
+              "spec": {
+                "regex": "^25\\.7 ?/ ?36\\.4$"
+              }
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.padding",
+              "spec": {
+                "regex": "^30\\.(4|5)\\d*mm \\S+ \\S+ 27\\.9\\d*mm$"
+              }
+            }
+          ],
+          "solution": "1. PAGE LAYOUT → **Size ▾** → **B4 (JIS)**।\n2. PAGE LAYOUT → **Margins ▾** → **Custom Margins…** → Top: **1.2\"**, Left: **1.1\"** → **OK**।\n\nजाँच: पेज B4 (JIS) आकार का, ऊपर 1.2\" और बाएँ 1.1\" मार्जिन।"
+        },
+        {
+          "instruction": "फीस टेबल पर TABLE TOOLS → DESIGN → Table Style Options में Header Row हटाइए (✘) एवं Last Column चालू (✔) कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.headerRow",
+              "spec": [
+                false
+              ]
+            },
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.lastColumn",
+              "spec": [
+                true
+              ]
+            }
+          ],
+          "solution": "1. फीस टेबल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → Table Style Options: **Header Row** का ✔ हटाएँ, **Last Column** ✔ करें।\n\nजाँच: Header Row बंद, Last Column चालू।"
+        },
+        {
+          "instruction": "फीस टेबल में Table Properties → Options से Allow spacing between cells 0.2 cm कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.cellSpacing",
+              "spec": {
+                "regex": "^0?\\.20*$"
+              }
+            }
+          ],
+          "solution": "1. फीस टेबल में क्लिक करें → TABLE TOOLS → LAYOUT → **Properties**।\n2. Table टैब → **Options…** → **Allow spacing between cells** ✔ **0.2 cm** → **OK** → **OK**।\n\nजाँच: टेबल की सेलों के बीच थोड़ी खाली जगह।"
+        },
+        {
+          "instruction": "फीस टेबल की \"औसत\" रो के फीस (₹) सेल में TABLE TOOLS → LAYOUT → Formula से =AVERAGE(ABOVE) लगाइए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "kind": "body",
+              "place": 9,
+              "target": "blocks.0.attrs.rows.4.2",
+              "spec": {
+                "regex": "^7,?500(\\.0+)?$"
+              }
+            }
+          ],
+          "solution": "1. \"औसत\" रो में फीस (₹) वाली सेल में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → **Formula** → Formula: **=AVERAGE(ABOVE)** → **OK**।\n\nजाँच: सेल में 7500।"
+        },
+        {
+          "instruction": "VIEW टैब से डॉक्यूमेंट को Web Layout व्यू में कीजिए एवं Navigation Pane चालू (✔) कीजिए।",
+          "criteria": [
+            {
+              "rule": "value",
+              "target": "pageLayout.view.mode",
+              "spec": [
+                "web"
+              ]
+            },
+            {
+              "rule": "value",
+              "target": "pageLayout.view.navigationPane",
+              "spec": [
+                true
+              ]
+            }
+          ],
+          "solution": "1. VIEW → Views ग्रुप → **Web Layout**।\n2. VIEW → Show ग्रुप → **Navigation Pane** ✔।\n\nजाँच: डॉक्यूमेंट Web Layout में, बाईं ओर Navigation पैन खुला।"
+        }
+      ]
     }
   ]
 }

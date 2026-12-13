@@ -265,6 +265,86 @@ function test23() {
   return { title: "EFFICIENCY TEST 23", topic: "भारतीय डाक", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-23-start.json"), questions };
 }
 
-const tests = [test13(), test22(), test23()];
+// ---------------------------------------------------------------- Test 24: डिजिटल सेवाएँ (owner, 13 Dec 2026)
+// A NEW paper: Word 2013 options that Tests 1-23 never asked (docs/word-tests/hindi-word-test-24.md), colours from
+// Theme Colors. Body places (paragraphs with text, in order; the Cover Page is not body): 0 P1, 1 P2 (English, "india"
+// x2 / "India" / "INDIA"), 2 P3, 3 P4 ("सम्पर्क"), 4-7 the list, 8 P5 ("SCTyping"), 9 the fee table, 10-12 the three
+// tab-separated lines (10 = the table they become).
+function test24() {
+  const b = paperBuilder();
+  const paragraphs = [
+    b.paragraph([run("डिजिटल इंडिया कार्यक्रम ने देश के नागरिकों को ऑनलाइन सेवाओं से जोड़ा है। अब प्रमाण-पत्र, छात्रवृत्ति और पेंशन के आवेदन घर बैठे किए जा सकते हैं।")]),
+    b.paragraph([run("DIGITAL INDIA is a flagship programme of the Government of India. Under digital india, every village of india is being connected to the internet.", { fontFamily: "Times New Roman" })]),
+    b.paragraph([run("ई-मित्र केंद्रों पर बिजली-पानी के बिल, परीक्षा शुल्क और अन्य सरकारी शुल्क आसानी से जमा किए जाते हैं।")]),
+    b.paragraph([run("किसी भी समस्या के लिए हेल्पलाइन नंबर 181 पर सम्पर्क करें। यह सेवा सभी नागरिकों के लिए निःशुल्क है।")]),
+    b.paragraph([run("आधार")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("UPI")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("DigiLocker")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("उमंग ऐप")], { alignment: "left" }),
+    b.paragraph([run("कंप्यूटर टाइपिंग और दक्षता परीक्षा का अभ्यास SCTyping पर करें।")]),
+    b.table([["कोर्स", "अवधि", "फीस (₹)", "टिप्पणी"], ["RS-CIT", "3 माह", "4500", "सरकारी मान्यता"], ["CCC", "3 माह", "3000", "NIELIT"], ["O Level", "1 वर्ष", "15000", "NIELIT"], ["औसत", "", "", ""]]),
+    b.paragraph([run("नाम\tकोर्स\tफीस")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("राम\tRS-CIT\t4500")], { alignment: "left", spaceAfter: 0 }),
+    b.paragraph([run("सीता\tCCC\t3000")], { alignment: "left" }),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("प्रथम पैराग्राफ को Font डायलॉग से Thick अंडरलाइन दीजिए एवं Underline color Theme Colors से \"Orange, Accent 2\" कीजिए।",
+      "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Underline style: **Thick (मोटी लाइन)** → Underline color: Theme Colors से **Orange, Accent 2** → **OK**।\n\nजाँच: पैराग्राफ के नीचे मोटी नारंगी लाइन।",
+      [words(0, { underline: [true], underlineStyle: ["thick"], underlineColor: ["ED7D31"] })]),
+    q("चतुर्थ पैराग्राफ पर Borders and Shading → Shading → Patterns से Style 20% एवं Color Theme Colors से \"Gold, Accent 4\" दीजिए।",
+      "1. चतुर्थ पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Shading** टैब।\n3. Patterns: Style **20%**, Color: Theme Colors से **Gold, Accent 4** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के पीछे हल्की सुनहरी (बिंदुओं वाली) छाया।",
+      // 20% Gold over white is FFF2CC (the editor mixes the pattern over the fill, as Word shows it).
+      [value(3, "attrs.backgroundColor", { regex: "^(rgb\\(255, ?242, ?204\\)|#?FFF2CC)$" })]),
+    q("तृतीय पैराग्राफ पर Borders and Shading से Shadow बॉर्डर लगाइए, जिसका कलर Theme Colors से \"Blue, Accent 1, Darker 25%\" एवं Width 3 pt हो।",
+      "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Borders** टैब।\n3. Setting: **Shadow**, Color: Theme Colors से **Blue, Accent 1, Darker 25%**, Width: **3 pt** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के चारों ओर नीली बॉर्डर, दाईं और नीचे छाया।",
+      // 3 pt = 4px; "Blue, Accent 1, Darker 25%" in the editor's palette is 4474A0; Setting: Shadow is saved as "effect:shadow".
+      [value(2, "attrs.border", { regex: "^4px solid (#4474A0|rgb\\(68, ?116, ?160\\)) effect:shadow$" })]),
+    q("दी गई सूची (आधार … उमंग ऐप) पर Bullet Library से Hollow round (○) बुलेट लगाइए।",
+      "1. सूची की चारों लाइनें सेलेक्ट करें।\n2. HOME → **Bullets ▾** → Bullet Library से **Hollow round (○)** बुलेट।\n\nजाँच: चारों लाइनों के आगे खाली गोल (○) बुलेट।",
+      [4, 5, 6, 7].map((place) => value(place, "attrs.listStyle", ["bullet-circle"]))),
+    q("द्वितीय पैराग्राफ में Replace से Match case लगाकर केवल छोटे अक्षरों वाले \"india\" को \"India\" से Replace All कीजिए (\"INDIA\" वैसा ही रहे)।",
+      "1. HOME → **Replace** (Ctrl+H)।\n2. Find what: **india**, Replace with: **India**।\n3. **More >>** → **Match case** ✔ → **Replace All** → OK → Close।\n\nजाँच: \"digital India\", \"village of India\"; ऊपर का \"DIGITAL INDIA\" वैसा ही बड़े अक्षरों में।",
+      [text(1, "DIGITAL INDIA is a flagship programme of the Government of India. Under digital India, every village of India is", { caseSensitive: true })]),
+    q("अंतिम पैराग्राफ के शब्द \"SCTyping\" पर INSERT → Hyperlink से https://www.sctyping.com लिंक लगाइए।",
+      "1. शब्द **SCTyping** सेलेक्ट करें।\n2. INSERT → **Hyperlink** (Ctrl+K) → Address: **https://www.sctyping.com** → **OK**।\n\nजाँच: SCTyping नीले रंग में, नीचे लाइन (लिंक)।",
+      [text(8, "SCTyping", { props: { href: { regex: "^https?://(www\\.)?sctyping\\.com/?$" } } })]),
+    q("चतुर्थ पैराग्राफ के शब्द \"सम्पर्क\" पर INSERT → Bookmark से \"Contact\" नाम का बुकमार्क बनाइए।",
+      "1. शब्द **सम्पर्क** सेलेक्ट करें।\n2. INSERT → **Bookmark** → Bookmark name: **Contact** → **Add**।\n\nजाँच: Bookmark सूची में Contact।",
+      [text(3, "सम्पर्क", { props: { bookmark: { regex: "^contact$" } } })]),
+    q("INSERT → Cover Page से कवर पेज लगाइए एवं उसके Title में \"डिजिटल इंडिया\" लिखिए।",
+      "1. INSERT → **Cover Page ▾** → कोई भी डिज़ाइन।\n2. कवर पेज के Title (Document title) पर क्लिक करके **डिजिटल इंडिया** लिखें।\n\nजाँच: पहले पेज पर कवर पेज, जिसका शीर्षक \"डिजिटल इंडिया\"।",
+      [{ rule: "text", kind: "cover-page", find: "डिजिटल इंडिया" }]),
+    q("डॉक्यूमेंट के अंत में Tab से अलग की गई 3 लाइनों (नाम / कोर्स / फीस) को INSERT → Table → Convert Text to Table से 3 कॉलम की टेबल बनाइए।",
+      "1. अंत की तीनों लाइनें (नाम … 3000) सेलेक्ट करें।\n2. INSERT → **Table ▾** → **Convert Text to Table…** → Number of columns: **3**, Separate text at: **Tabs** → **OK**।\n\nजाँच: 3 कॉलम और 3 रो की नई टेबल।",
+      // The second table of the document (place 1): 3 columns x 3 rows, starting with "नाम".
+      [{ rule: "table", place: 1, columns: 3, rowCount: 3, headerAt: { "0": "नाम", "2": "फीस" } }]),
+    q("DESIGN → Page Borders से पेज पर 3-D बॉर्डर लगाइए, जिसका कलर Theme Colors से \"Green, Accent 6\" एवं Width 3 pt हो।",
+      "1. DESIGN → **Page Borders** → Setting: **3-D**।\n2. Color: Theme Colors से **Green, Accent 6**, Width: **3 pt** → **OK**।\n\nजाँच: पेज के चारों ओर हरी 3-D बॉर्डर।",
+      [page("border", { regex: "^4px solid #70AD47 effect:3d( |$)" })]),
+    q("PAGE LAYOUT से पेज का Size \"B4 (JIS)\" कीजिए एवं Margins → Custom Margins से Top 1.2\" और Left 1.1\" कीजिए।",
+      "1. PAGE LAYOUT → **Size ▾** → **B4 (JIS)**।\n2. PAGE LAYOUT → **Margins ▾** → **Custom Margins…** → Top: **1.2\"**, Left: **1.1\"** → **OK**।\n\nजाँच: पेज B4 (JIS) आकार का, ऊपर 1.2\" और बाएँ 1.1\" मार्जिन।",
+      // B4 (JIS) is 25.7 x 36.4 cm; margins are saved top right bottom left in mm (1.2" = 30.48 mm, 1.1" = 27.94 mm).
+      [page("aspectRatio", { regex: "^25\\.7 ?/ ?36\\.4$" }), page("padding", { regex: "^30\\.(4|5)\\d*mm \\S+ \\S+ 27\\.9\\d*mm$" })]),
+    q("फीस टेबल पर TABLE TOOLS → DESIGN → Table Style Options में Header Row हटाइए (✘) एवं Last Column चालू (✔) कीजिए।",
+      "1. फीस टेबल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → Table Style Options: **Header Row** का ✔ हटाएँ, **Last Column** ✔ करें।\n\nजाँच: Header Row बंद, Last Column चालू।",
+      // First Column is already ticked in a new table (as in Word), so the question asks for Last Column.
+      [value(9, "attrs.headerRow", [false]), value(9, "attrs.lastColumn", [true])]),
+    q("फीस टेबल में Table Properties → Options से Allow spacing between cells 0.2 cm कीजिए।",
+      "1. फीस टेबल में क्लिक करें → TABLE TOOLS → LAYOUT → **Properties**।\n2. Table टैब → **Options…** → **Allow spacing between cells** ✔ **0.2 cm** → **OK** → **OK**।\n\nजाँच: टेबल की सेलों के बीच थोड़ी खाली जगह।",
+      [value(9, "attrs.cellSpacing", { regex: "^0?\\.20*$" })]),
+    q("फीस टेबल की \"औसत\" रो के फीस (₹) सेल में TABLE TOOLS → LAYOUT → Formula से =AVERAGE(ABOVE) लगाइए।",
+      "1. \"औसत\" रो में फीस (₹) वाली सेल में क्लिक करें।\n2. TABLE TOOLS → LAYOUT → **Formula** → Formula: **=AVERAGE(ABOVE)** → **OK**।\n\nजाँच: सेल में 7500।",
+      // (4500 + 3000 + 15000) / 3 = 7500, in the औसत row's fee cell.
+      [value(9, "attrs.rows.4.2", { regex: "^7,?500(\\.0+)?$" })]),
+    q("VIEW टैब से डॉक्यूमेंट को Web Layout व्यू में कीजिए एवं Navigation Pane चालू (✔) कीजिए।",
+      "1. VIEW → Views ग्रुप → **Web Layout**।\n2. VIEW → Show ग्रुप → **Navigation Pane** ✔।\n\nजाँच: डॉक्यूमेंट Web Layout में, बाईं ओर Navigation पैन खुला।",
+      [page("view.mode", ["web"]), page("view.navigationPane", [true])]),
+  ];
+  return { title: "EFFICIENCY TEST 24", topic: "डिजिटल सेवाएँ", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-24-start.json"), questions };
+}
+
+const tests = [test13(), test22(), test23(), test24()];
 writeFileSync("tests/fixtures/hindi-word-tests-exam-style.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions, ${t.questions.filter((x) => !x.criteria.length).length} without checks yet, startDocument: ${"startDocument" in t.matter}`).join("\n"));
