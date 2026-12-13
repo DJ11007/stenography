@@ -14,9 +14,38 @@ export function isHeaderFooterZone(node: Node): node is HTMLElement {
 /** 0 = left, 1 = centre, 2 = right position of a node inside a header/footer block (0 when not laid out). */
 export function headerFooterZone(node: Node, block: Element): number {
   for (let current: Node | null = node; current && current !== block; current = current.parentNode) {
-    if (current.parentNode === block && isHeaderFooterZone(current)) return Math.min(2, [...block.childNodes].filter(isHeaderFooterZone).indexOf(current));
+    if (current.parentNode !== block) continue;
+    if (isHeaderFooterZone(current)) return Math.min(2, [...block.childNodes].filter(isHeaderFooterZone).indexOf(current));
+    // Something put straight into the line, outside the three positions (Page Number -> Current Position with the
+    // cursor at the very end of the footer line): it belongs to the position before it. It showed at the right end of
+    // the line but was saved with no Tab, so it came back next to the centre date and lost its marks (Hindi Word
+    // Test 4 Q14, Live Exam 28, 13 Dec 2026).
+    const children = [...block.childNodes], at = children.indexOf(current as ChildNode);
+    const before = children.slice(0, at).filter(isHeaderFooterZone);
+    return before.length ? Math.min(2, before.length - 1) : 0;
   }
   return 0;
+}
+
+/**
+ * Moves anything that sits straight in a laid-out header/footer line (outside its three positions) into the position
+ * before it (the first one when it comes before all of them), so what is on screen is what is saved. Returns true
+ * when it moved anything.
+ */
+export function adoptLooseHeaderFooterContent(area: HTMLElement): boolean {
+  const zones = [...area.childNodes].filter(isHeaderFooterZone);
+  if (!zones.length) return false;
+  let moved = false, previous: HTMLElement | null = null;
+  for (const child of [...area.childNodes]) {
+    if (isHeaderFooterZone(child)) { previous = child; continue; }
+    if (child.nodeType !== ELEMENT_NODE && !(child.textContent ?? "").trim()) continue;
+    const element = asElement(child);
+    if (element && (element.hasAttribute("data-hf-tab") || element.nodeName === "BR" || [...element.childNodes].some(isHeaderFooterZone))) continue;
+    const target = previous ?? zones[0];
+    if (previous) target.append(child); else target.insertBefore(child, [...target.childNodes].find((node) => !isScaffold(node)) ?? null);
+    moved = true;
+  }
+  return moved;
 }
 
 export function restoreHeaderFooterTabs(editor: HTMLElement) {
@@ -72,7 +101,7 @@ const zoneAlign = (zone: HTMLElement) => (zone.style.textAlign === "center" || z
  * goes onto the text inside it) and positions of the same alignment are merged. Returns true when it changed anything.
  */
 export function repairHeaderFooterZones(area: HTMLElement): boolean {
-  let changed = false;
+  let changed = adoptLooseHeaderFooterContent(area);
   for (const child of [...area.childNodes]) {
     const wrapper = asElement(child);
     if (!wrapper || Boolean(isHeaderFooterZone(child))) continue;

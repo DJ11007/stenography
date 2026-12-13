@@ -27,6 +27,6 @@ test("the Borders drop-down adds and takes off each side by itself", async () =>
   assert.match(editor, /if\(\(BORDER_SIDES as readonly string\[\]\)\.includes\(value\)\)\{const current=currentBorderSides\(block\);setBlockBorderSides\(block,current\.includes\(value as"top"\)\?current\.filter\(side=>side!==value\):\[\.\.\.current,value\],line\);continue\}/);
   // a border kept after a reload, in the document or from the dialog
   assert.match(editor, /else if\(kind\.includes\(","\)&&borderSidesOf\(kind\)\)for\(const side of borderSidesOf\(kind\)!\)html\.style\.setProperty\(`border-\$\{side\}`,BORDER_CSS\)/);
-  assert.match(editor, /if\(isBorderSideKind\(block\.attrs\.border\)\)html\.dataset\.borderKind=block\.attrs\.border/);
+  assert.match(editor, /if\(isBorderSideKind\(block\.attrs\.border\)\|\|PARAGRAPH_SHADOW\.test\(block\.attrs\.border\)\)html\.dataset\.borderKind=block\.attrs\.border/);
   assert.match(editor, /const chosen=BORDER_SIDES\.filter\(side=>values\.edges\[side\]\|\|\(side==="top"&&values\.edges\.insideH&&index>0\)\);\/\* some sides keep their colour and width when saved \(they used to be saved as the side names only\) \*\/setBlockBorderSides\(block,chosen,css\)/);
 });
