@@ -77,6 +77,11 @@ export function HeaderFooterBand({ part, values, target, disabled, onFocus, onCh
           const key = `${part}-${side}`, active = target?.part === part && target.side === side, text = values[side] ?? "";
           return (
             <label key={side} className={`relative block h-[34px] border border-dashed ${active ? "border-[#7a7a7a] bg-white" : "border-transparent hover:border-[#b5b5b5]"}`}>
+              {/* Which box is which (owner, 13 Dec 2026): on a wide (landscape) page that is scrolled, the box that
+                  looks right on screen can be the centre one (Live Exam 28, Q11 date went to the centre). */}
+              {target?.part === part && <span aria-hidden className={`pointer-events-none absolute left-1 z-10 whitespace-nowrap rounded px-1 text-[10px] font-semibold leading-[14px] ${part === "header" ? "-top-[15px]" : "-bottom-[15px]"} ${active ? "bg-[#217346] text-white" : "bg-[#e8e8e8] text-[#555]"}`}>
+                {side === "left" ? "Left section" : side === "center" ? "Center section" : "Right section"}
+              </span>}
               <input ref={(element) => { inputs.current[key] = element; }} disabled={disabled} value={text} maxLength={255}
                 aria-label={`${part === "header" ? "Header" : "Footer"} ${side === "center" ? "center" : side} section`}
                 onFocus={() => onFocus({ part, side })} onBlur={onCommit}

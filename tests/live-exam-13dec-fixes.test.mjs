@@ -32,3 +32,8 @@ test("Excel: Alt+; selects visible cells only, and a bare Alt stays in the sheet
   assert.match(sheet, /event\.altKey && !ctrl && \(key === ";" \|\| event\.code === "Semicolon"\)\) \{ event\.preventDefault\(\); selectVisibleCells\(\); return; \}/);
   assert.match(sheet, /if \(choice === "visible"\) \{ selectVisibleCells\(\); return; \}/);
 });
+
+test("Excel header/footer boxes are labelled Left / Center / Right section while editing", () => {
+  const view = read("app/typing/excel-efficiency/[language]/[testId]/workspace/excel-header-footer-view.tsx");
+  assert.match(view, /side === "left" \? "Left section" : side === "center" \? "Center section" : "Right section"/);
+});
