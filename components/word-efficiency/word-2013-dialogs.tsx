@@ -1,5 +1,6 @@
 "use client";
 import type { HorizontalLineValues } from "@/lib/word-horizontal-line";
+import { DEFAULT_TAB_STOP_CM, parseTabPosition, type TabAlign, type TabLeader, type TabStop } from "@/lib/word-tab-stops";
 import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { APPROVED_WORD_FONTS, WORD_THEME_FONTS } from "@/lib/word-editor-capabilities";
@@ -215,7 +216,7 @@ function UnderlineSelect13({ value, onChange, width = 125 }: { value: string; on
 export type ParagraphValues = { alignment: string; marginLeft: string; marginRight: string; specialIndentMode: string; specialIndentAmount: string; spaceBefore: string; spaceAfter: string; lineSpacing: string; hyphens: boolean; lineNumbers: boolean };
 const IN_TO_CM = 2.54;
 
-export function ParagraphDialog2013({ values: initial, onSubmit }: { values: ParagraphValues; onSubmit: (values: ParagraphValues) => void }) {
+export function ParagraphDialog2013({ values: initial, onSubmit, onTabs }: { values: ParagraphValues; onSubmit: (values: ParagraphValues) => void; onTabs?: (values: ParagraphValues) => void }) {
   const chrome = useContext(Word13Chrome);
   const [values, setValues] = useState(initial);
   const [tab, setTab] = useState("indents");
@@ -285,7 +286,7 @@ export function ParagraphDialog2013({ values: initial, onSubmit }: { values: Par
         </>}
       </div>
       <div className="w13-footer">
-        <Button13 disabled title="Tab stops are not used in this exam editor.">Tabs…</Button13>
+        <Button13 disabled={!onTabs} onClick={() => onTabs?.(values)}><u>T</u>abs…</Button13>
         <span style={{ flex: 1 }}><Button13 disabled title="Not available in this exam editor.">Set As Default</Button13></span>
         <div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div>
       </div>
@@ -777,6 +778,71 @@ export function DropCapDialog2013({ values: initial, onSubmit }: { values: DropC
         <div className="w13-row"><span className="w13-label" style={{ width: 140, ...dim }}>Distance from te<u>x</u>t:</span><Number13 label="Distance from text" value={(Number(values.distance) || 0) * 2.54} unit="cm" dimension="length" step={0.1} min={0} max={5} decimals={2} onChange={value => set({ distance: String((value ?? 0) / 2.54) })} width={80} disabled={off} /></div>
       </div>
       <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
+    </Window13>
+  );
+}
+
+// Word 2013's Tabs dialog (Paragraph > Tabs…): Tab stop position + its list, Default tab stops, Tab stops to be
+// cleared, Alignment (Left, Center, Right, Decimal, Bar), Leader (1 None, 2 ......., 3 -------, 4 ____), Set, Clear,
+// Clear All. A position typed but not Set is set by OK, as in Word.
+export type TabsValues = { stops: TabStop[]; defaultStop: number };
+export function TabsDialog2013({ values: initial, onSubmit }: { values: TabsValues; onSubmit: (values: TabsValues) => void }) {
+  const chrome = useContext(Word13Chrome);
+  const [stops, setStops] = useState<TabStop[]>(initial.stops);
+  const [defaultStop, setDefaultStop] = useState(initial.defaultStop);
+  const [position, setPosition] = useState(initial.stops[0] ? `${initial.stops[0].position} cm` : "");
+  const [align, setAlign] = useState<TabAlign>(initial.stops[0]?.align ?? "left");
+  const [leader, setLeader] = useState<TabLeader>(initial.stops[0]?.leader ?? 1);
+  const [cleared, setCleared] = useState<number[]>([]);
+  const [error, setError] = useState("");
+  const typed = parseTabPosition(position);
+  const selected = typed === null ? undefined : stops.find(stop => Math.abs(stop.position - typed) < 0.005);
+  const withTyped = (list: TabStop[]) => {
+    if (!position.trim()) return list;
+    if (typed === null) { setError("This is not a valid tab stop."); return null; }
+    return [...list.filter(stop => Math.abs(stop.position - typed) >= 0.005), { position: typed, align, leader }].sort((a, b) => a.position - b.position);
+  };
+  const pick = (stop: TabStop) => { setPosition(`${stop.position} cm`); setAlign(stop.align); setLeader(stop.leader); setError(""); };
+  const radio = (name: string, checked: boolean, onChange: () => void, label: ReactNode, disabled?: boolean) => <label className="w13-check" style={disabled ? { color: "#8a8a8a" } : undefined}><input type="radio" name={name} checked={checked} disabled={disabled} onChange={onChange} /><span>{label}</span></label>;
+  return (
+    <Window13 title="Tabs" width={330}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        <div>
+          <div><u>T</u>ab stop position:</div>
+          <input className="w13-field" style={{ width: "100%", boxSizing: "border-box" }} aria-label="Tab stop position" value={position} onChange={event => { setPosition(event.target.value); setError(""); }} />
+          <div className="w13-list" role="listbox" aria-label="Tab stops" style={{ height: 88, borderTop: 0 }}>
+            {stops.map(stop => <button key={stop.position} type="button" role="option" aria-selected={selected === stop} onMouseDown={event => event.preventDefault()} onClick={() => pick(stop)}>{stop.position} cm</button>)}
+          </div>
+        </div>
+        <div>
+          <div>Def<u>a</u>ult tab stops:</div>
+          <Number13 label="Default tab stops" value={defaultStop} unit="cm" dimension="length" step={0.1} min={0.01} max={20} decimals={2} width={100} onChange={value => setDefaultStop(value ?? DEFAULT_TAB_STOP_CM)} />
+          <div style={{ marginTop: 10 }}>Tab stops to be cleared:</div>
+          <div style={{ minHeight: 30, color: "#333" }}>{cleared.map(value => `${value} cm`).join(", ")}</div>
+        </div>
+      </div>
+      {error && <div role="alert" style={{ color: "#c00000", marginTop: 4 }}>{error}</div>}
+      <Group13>Alignment</Group13>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, marginLeft: 12 }}>
+        {radio("w13-tab-align", align === "left", () => setAlign("left"), <><u>L</u>eft</>)}
+        {radio("w13-tab-align", align === "center", () => setAlign("center"), <><u>C</u>enter</>)}
+        {radio("w13-tab-align", align === "right", () => setAlign("right"), <><u>R</u>ight</>)}
+        {radio("w13-tab-align", align === "decimal", () => setAlign("decimal"), <><u>D</u>ecimal</>)}
+        {radio("w13-tab-align", align === "bar", () => setAlign("bar"), <><u>B</u>ar</>)}
+      </div>
+      <Group13>Leader</Group13>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, marginLeft: 12 }}>
+        {radio("w13-tab-leader", leader === 1, () => setLeader(1), <><u>1</u> None</>, align === "bar")}
+        {radio("w13-tab-leader", leader === 2, () => setLeader(2), <><u>2</u> .......</>, align === "bar")}
+        {radio("w13-tab-leader", leader === 3, () => setLeader(3), <><u>3</u> -------</>, align === "bar")}
+        {radio("w13-tab-leader", leader === 4, () => setLeader(4), <><u>4</u> ____</>, align === "bar")}
+      </div>
+      <div className="w13-row" style={{ justifyContent: "space-between", marginTop: 12 }}>
+        <Button13 disabled={!position.trim()} onClick={() => { const next = withTyped(stops); if (next) { setStops(next); setCleared(current => current.filter(value => typed === null || Math.abs(value - typed) >= 0.005)); } }}><u>S</u>et</Button13>
+        <Button13 disabled={!selected} onClick={() => { if (!selected) return; setStops(current => current.filter(stop => stop !== selected)); setCleared(current => [...current, selected.position]); setPosition(""); }}>Cl<u>e</u>ar</Button13>
+        <Button13 disabled={!stops.length} onClick={() => { setCleared(current => [...current, ...stops.map(stop => stop.position)]); setStops([]); setPosition(""); }}>Clear <u>A</u>ll</Button13>
+      </div>
+      <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => { const next = selected && selected.align === align && selected.leader === leader ? stops : withTyped(stops); if (next) onSubmit({ stops: next, defaultStop }); }}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
     </Window13>
   );
 }

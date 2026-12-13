@@ -1,4 +1,5 @@
 import { APPROVED_WORD_FONTS, SUPPORTED_WORD_COMMANDS, isWordCommandEnabled, normalizeWordEditorCapabilities } from "./word-editor-capabilities.ts";
+import { TAB_STOPS_PATTERN } from "./word-tab-stops.ts";
 import { validCellFormats } from "./word-table-format.ts";
 import { TABLE_STYLES } from "./word-table-model.ts";
 
@@ -39,12 +40,12 @@ const RUN_V1 = new Set(["text", "bold", "italic", "underline", "strike", "supers
 const RUN_V2 = new Set([...RUN_V1, "underlineStyle", "underlineColor", "underlineThickness", "underlineWordsOnly", "doubleStrike", "href", "bookmark", "field", "smallCaps", "allCaps", "hidden", "charScale", "charSpacing", "charPosition", "kerningEnabled", "kerningMin", "outline", "emboss"]);
 const UNDERLINE_STYLES=new Set(["single","double","thick","dotted","dashed","dot-dash","dot-dot-dash","wavy","words-only"]);
 const PAGE_LAYOUT_KEYS = new Set(["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark"]);
-const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"], "view"]);
+const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"], "view", "defaultTabStop"]);
 const COMMON_BLOCK_ATTRS = new Set(["marginLeft", "marginRight", "lineHeight", "marginTop", "marginBottom", "border", "backgroundColor", "hyphens", "padding"]);
 export const WORD_LIST_STYLES = new Set(["bullet", "bullet-disc", "bullet-circle", "bullet-square", "bullet-diamond", "bullet-arrow", "bullet-check", "decimal", "decimal-paren", "upper-roman", "upper-alpha", "lower-alpha-paren", "lower-alpha", "lower-roman", "multilevel-decimal", "multilevel-paren", "multilevel-outline", "multilevel-bullet"]);
 const ATTRS: Record<string, Set<string>> = {
-  paragraph: new Set([...COMMON_BLOCK_ATTRS, "lineNumbers", "dropCap", "specialIndentMode", "specialIndentAmount", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign"]),
-  "list-item": new Set([...COMMON_BLOCK_ATTRS, "listStyle", "listLevel", "specialIndentMode", "specialIndentAmount", "dropCap", "dropCapLines", "dropCapDistance", "dropCapMargin"]),
+  paragraph: new Set([...COMMON_BLOCK_ATTRS, "lineNumbers", "dropCap", "specialIndentMode", "specialIndentAmount", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign", "tabStops"]),
+  "list-item": new Set([...COMMON_BLOCK_ATTRS, "listStyle", "listLevel", "specialIndentMode", "specialIndentAmount", "dropCap", "dropCapLines", "dropCapDistance", "dropCapMargin", "tabStops"]),
   table: new Set(["rows", "tableLayout", "cellFormats", ...TABLE_SETTING_KEYS]), image: new Set(["src", "alt", "width", "height", "localAsset"]),
   "page-break": new Set(["kind"]), "section-break": new Set(["kind"]),
   "cover-page": new Set(COMMON_BLOCK_ATTRS), header: new Set(COMMON_BLOCK_ATTRS), footer: new Set(COMMON_BLOCK_ATTRS),
@@ -112,6 +113,7 @@ function validatePageLayout(value: unknown) {
   for (const [key, item] of Object.entries(value)) if (!nullableString(item, key === "watermark" ? 40 : 100)) throw new Error(`Invalid page layout ${key}.`);
   if (typeof value.padding === "string" && !MARGIN_PATTERN.test(value.padding)) throw new Error("Invalid page margins.");
   if (typeof value.columnCount === "string" && !/^[1-6]$/.test(value.columnCount)) throw new Error("Invalid page columns.");
+  if (value.defaultTabStop != null && !/^\d{1,2}(\.\d{1,2})?cm$/.test(String(value.defaultTabStop))) throw new Error("Invalid default tab stops.");
   if (typeof value.gutter === "string" && !/^\d{1,2}(\.\d{1,2})?mm$/.test(value.gutter)) throw new Error("Invalid page gutter.");
   if (value.gutterPosition != null && !/^(?:left|top)$/.test(String(value.gutterPosition))) throw new Error("Invalid page gutter position.");
   if (typeof value.backgroundColor === "string" && !/^(?:#[0-9A-Fa-f]{6}|[0-9A-Fa-f]{6})$/.test(value.backgroundColor)) throw new Error("Invalid page color.");
@@ -159,7 +161,8 @@ function validateAttrs(value: unknown, type: string) {
       if (key === "dropCapLines" && (typeof item !== "number" || !Number.isFinite(item) || item < 1 || item > 10)) throw new Error("Invalid drop cap lines.");
       if (key === "dropCapDistance" && (typeof item !== "number" || !Number.isFinite(item) || item < 0 || item > 2)) throw new Error("Invalid drop cap distance.");
       if (!["lineNumbers", "dropCap", "dropCapMargin", "dropCapLines", "dropCapDistance"].includes(key) && item !== null && typeof item !== "string") throw new Error(`Invalid ${key} attribute.`);
-      if (typeof item === "string" && item.length > 100) throw new Error(`Invalid ${key} attribute.`);
+      if (key === "tabStops" && !TAB_STOPS_PATTERN.test(String(item))) throw new Error("Invalid tab stops.");
+      if (typeof item === "string" && item.length > (key === "tabStops" ? 200 : 100)) throw new Error(`Invalid ${key} attribute.`);
     }
   }
   return { count: 0, bytes: 0 };

@@ -138,10 +138,10 @@ function normalizedRunField(run: JsonRecord, field: string): unknown {
   const value = run[field];
   return BOOLEAN_RUN_FIELDS.has(field) ? Boolean(value) : (value ?? null);
 }
-const PARAGRAPH_ATTR_FIELDS = ["marginLeft", "marginRight", "marginTop", "marginBottom", "lineHeight", "backgroundColor", "border", "padding", "hyphens", "lineNumbers", "dropCap", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign", "listStyle", "specialIndentMode", "specialIndentAmount"] as const;
+const PARAGRAPH_ATTR_FIELDS = ["marginLeft", "marginRight", "marginTop", "marginBottom", "lineHeight", "backgroundColor", "border", "padding", "hyphens", "lineNumbers", "dropCap", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign", "tabStops", "listStyle", "specialIndentMode", "specialIndentAmount"] as const;
 // Table Tools settings (lib/word-table-model.ts), each its own gradable field.
 const TABLE_ATTR_FIELDS = ["tableLayout", "tableStyle", "headerRow", "totalRow", "bandedRows", "firstColumn", "lastColumn", "bandedColumns", "repeatHeader", "tableAlign", "cellMarginTop", "cellMarginBottom", "cellMarginLeft", "cellMarginRight", "rowHeights", "colWidths", "tableWidth", "tableWidthUnit", "tableIndent", "tableWrap", "cellSpacing", "rowHeightRules", "rowCantSplit", "tableTitle", "tableDescription"] as const;
-const PAGE_LAYOUT_FIELDS = ["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark", "gutter", "gutterPosition"] as const;
+const PAGE_LAYOUT_FIELDS = ["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark", "gutter", "gutterPosition", "defaultTabStop"] as const;
 
 function fieldLabel(field: string): string {
   const labels: Record<string, string> = {
@@ -152,7 +152,7 @@ function fieldLabel(field: string): string {
     backgroundColor: "shading", border: "border", padding: "border distance from text", hyphens: "hyphenation", lineNumbers: "line numbers", dropCap: "drop cap", listStyle: "list style",
     specialIndentMode: "special indent", specialIndentAmount: "special indent amount", tableLayout: "table AutoFit behavior", tableStyle: "table style", headerRow: "header row", totalRow: "total row", bandedRows: "banded rows", firstColumn: "first column", lastColumn: "last column", bandedColumns: "banded columns", repeatHeader: "repeat header rows", tableAlign: "table alignment", cellMarginTop: "top cell margin", cellMarginBottom: "bottom cell margin", cellMarginLeft: "left cell margin", cellMarginRight: "right cell margin", rowHeights: "row height", colWidths: "column width", tableWidth: "table preferred width", tableWidthUnit: "table width unit", tableIndent: "indent from left", tableWrap: "text wrapping", cellSpacing: "spacing between cells", rowHeightRules: "row height is exactly", rowCantSplit: "allow row to break across pages", tableTitle: "alt text title", tableDescription: "alt text description", shading: "shading", borderTop: "top border", borderRight: "right border", borderBottom: "bottom border", borderLeft: "left border", borderDiagonal: "diagonal border", textDirection: "text direction", rowspan: "merged rows", colspan: "merged columns", merged: "merged", padTop: "top cell margin", padBottom: "bottom cell margin", padLeft: "left cell margin", padRight: "right cell margin", noWrap: "wrap text off", fitText: "fit text", align: "alignment", valign: "vertical alignment",
     dropCapLines: "drop cap lines to drop", dropCapDistance: "drop cap distance from text", dropCapMargin: "drop cap in margin",
-    horizontalLine: "horizontal line", ruleWidth: "horizontal line width", ruleHeight: "horizontal line height", ruleColor: "horizontal line color", ruleAlign: "horizontal line alignment",
+    horizontalLine: "horizontal line", ruleWidth: "horizontal line width", ruleHeight: "horizontal line height", ruleColor: "horizontal line color", ruleAlign: "horizontal line alignment", tabStops: "tab stops", defaultTabStop: "default tab stops",
   };
   return labels[field] ?? field;
 }

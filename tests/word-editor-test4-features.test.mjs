@@ -80,7 +80,7 @@ test("Multilevel List: Word's library styles with a level (1-9) per item, saved 
   assert.match(ribbon, /const MULTILEVEL_ITEMS=\[\{value:"none",label:"None",swatch:""\},\{value:"multilevel-decimal",label:"1\.  1\.1\.  1\.1\.1\."/);
   // Tab / Increase Indent go a level down, Shift+Tab / Decrease Indent a level up.
   assert.match(editor, /const changeListLevel=\(delta:number\)=>\{/);
-  assert.match(editor, /\(changeListLevel\(event\.shiftKey\?-1:1\)\|\|tableTab\(event\.shiftKey\)\|\|headerFooterTab\(event\.shiftKey\)\)/);
+  assert.match(editor, /\(changeListLevel\(event\.shiftKey\?-1:1\)\|\|tableTab\(event\.shiftKey\)\|\|headerFooterTab\(event\.shiftKey\)\|\|\(!event\.shiftKey&&insertTabCharacter\(\)\)\)/);
   assert.match(editor, /if\(id==="increaseIndent"\|\|id==="decreaseIndent"\)\{if\(changeListLevel\(id==="increaseIndent"\?1:-1\)\)return false;/);
   assert.match(editor, /if\(String\(attrs\.listStyle\)\.startsWith\("multilevel-"\)\)\{const level=\(element as HTMLElement\)\.dataset\.listLevel\?\?"";attrs\.listLevel=/);
   // 1. / 1.1. / 1.1.1.: each level shows every higher level's number.

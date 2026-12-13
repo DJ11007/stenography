@@ -1313,3 +1313,8 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 .live-part-fill-typing { height: 100%; min-height: 0; }
 .live-part-fill-typing > main.h-\[100dvh\] { height: 100% !important; }
 
+
+/* Word tab characters (lib/word-tab-stops.ts sizes each one to its tab stop). */
+.word-document-page .word-tab { display: inline-block; overflow: hidden; white-space: pre; tab-size: 0; vertical-align: baseline; text-indent: 0; line-height: inherit; }
+.word-document-page.show-formatting-marks .word-tab { position: relative; }
+.word-document-page.show-formatting-marks .word-tab::after { content: "→"; position: absolute; left: 0; top: 0; color: #0891b2; font-size: .8em; }
