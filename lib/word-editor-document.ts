@@ -40,7 +40,7 @@ const RUN_V2 = new Set([...RUN_V1, "underlineStyle", "underlineColor", "underlin
 const UNDERLINE_STYLES=new Set(["single","double","thick","dotted","dashed","dot-dash","dot-dot-dash","wavy","words-only"]);
 const PAGE_LAYOUT_KEYS = new Set(["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark"]);
 const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"], "view"]);
-const COMMON_BLOCK_ATTRS = new Set(["marginLeft", "marginRight", "lineHeight", "marginTop", "marginBottom", "border", "backgroundColor", "hyphens"]);
+const COMMON_BLOCK_ATTRS = new Set(["marginLeft", "marginRight", "lineHeight", "marginTop", "marginBottom", "border", "backgroundColor", "hyphens", "padding"]);
 export const WORD_LIST_STYLES = new Set(["bullet", "bullet-disc", "bullet-circle", "bullet-square", "bullet-diamond", "bullet-arrow", "bullet-check", "decimal", "decimal-paren", "upper-roman", "upper-alpha", "lower-alpha-paren", "lower-alpha", "lower-roman", "multilevel-decimal", "multilevel-paren", "multilevel-outline", "multilevel-bullet"]);
 const ATTRS: Record<string, Set<string>> = {
   paragraph: new Set([...COMMON_BLOCK_ATTRS, "lineNumbers", "dropCap", "specialIndentMode", "specialIndentAmount", "dropCapLines", "dropCapDistance", "dropCapMargin", "horizontalLine", "ruleWidth", "ruleHeight", "ruleColor", "ruleAlign"]),

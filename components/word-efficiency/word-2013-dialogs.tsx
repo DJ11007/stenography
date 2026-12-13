@@ -1283,7 +1283,11 @@ export type BordersShadingValues = {
   pageOptions?: PageBorderOptions;
   /** Page Border > Apply to: Whole document, This section, This section - First page only, This section - All except first page. */
   pageApplyTo?: "document" | "section" | "sectionFirst" | "sectionRest";
+  /** Borders > Options > From text (paragraph borders): distance between the border and the text, in pt. Word's default is 1 / 1 / 4 / 4. */
+  fromText?: FromTextDistances;
 };
+export type FromTextDistances = { top: number; bottom: number; left: number; right: number };
+export const DEFAULT_FROM_TEXT: FromTextDistances = { top: 1, bottom: 1, left: 4, right: 4 };
 const EDGE_PRESETS: Record<"none" | "box" | "all" | "grid", BorderEdges> = {
   none: { top: false, bottom: false, left: false, right: false, insideH: false, insideV: false, diagonalDown: false, diagonalUp: false },
   box: { top: true, bottom: true, left: true, right: true, insideH: false, insideV: false, diagonalDown: false, diagonalUp: false },
@@ -1310,12 +1314,38 @@ function PaletteSelect13({ value, onChange, label, autoLabel, width = "100%" }: 
 }
 const colorLabel = (hex: string) => TABLE_COLORS.find(color => color.hex === hex.toUpperCase())?.name ?? `#${hex.toUpperCase()}`;
 
+// Word 2013's Border and Shading Options for a paragraph border (Borders and Shading > Borders > Options...):
+// From text Top / Bottom / Left / Right in pt (Word's defaults 1, 1, 4, 4) and a Preview.
+function ParagraphBorderOptionsDialog2013({ values: initial, onSubmit }: { values: FromTextDistances; onSubmit: (values: FromTextDistances) => void }) {
+  const [values, setValues] = useState<FromTextDistances>(initial);
+  const field = (key: keyof FromTextDistances, label: ReactNode, name: string) => <div className="w13-row"><span style={{ width: 52 }}>{label}</span><Number13 label={`${name} from text`} value={values[key]} onChange={value => setValues(current => ({ ...current, [key]: Math.max(0, Math.min(31, Math.round(value ?? 0))) }))} unit="pt" min={0} max={31} decimals={0} width={70} /></div>;
+  return (
+    <Window13 title="Border and Shading Options" width={260}>
+      <Group13>From text</Group13>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginLeft: 12 }}>
+        {field("top", <><u>T</u>op:</>, "Top")}{field("left", <><u>L</u>eft:</>, "Left")}
+        {field("bottom", <><u>B</u>ottom:</>, "Bottom")}{field("right", <><u>R</u>ight:</>, "Right")}
+      </div>
+      <Group13>Preview</Group13>
+      <div className="w13-page-preview" style={{ height: 118, display: "grid", placeItems: "center" }}>
+        <div style={{ width: 110, border: "1px solid #888", padding: `${values.top}px ${values.right}px ${values.bottom}px ${values.left}px`, background: "#fff", display: "grid", gap: 3 }}>
+          {Array.from({ length: 9 }, (_, index) => <span key={index} style={{ display: "block", height: 3, width: index === 8 ? "45%" : "100%", background: "#a6a6a6" }} />)}
+        </div>
+      </div>
+      <OkCancel13 onOk={() => onSubmit(values)} />
+    </Window13>
+  );
+}
+
 // Word 2013's Border and Shading Options (Borders and Shading > Page Border > Options...): the distance of the
 // border from each side, Measure from (Edge of page | Text) and, from the text, whether the header and the footer
 // are surrounded. Switching Measure from gives the distances that mode's defaults (24 pt from the edge, 4 pt from
 // the text) while they are still the old mode's defaults, as Word does.
 function PageBorderOptionsDialog2013({ values: initial, onSubmit }: { values: PageBorderOptions; onSubmit: (values: PageBorderOptions) => void }) {
   const [values, setValues] = useState<PageBorderOptions>(() => normalizeBorderOptions(initial));
+  // Shown as in Word; the exam editor always draws the page border in front and does not move paragraph borders.
+  const [alignEdges, setAlignEdges] = useState(false);
+  const [inFront, setInFront] = useState(true);
   const set = (patch: Partial<PageBorderOptions>) => setValues(current => ({ ...current, ...patch }));
   const text = values.measure === "text";
   const changeMeasure = (measure: BorderMeasure) => setValues(current => {
@@ -1335,8 +1365,17 @@ function PageBorderOptionsDialog2013({ values: initial, onSubmit }: { values: Pa
       <div className="w13-row" style={{ marginLeft: 12 }}><select className="w13-select" aria-label="Measure from" style={{ width: 150 }} value={values.measure} onChange={event => changeMeasure(event.target.value as BorderMeasure)}><option value="page">Edge of page</option><option value="text">Text</option></select></div>
       <Group13>Options</Group13>
       <div style={{ display: "grid", gap: 6, marginLeft: 12 }}>
+        <Check13 checked={text && alignEdges} disabled={!text} onChange={setAlignEdges} title={text ? undefined : "Available when the border is measured from the text."}>Align paragraph borders and table edges with page border</Check13>
+        <Check13 checked={inFront} onChange={setInFront}>Al<u>w</u>ays display in front</Check13>
         <Check13 checked={text && values.surroundHeader} disabled={!text} onChange={on => set({ surroundHeader: on })} title={text ? undefined : "Available when the border is measured from the text."}>Surround <u>h</u>eader</Check13>
         <Check13 checked={text && values.surroundFooter} disabled={!text} onChange={on => set({ surroundFooter: on })} title={text ? undefined : "Available when the border is measured from the text."}>Surround <u>f</u>ooter</Check13>
+      </div>
+      <Group13>Preview</Group13>
+      <div className="w13-page-preview" style={{ height: 118, display: "grid", placeItems: "center" }}>
+        <div style={{ position: "relative", width: 86, height: 104, background: "#fff", boxShadow: "0 0 0 1px #d0d0d0" }}>
+          <div style={{ position: "absolute", inset: text ? 14 : Math.max(2, Math.round(values.top / 6)), border: "1px dotted #555" }} />
+          <div style={{ position: "absolute", inset: 18, display: "grid", gap: 3, alignContent: "start" }}>{Array.from({ length: 11 }, (_, index) => <span key={index} style={{ display: "block", height: 3, width: index === 0 ? "60%" : index === 10 ? "40%" : "100%", marginLeft: index === 0 ? "40%" : 0, background: "#a6a6a6" }} />)}</div>
+        </div>
       </div>
       <OkCancel13 onOk={() => onSubmit(normalizeBorderOptions(values))} />
     </Window13>
@@ -1353,6 +1392,7 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
   const [values, setValues] = useState<BordersShadingValues>(() => ({ ...initial, pageEdges: initial.pageEdges ?? (initial.pageSetting === "none" ? noSides : allSides) }));
   const [tab, setTab] = useState<string>(initialTab);
   const [pageOptionsOpen, setPageOptionsOpen] = useState(false);
+  const [textOptionsOpen, setTextOptionsOpen] = useState(false);
   const set = (patch: Partial<BordersShadingValues>) => setValues(current => ({ ...current, ...patch }));
   const toggle = (edge: BorderEdgeKey) => setValues(current => ({ ...current, setting: "custom", edges: { ...current.edges, [edge]: !current.edges[edge] } }));
   const pageEdges = values.pageEdges ?? allSides;
@@ -1434,7 +1474,7 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
             </div>
             <div style={{ marginTop: 8 }}>Apply t<u>o</u>:</div>
             <select className="w13-select" style={{ width: "100%" }} aria-label="Apply to" value={values.applyTo} onChange={event => set({ applyTo: event.target.value as BordersShadingValues["applyTo"] })}>{paragraph ? <><option value="paragraph">Paragraph</option><option value="text">Text</option></> : <><option value="table">Table</option><option value="cell">Cell</option></>}</select>
-            <div className="w13-row" style={{ justifyContent: "flex-end", marginTop: 6 }}><Button13 disabled title={paragraph ? "The distance between the border and the text is fixed in this exam editor." : "Table cell spacing is set in Table Options."}><u>O</u>ptions…</Button13></div>
+            <div className="w13-row" style={{ justifyContent: "flex-end", marginTop: 6 }}>{paragraph ? <Button13 disabled={values.applyTo === "text"} onClick={() => setTextOptionsOpen(true)}><u>O</u>ptions…</Button13> : <Button13 disabled title="Table cell spacing is set in Table Options."><u>O</u>ptions…</Button13>}</div>
           </div>
         </div>}
         {tab === "page" && <div style={{ display: "grid", gridTemplateColumns: "96px 150px 1fr", gap: 14 }}>
@@ -1486,6 +1526,7 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
         </div>}
       </div>
       <OkCancel13 left={paragraph ? <span /> : <Button13 disabled title="Horizontal lines are not part of this exam editor.">Hori<u>z</u>ontal Line…</Button13>} onOk={() => onSubmit(values)} />
+      {textOptionsOpen && <SubDialog13 onClose={() => setTextOptionsOpen(false)}><ParagraphBorderOptionsDialog2013 values={values.fromText ?? DEFAULT_FROM_TEXT} onSubmit={fromText => { set({ fromText }); setTextOptionsOpen(false); }} /></SubDialog13>}
       {pageOptionsOpen && <SubDialog13 onClose={() => setPageOptionsOpen(false)}><PageBorderOptionsDialog2013 values={values.pageOptions ?? defaultBorderOptions("page")} onSubmit={options => { set({ pageOptions: options }); setPageOptionsOpen(false); }} /></SubDialog13>}
     </Window13>
   );
@@ -1565,8 +1606,8 @@ export function PageSetupDialog2013({ values: initial, initialTab = "margins", o
           </div>
           <Group13>Paper source</Group13>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginLeft: 12, color: "#8a8a8a" }}>
-            <div><div><u>F</u>irst page:</div><div className="w13-list" style={{ height: 64, background: "#ece6df" }}><button type="button" disabled aria-selected="true">Default tray</button></div></div>
-            <div><div><u>O</u>ther pages:</div><div className="w13-list" style={{ height: 64, background: "#ece6df" }}><button type="button" disabled aria-selected="true">Default tray</button></div></div>
+            <div><div><u>F</u>irst page:</div><div className="w13-list" style={{ height: 64, background: "#f4f4f4" }}><button type="button" disabled aria-selected="true">Default tray</button></div></div>
+            <div><div><u>O</u>ther pages:</div><div className="w13-list" style={{ height: 64, background: "#f4f4f4" }}><button type="button" disabled aria-selected="true">Default tray</button></div></div>
           </div>
           <Group13>Preview</Group13>
           <div style={{ marginLeft: 50 }}><PagePreview13 values={values} /></div>
