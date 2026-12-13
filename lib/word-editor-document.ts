@@ -1,4 +1,5 @@
 import { APPROVED_WORD_FONTS, SUPPORTED_WORD_COMMANDS, isWordCommandEnabled, normalizeWordEditorCapabilities } from "./word-editor-capabilities.ts";
+import { TEXT_EFFECT_PATTERNS, TEXT_EFFECT_RUN_KEYS } from "./word-text-effects.ts";
 import { TAB_STOPS_PATTERN } from "./word-tab-stops.ts";
 import { validCellFormats } from "./word-table-format.ts";
 import { TABLE_STYLES } from "./word-table-model.ts";
@@ -37,7 +38,7 @@ const ROOT_V2 = new Set(["schemaVersion", "blocks", "pageLayout", "operations", 
 const BLOCK_V1 = new Set(["id", "type", "alignment", "runs"]);
 const BLOCK_V2 = new Set(["id", "type", "alignment", "runs", "attrs"]);
 const RUN_V1 = new Set(["text", "bold", "italic", "underline", "strike", "superscript", "subscript", "fontFamily", "fontSize", "color", "highlight"]);
-const RUN_V2 = new Set([...RUN_V1, "underlineStyle", "underlineColor", "underlineThickness", "underlineWordsOnly", "doubleStrike", "href", "bookmark", "field", "smallCaps", "allCaps", "hidden", "charScale", "charSpacing", "charPosition", "kerningEnabled", "kerningMin", "outline", "emboss"]);
+const RUN_V2 = new Set([...RUN_V1, "underlineStyle", "underlineColor", "underlineThickness", "underlineWordsOnly", "doubleStrike", "href", "bookmark", "field", "smallCaps", "allCaps", "hidden", "charScale", "charSpacing", "charPosition", "kerningEnabled", "kerningMin", "outline", "emboss", ...Object.values(TEXT_EFFECT_RUN_KEYS)]);
 const UNDERLINE_STYLES=new Set(["single","double","thick","dotted","dashed","dot-dash","dot-dot-dash","wavy","words-only"]);
 const PAGE_LAYOUT_KEYS = new Set(["padding", "maxWidth", "aspectRatio", "columnCount", "backgroundColor", "border", "watermark"]);
 const PAGE_GUTTER_KEYS = new Set(["gutter", "gutterPosition", ...["watermarkFont", "watermarkSize", "watermarkColor", "watermarkSemitransparent", "watermarkLayout"], "view", "defaultTabStop"]);
@@ -77,6 +78,7 @@ export function validateWordEditorDocument(value: unknown) {
       if (version === "2" && typeof run.doubleStrike !== "boolean") throw new Error("Invalid double-strikethrough mark.");
       if (version === "2") for (const flag of ["smallCaps", "allCaps", "hidden", "outline", "emboss"] as const) if (flag in run && typeof run[flag] !== "boolean") throw new Error("Invalid structured document mark.");
       if (version === "2" && "kerningEnabled" in run && typeof run.kerningEnabled !== "boolean") throw new Error("Invalid kerning flag.");
+      if (version === "2") for (const [effect, key] of Object.entries(TEXT_EFFECT_RUN_KEYS) as [keyof typeof TEXT_EFFECT_PATTERNS, string][]) if (key in run && run[key] !== null && (typeof run[key] !== "string" || (run[key] as string).length > 100 || !TEXT_EFFECT_PATTERNS[effect].test(run[key] as string))) throw new Error("Invalid text effect.");
       if (version === "2" && "charScale" in run && run.charScale !== null && (typeof run.charScale !== "number" || !Number.isFinite(run.charScale) || run.charScale < 1 || run.charScale > 600)) throw new Error("Invalid character scale.");
       if (version === "2" && "charSpacing" in run && run.charSpacing !== null && (typeof run.charSpacing !== "number" || !Number.isFinite(run.charSpacing) || run.charSpacing < -100 || run.charSpacing > 100)) throw new Error("Invalid character spacing.");
       if (version === "2" && "charPosition" in run && run.charPosition !== null && (typeof run.charPosition !== "number" || !Number.isFinite(run.charPosition) || run.charPosition < -100 || run.charPosition > 100)) throw new Error("Invalid character position.");

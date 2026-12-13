@@ -1,5 +1,6 @@
 "use client";
 import type { HorizontalLineValues } from "@/lib/word-horizontal-line";
+import { NO_TEXT_EFFECTS, formatThreeD, parseThreeD, BEVELS, BEVEL_LABELS, GLOW_PRESETS, MATERIALS, MATERIAL_LABELS, REFLECTION_PRESETS, SHADOW_PRESETS, type TextEffects, type ThreeD } from "@/lib/word-text-effects";
 import { DEFAULT_TAB_STOP_CM, parseTabPosition, type TabAlign, type TabLeader, type TabStop } from "@/lib/word-tab-stops";
 import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
@@ -69,7 +70,7 @@ type Dimension = "length" | "inches" | "points" | "plain";
 const TO_CM: Record<string, number> = { cm: 1, mm: 0.1, in: 2.54, '"': 2.54, pt: 2.54 / 72, pc: 2.54 / 6 };
 const TO_PT: Record<string, number> = { pt: 1, in: 72, '"': 72, cm: 72 / 2.54, mm: 72 / 25.4, pc: 12 };
 function parseMeasure(text: string, dimension: Dimension): number | null {
-  const match = /^\s*(-?\d*\.?\d+)\s*(cm|mm|in|"|pt|pc|%)?\s*$/i.exec(text.replace(",", "."));
+  const match = /^\s*(-?\d*\.?\d+)\s*(cm|mm|in|"|pt|pc|%|°)?\s*$/i.exec(text.replace(",", "."));
   if (!match) return null;
   const amount = Number(match[1]);
   const unit = (match[2] ?? "").toLowerCase();
@@ -83,7 +84,7 @@ function Number13({ value, onChange, unit = "", dimension = "plain", step = 1, m
   value: number | null; onChange: (value: number | null) => void; unit?: string; dimension?: Dimension; step?: number; min?: number; max?: number; decimals?: number; disabled?: boolean; label: string; width?: number; blankWhenEmpty?: boolean;
 }) {
   const inches = dimension === "inches";
-  const show = (current: number | null) => (current === null ? "" : inches ? `${formatNumber(current / 2.54, decimals)}"` : `${formatNumber(current, decimals)}${unit === "%" ? "%" : unit ? ` ${unit}` : ""}`);
+  const show = (current: number | null) => (current === null ? "" : inches ? `${formatNumber(current / 2.54, decimals)}"` : `${formatNumber(current, decimals)}${unit === "%" || unit === "°" ? unit : unit ? ` ${unit}` : ""}`);
   const [text, setText] = useState(() => show(value));
   const [editing, setEditing] = useState(false);
   // What the box showed when the student clicked into it. Typing after it without clearing ("1 pt" + "1.15" =
@@ -301,7 +302,28 @@ export type FontValues = {
   bold: boolean; italic: boolean; fontFamily: string; fontSize: string; color: string; underlineStyle: string; underlineColor: string;
   strike: boolean; doubleStrike: boolean; superscript: boolean; subscript: boolean; smallCaps: boolean; allCaps: boolean; hidden: boolean;
   outline: boolean; emboss: boolean; charScale: string; charSpacing: string; charPosition: string; kerningEnabled: boolean; kerningMin: string;
+  /** Format Text Effects (Text Effects…): fill, outline, shadow, reflection, glow, 3-D. Outline and Emboss stay their own flags. */
+  textEffects?: TextEffects;
 };
+// The classic Outline (No fill + Solid line in the font colour) and Emboss (a bevel) are shown in Format Text Effects,
+// and saved as the old outline/emboss flags so earlier papers' answers still mark the same.
+const EMBOSS_THREE_D = "circle:6:6|none:0:0|000000:0|000000:0|warmMatte";
+function fontEffectsForDialog(values: FontValues): TextEffects {
+  const effects = { ...NO_TEXT_EFFECTS, ...values.textEffects };
+  const hex = (values.color || "#000000").replace("#", "").toUpperCase();
+  if (values.outline) { effects.fill = "none"; effects.line = `solid:${hex}:0:0.75`; }
+  if (values.emboss && !effects.threeD) effects.threeD = EMBOSS_THREE_D;
+  return effects;
+}
+function fontEffectsFromDialog(values: FontValues, effects: TextEffects): Partial<FontValues> {
+  const next = { ...effects };
+  const [lineKind, lineHex, lineT, lineW] = (next.line ?? "").split(":");
+  const outline = next.fill === "none" && lineKind === "solid" && Number(lineT) === 0 && Number(lineW) === 0.75;
+  if (outline) { next.fill = null; next.line = null; }
+  const emboss = values.emboss && next.threeD === EMBOSS_THREE_D;
+  if (emboss) next.threeD = null;
+  return { outline, emboss, ...(outline ? { color: `#${lineHex}` } : {}), textEffects: next };
+}
 const FONT_SIZES = WORD_FONT_SIZE_LIST;
 const themeLabel = (font: string) => (font === "Calibri Light (Headings)" ? "+Headings" : font === "Calibri (Body)" ? "+Body" : font);
 
@@ -324,6 +346,7 @@ export function FontDialog2013({ values: initial, onSubmit, title = "Font" }: { 
   const [values, setValues] = useState(initial);
   const [tab, setTab] = useState("font");
   const [effectsOpen, setEffectsOpen] = useState(false);
+  const textColor = (values.color || "#000000").replace("#", "").toUpperCase();
   const set = <K extends keyof FontValues>(key: K, value: FontValues[K]) => setValues(current => ({ ...current, [key]: value }));
   const fonts = [...WORD_THEME_FONTS.map(font => font as string), ...APPROVED_WORD_FONTS.filter(font => !(WORD_THEME_FONTS as readonly string[]).includes(font))];
   const fontItems = fonts.map(font => ({ id: font, label: themeLabel(font) }));
@@ -413,17 +436,10 @@ export function FontDialog2013({ values: initial, onSubmit, title = "Font" }: { 
           <Group13>Preview</Group13>
           <div className="w13-preview" style={{ display: "flex", height: 62, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><span style={previewStyle}>{values.strike || values.doubleStrike ? <span style={{ textDecorationLine: "line-through", textDecorationStyle: values.doubleStrike ? "double" : "solid", textDecorationColor: "currentColor" }}>{previewName}</span> : previewName}</span></div>
         </>}
-        {effectsOpen && <div className="w13" style={{ position: "absolute", right: 12, bottom: 12, width: 210, zIndex: 5 }}>
-          <div className="w13-title"><span>Text Effects</span></div>
-          <div className="w13-body" style={{ display: "grid", gap: 6 }}>
-            <Check13 checked={values.outline} onChange={checked => set("outline", checked)}>Outline</Check13>
-            <Check13 checked={values.emboss} onChange={checked => set("emboss", checked)}>Emboss</Check13>
-            <div className="w13-footer" style={{ marginTop: 4, justifyContent: "flex-end" }}><Button13 isDefault onClick={() => setEffectsOpen(false)}>OK</Button13></div>
-          </div>
-        </div>}
+        {effectsOpen && <SubDialog13 onClose={() => setEffectsOpen(false)}><FormatTextEffectsDialog2013 values={fontEffectsForDialog(values)} baseColor={/^[0-9A-F]{6}$/.test(textColor) ? textColor : "000000"} onSubmit={effects => { setValues(current => ({ ...current, ...fontEffectsFromDialog(current, effects) })); setEffectsOpen(false); }} /></SubDialog13>}
       </div>
       <div className="w13-footer">
-        <div style={{ display: "flex", gap: 8 }}><Button13 disabled title="Not available in this exam editor.">Set As Default</Button13><Button13 onClick={() => setEffectsOpen(open => !open)}>Text Effects…</Button13></div>
+        <div style={{ display: "flex", gap: 8 }}><Button13 disabled title="Not available in this exam editor.">Set As Default</Button13><Button13 onClick={() => setEffectsOpen(true)}>Text <u>E</u>ffects…</Button13></div>
         <div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div>
       </div>
     </Window13>
@@ -776,6 +792,129 @@ export function DropCapDialog2013({ values: initial, onSubmit }: { values: DropC
         </select>
         <div className="w13-row"><span className="w13-label" style={{ width: 140, ...dim }}><u>L</u>ines to drop:</span><Number13 label="Lines to drop" value={Number(values.lines) || 3} onChange={value => set({ lines: String(Math.round(value ?? 3)) })} min={1} max={10} decimals={0} width={80} disabled={off} /></div>
         <div className="w13-row"><span className="w13-label" style={{ width: 140, ...dim }}>Distance from te<u>x</u>t:</span><Number13 label="Distance from text" value={(Number(values.distance) || 0) * 2.54} unit="cm" dimension="length" step={0.1} min={0} max={5} decimals={2} onChange={value => set({ distance: String((value ?? 0) / 2.54) })} width={80} disabled={off} /></div>
+      </div>
+      <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
+    </Window13>
+  );
+}
+
+// Word 2013's Format Text Effects (Font > Text Effects…): two pages, Text Fill & Outline (A) and Text Effects (glowing
+// A), with collapsible sections as in Word. Soft Edges is greyed for text and 3-D Lighting / Angle are greyed, as in
+// Word 2013. Values are the saved strings of lib/word-text-effects.ts.
+function Slider13({ label, value, onChange, min, max, unit, step = 1, disabled }: { label: string; value: number | null; onChange: (value: number) => void; min: number; max: number; unit: string; step?: number; disabled?: boolean }) {
+  return (
+    <div className="w13-row" style={{ gap: 8, color: disabled ? "#8a8a8a" : undefined }}>
+      <span style={{ width: 86, flex: "none" }}><u>{label[0]}</u>{label.slice(1)}</span>
+      <input type="range" aria-label={`${label} slider`} min={min} max={max} step={step} value={value ?? min} disabled={disabled} onChange={event => onChange(Number(event.target.value))} style={{ flex: 1, minWidth: 0, accentColor: "#2b579a" }} />
+      <Number13 label={label} value={disabled ? null : value} blankWhenEmpty unit={unit} dimension="plain" step={step} min={min} max={max} decimals={unit === "pt" ? 1 : 0} width={60} disabled={disabled} onChange={next => onChange(next ?? min)} />
+    </div>
+  );
+}
+function Section13({ title, open, onToggle, children, disabled }: { title: string; open: boolean; onToggle: () => void; children: ReactNode; disabled?: boolean }) {
+  return (
+    <div style={{ borderTop: "1px solid #e1e1e1" }}>
+      <button type="button" aria-expanded={open} onMouseDown={event => event.preventDefault()} onClick={onToggle} style={{ display: "flex", width: "100%", alignItems: "center", gap: 6, border: 0, background: "transparent", padding: "6px 2px", font: "inherit", fontWeight: 700, color: disabled ? "#8a8a8a" : "#444", cursor: "default", textAlign: "left" }}>
+        <span style={{ fontSize: 9, width: 10 }}>{open ? "◢" : "▷"}</span>{title}
+      </button>
+      {open && <div style={{ display: "grid", gap: 6, padding: "0 4px 8px 18px" }}>{children}</div>}
+    </div>
+  );
+}
+export function FormatTextEffectsDialog2013({ values: initial, baseColor, onSubmit }: { values: TextEffects; baseColor: string; onSubmit: (values: TextEffects) => void }) {
+  const chrome = useContext(Word13Chrome);
+  const [values, setValues] = useState<TextEffects>(initial);
+  const [page, setPage] = useState<"fill" | "effects">("fill");
+  const [open, setOpen] = useState<Record<string, boolean>>({ fill: true, line: true, shadow: true });
+  const toggle = (key: string) => setOpen(current => ({ ...current, [key]: !current[key] }));
+  const set = (patch: Partial<TextEffects>) => setValues(current => ({ ...current, ...patch }));
+  const split = (value: string | null) => (value ?? "").split(":");
+  const [fillKind, fillHex = baseColor, fillT = "0"] = split(values.fill);
+  const [lineKind, lineHex = "000000", lineA = "0", lineB = "0.75"] = split(values.line);
+  const lineT = lineKind === "solid" ? Number(lineA) : 0, lineW = lineKind === "solid" ? Number(lineB) : lineKind === "gradient" ? Number(lineA) : 0.75;
+  const setFill = (kind: string, hex = fillKind === "solid" || fillKind === "gradient" ? fillHex : baseColor, t = Number(fillT) || 0) => set({ fill: kind === "none" ? "none" : kind === "solid" ? `solid:${hex}:${t}` : kind === "gradient" ? `gradient:${hex}` : null });
+  const setLine = (kind: string, hex = lineHex, t = lineT, width = lineW) => set({ line: kind === "none" ? "none" : kind === "solid" ? `solid:${hex}:${t}:${width}` : kind === "gradient" ? `gradient:${hex}:${width}` : null });
+  const shadow = values.shadow ? split(values.shadow) : null;
+  const setShadow = (index: number, value: string | number) => { const next = shadow ? [...shadow] : ["000000", "60", "100", "4", "45", "3"]; next[index] = String(value); set({ shadow: next.join(":") }); };
+  const reflection = values.reflection ? split(values.reflection) : null;
+  const setReflection = (index: number, value: number) => { const next = reflection ? [...reflection] : ["55", "35", "0.5", "0"]; next[index] = String(value); set({ reflection: next.join(":") }); };
+  const glow = values.glow ? split(values.glow) : null;
+  const setGlow = (index: number, value: string | number) => { const next = glow ? [...glow] : ["5B9BD5", "5", "60"]; next[index] = String(value); set({ glow: next.join(":") }); };
+  const three = parseThreeD(values.threeD);
+  const setThree = (patch: Partial<ThreeD>) => set({ threeD: formatThreeD({ ...three, ...patch }) });
+  const presetOf = (list: { id: string; value: string | null }[], value: string | null) => list.find(item => item.value === value)?.id ?? (value ? "custom" : "none");
+  const radio = (name: string, checked: boolean, onChange: () => void, label: ReactNode) => <label className="w13-check"><input type="radio" name={name} checked={checked} onChange={onChange} /><span>{label}</span></label>;
+  const color = (label: string, hex: string, onChange: (hex: string) => void, disabled?: boolean) => <div className="w13-row" style={{ gap: 8, color: disabled ? "#8a8a8a" : undefined }}><span style={{ width: 92 }}>{label === "Color" ? <><u>C</u>olor</> : label}</span>{disabled ? <select className="w13-select" disabled style={{ width: 70 }} aria-label={`${label} (disabled)`}><option /></select> : <PaletteSelect13 value={hex} onChange={next => onChange(next ?? hex)} label={`Text effects ${label.toLowerCase()}`} autoLabel="Automatic" width={56} swatchOnly />}</div>;
+  const presetSelect = (label: string, list: { id: string; label: string; value: string | null }[], value: string | null, onPick: (value: string | null) => void) => <div className="w13-row" style={{ gap: 8 }}><span style={{ width: 92 }}><u>P</u>resets</span><select className="w13-select" aria-label={`${label} presets`} style={{ flex: 1 }} value={presetOf(list, value)} onChange={event => onPick(list.find(item => item.id === event.target.value)?.value ?? null)}>{presetOf(list, value) === "custom" && <option value="custom">Custom</option>}{list.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div>;
+  const pageButton = (id: "fill" | "effects", title: string, icon: ReactNode) => <button type="button" role="tab" aria-selected={page === id} aria-label={title} title={title} onMouseDown={event => event.preventDefault()} onClick={() => setPage(id)} style={{ position: "relative", width: 34, height: 30, border: 0, background: "transparent", cursor: "default", paddingBottom: 6 }}>{icon}{page === id && <span style={{ position: "absolute", left: 9, bottom: -1, width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderBottom: "7px solid #c8c8c8" }} />}</button>;
+  return (
+    <Window13 title="Format Text Effects" width={350}>
+      <div role="tablist" style={{ display: "flex", gap: 6, borderBottom: "1px solid #c8c8c8", marginBottom: 4 }}>
+        {pageButton("fill", "Text Fill & Outline", <span style={{ fontFamily: "Calibri, sans-serif", fontSize: 24, lineHeight: "22px", color: page === "fill" ? "#2b579a" : "#777", borderBottom: `3px solid ${page === "fill" ? "#2b579a" : "#777"}` }}>A</span>)}
+        {pageButton("effects", "Text Effects", <span style={{ fontFamily: "Calibri, sans-serif", fontSize: 24, lineHeight: "22px", color: "#fff", WebkitTextStroke: `1px ${page === "effects" ? "#2b579a" : "#777"}`, textShadow: `0 0 4px ${page === "effects" ? "#9cc3e5" : "#bbb"}` }}>A</span>)}
+      </div>
+      <div style={{ maxHeight: 380, overflowY: "auto", overflowX: "hidden", paddingRight: 6 }}>
+        {page === "fill" ? <>
+          <Section13 title="TEXT FILL" open={open.fill} onToggle={() => toggle("fill")}>
+            {radio("w13-te-fill", fillKind === "none", () => setFill("none"), <><u>N</u>o fill</>)}
+            {radio("w13-te-fill", fillKind === "solid", () => setFill("solid"), <><u>S</u>olid fill</>)}
+            {radio("w13-te-fill", fillKind === "gradient", () => setFill("gradient"), <><u>G</u>radient fill</>)}
+            {(fillKind === "solid" || fillKind === "gradient") && <>
+              {color("Color", fillHex, hex => setFill(fillKind, hex))}
+              {fillKind === "solid" && <Slider13 label="Transparency" value={Number(fillT)} min={0} max={100} unit="%" onChange={value => setFill("solid", fillHex, value)} />}
+            </>}
+          </Section13>
+          <Section13 title="TEXT OUTLINE" open={open.line} onToggle={() => toggle("line")}>
+            {radio("w13-te-line", lineKind === "none" || !values.line, () => setLine("none"), <><u>N</u>o line</>)}
+            {radio("w13-te-line", lineKind === "solid", () => setLine("solid"), <><u>S</u>olid line</>)}
+            {radio("w13-te-line", lineKind === "gradient", () => setLine("gradient"), <><u>G</u>radient line</>)}
+            {(lineKind === "solid" || lineKind === "gradient") && <>
+              {color("Color", lineHex, hex => setLine(lineKind, hex))}
+              {lineKind === "solid" && <Slider13 label="Transparency" value={lineT} min={0} max={100} unit="%" onChange={value => setLine("solid", lineHex, value)} />}
+              <div className="w13-row" style={{ gap: 8 }}><span style={{ width: 92 }}><u>W</u>idth</span><Number13 label="Outline width" value={lineW} unit="pt" dimension="points" step={0.25} min={0.25} max={20} decimals={2} width={70} onChange={value => setLine(lineKind, lineHex, lineT, value ?? 0.75)} /></div>
+            </>}
+          </Section13>
+        </> : <>
+          <Section13 title="SHADOW" open={open.shadow} onToggle={() => toggle("shadow")}>
+            {presetSelect("Shadow", SHADOW_PRESETS, values.shadow, value => set({ shadow: value }))}
+            {color("Color", shadow?.[0] ?? "000000", hex => setShadow(0, hex), !shadow)}
+            <Slider13 label="Transparency" value={shadow ? Number(shadow[1]) : null} min={0} max={100} unit="%" disabled={!shadow} onChange={value => setShadow(1, value)} />
+            <Slider13 label="Size" value={shadow ? Number(shadow[2]) : null} min={1} max={200} unit="%" disabled={!shadow} onChange={value => setShadow(2, value)} />
+            <Slider13 label="Blur" value={shadow ? Number(shadow[3]) : null} min={0} max={100} unit="pt" disabled={!shadow} onChange={value => setShadow(3, value)} />
+            <Slider13 label="Angle" value={shadow ? Number(shadow[4]) : null} min={0} max={359} unit="°" disabled={!shadow} onChange={value => setShadow(4, value)} />
+            <Slider13 label="Distance" value={shadow ? Number(shadow[5]) : null} min={0} max={200} unit="pt" disabled={!shadow} onChange={value => setShadow(5, value)} />
+          </Section13>
+          <Section13 title="REFLECTION" open={Boolean(open.reflection)} onToggle={() => toggle("reflection")}>
+            {presetSelect("Reflection", REFLECTION_PRESETS, values.reflection, value => set({ reflection: value }))}
+            <Slider13 label="Transparency" value={reflection ? Number(reflection[0]) : null} min={0} max={100} unit="%" disabled={!reflection} onChange={value => setReflection(0, value)} />
+            <Slider13 label="Size" value={reflection ? Number(reflection[1]) : null} min={1} max={100} unit="%" disabled={!reflection} onChange={value => setReflection(1, value)} />
+            <Slider13 label="Blur" value={reflection ? Number(reflection[2]) : null} min={0} max={100} unit="pt" step={0.5} disabled={!reflection} onChange={value => setReflection(2, value)} />
+            <Slider13 label="Distance" value={reflection ? Number(reflection[3]) : null} min={0} max={100} unit="pt" disabled={!reflection} onChange={value => setReflection(3, value)} />
+          </Section13>
+          <Section13 title="GLOW" open={Boolean(open.glow)} onToggle={() => toggle("glow")}>
+            {presetSelect("Glow", GLOW_PRESETS, values.glow, value => set({ glow: value }))}
+            {color("Color", glow?.[0] ?? "5B9BD5", hex => setGlow(0, hex))}
+            <Slider13 label="Size" value={glow ? Number(glow[1]) : 0} min={0} max={150} unit="pt" onChange={value => value > 0 ? setGlow(1, value) : set({ glow: null })} />
+            <Slider13 label="Transparency" value={glow ? Number(glow[2]) : 0} min={0} max={100} unit="%" disabled={!glow} onChange={value => setGlow(2, value)} />
+          </Section13>
+          <Section13 title="SOFT EDGES" open={Boolean(open.soft)} onToggle={() => toggle("soft")}>
+            <div className="w13-row" style={{ gap: 8, color: "#8a8a8a" }} title="Soft edges do not apply to text, as in Word."><span style={{ width: 92 }}><u>P</u>resets</span><select className="w13-select" disabled aria-label="Soft edges presets" style={{ flex: 1 }}><option /></select></div>
+            <Slider13 label="Size" value={null} min={0} max={100} unit="pt" disabled onChange={() => undefined} />
+          </Section13>
+          <Section13 title="3-D FORMAT" open={Boolean(open.three)} onToggle={() => toggle("three")}>
+            {(["top", "bottom"] as const).map(side => <div key={side} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, alignItems: "center" }}>
+              <div><div>{side === "top" ? <><u>T</u>op bevel</> : <><u>B</u>ottom bevel</>}</div><select className="w13-select" aria-label={`${side === "top" ? "Top" : "Bottom"} bevel`} style={{ width: 120 }} value={three[side]} onChange={event => setThree(event.target.value === "none" ? { [side]: "none", [`${side}Width`]: 0, [`${side}Height`]: 0 } as Partial<ThreeD> : { [side]: event.target.value, [`${side}Width`]: three[`${side}Width`] || 6, [`${side}Height`]: three[`${side}Height`] || 6 } as Partial<ThreeD>)}>{BEVELS.map(bevel => <option key={bevel} value={bevel}>{BEVEL_LABELS[bevel]}</option>)}</select></div>
+              <div style={{ display: "grid", gap: 4 }}>
+                <div className="w13-row" style={{ gap: 6 }}><span style={{ width: 44 }}><u>W</u>idth</span><Number13 label={`${side === "top" ? "Top" : "Bottom"} bevel width`} value={three[`${side}Width`]} unit="pt" dimension="plain" step={1} min={0} max={1584} decimals={1} width={64} onChange={value => setThree({ [`${side}Width`]: value ?? 0 } as Partial<ThreeD>)} /></div>
+                <div className="w13-row" style={{ gap: 6 }}><span style={{ width: 44 }}><u>H</u>eight</span><Number13 label={`${side === "top" ? "Top" : "Bottom"} bevel height`} value={three[`${side}Height`]} unit="pt" dimension="plain" step={1} min={0} max={1584} decimals={1} width={64} onChange={value => setThree({ [`${side}Height`]: value ?? 0 } as Partial<ThreeD>)} /></div>
+              </div>
+            </div>)}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, alignItems: "center" }}><div><div><u>D</u>epth</div><PaletteSelect13 value={three.depthColor} onChange={hex => setThree({ depthColor: hex ?? "000000" })} label="3-D depth color" autoLabel="Automatic" width={56} swatchOnly /></div><div className="w13-row" style={{ gap: 6 }}><span style={{ width: 44 }}><u>S</u>ize</span><Number13 label="3-D depth size" value={three.depth} unit="pt" dimension="plain" step={1} min={0} max={1584} decimals={1} width={64} onChange={value => setThree({ depth: value ?? 0 })} /></div></div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, alignItems: "center" }}><div><div>C<u>o</u>ntour</div><PaletteSelect13 value={three.contourColor} onChange={hex => setThree({ contourColor: hex ?? "000000" })} label="3-D contour color" autoLabel="Automatic" width={56} swatchOnly /></div><div className="w13-row" style={{ gap: 6 }}><span style={{ width: 44 }}>Si<u>z</u>e</span><Number13 label="3-D contour size" value={three.contour} unit="pt" dimension="plain" step={1} min={0} max={1584} decimals={1} width={64} onChange={value => setThree({ contour: value ?? 0 })} /></div></div>
+            <div><div><u>M</u>aterial</div><select className="w13-select" aria-label="3-D material" style={{ width: 150 }} value={three.material} onChange={event => setThree({ material: event.target.value })}>{MATERIALS.map(material => <option key={material} value={material}>{MATERIAL_LABELS[material]}</option>)}</select></div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, alignItems: "end", color: "#8a8a8a" }} title="Lighting is set by the material, as Word does for text."><div><div>Lighting</div><select className="w13-select" disabled aria-label="3-D lighting" style={{ width: 120 }}><option>Three Point</option></select></div><div className="w13-row" style={{ gap: 6 }}><span>Angle</span><input className="w13-field" disabled readOnly value="0°" aria-label="3-D lighting angle" style={{ width: 54 }} /></div></div>
+            <div><Button13 onClick={() => set({ threeD: null })}><u>R</u>eset</Button13></div>
+          </Section13>
+        </>}
       </div>
       <div className="w13-footer"><span /><div className="w13-footer-right"><Button13 isDefault onClick={() => onSubmit(values)}>OK</Button13><Button13 onClick={chrome?.onClose}>Cancel</Button13></div></div>
     </Window13>
@@ -1369,11 +1508,11 @@ const WaveSample = ({ double }: { double?: boolean }) => <svg aria-hidden width=
 const PT_LABELS: Record<number, string> = { 0.25: "¼ pt", 0.5: "½ pt", 0.75: "¾ pt", 1: "1 pt", 1.5: "1 ½ pt", 2.25: "2 ¼ pt", 3: "3 pt", 4.5: "4 ½ pt", 6: "6 pt" };
 const cssLine = (style: string, width: number, color: string) => `${style === "double" ? Math.max(3, Math.round(width * 4 / 3)) : Math.max(1, Math.round(width * 4 / 3))}px ${style} #${color}`;
 
-function PaletteSelect13({ value, onChange, label, autoLabel, width = "100%" }: { value: string | null; onChange: (hex: string | null) => void; label: string; autoLabel: string; width?: number | string }) {
+function PaletteSelect13({ value, onChange, label, autoLabel, width = "100%", swatchOnly }: { value: string | null; onChange: (hex: string | null) => void; label: string; autoLabel: string; width?: number | string; swatchOnly?: boolean }) {
   const menu = useMenu();
   return <>
-    <button ref={element => { menu.buttonRef.current = element; }} type="button" className="w13-select" aria-label={label} aria-haspopup="menu" style={{ width, textAlign: "left" }} onMouseDown={event => event.preventDefault()} onClick={() => menu.setOpen(open => !open)}>
-      {value ? <span aria-hidden style={{ display: "inline-block", width: 40, height: 12, marginRight: 6, border: "1px solid #666", background: `#${value}`, verticalAlign: "-2px" }} /> : null}<span>{value ? colorLabel(value) : autoLabel}</span>
+    <button ref={element => { menu.buttonRef.current = element; }} type="button" className="w13-select" aria-label={label} aria-haspopup="menu" title={swatchOnly ? (value ? colorLabel(value) : autoLabel) : undefined} style={{ width, textAlign: "left" }} onMouseDown={event => event.preventDefault()} onClick={() => menu.setOpen(open => !open)}>
+      {swatchOnly ? <span aria-hidden style={{ display: "inline-block", width: 26, height: 14, border: "1px solid #666", background: value ? `#${value}` : "#000000", verticalAlign: "-3px" }} /> : value ? <span aria-hidden style={{ display: "inline-block", width: 40, height: 12, marginRight: 6, border: "1px solid #666", background: `#${value}`, verticalAlign: "-2px" }} /> : null}{!swatchOnly && <span>{value ? colorLabel(value) : autoLabel}</span>}
     </button>
     {menu.open && createPortal(<div ref={menu.menuRef} role="menu" aria-label={`${label} palette`} className="wi-menu wr-menu" style={{ ...menu.style, width: 232 }}><WordPalette noneLabel={autoLabel} close={() => menu.setOpen(false)} onPick={onChange} /></div>, document.body)}
   </>;

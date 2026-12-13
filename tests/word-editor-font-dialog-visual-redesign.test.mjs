@@ -34,8 +34,11 @@ test("Font color and Underline color are named colour drop-downs; underline styl
 
 test("Outline and Emboss stay real effects, reached through Text Effects…, with the same CSS effects", async () => {
   const dialogs = await read(DIALOGS_PATH);
-  assert.match(dialogs, /checked=\{values\.outline\} onChange=\{checked => set\("outline", checked\)\}>Outline/);
-  assert.match(dialogs, /checked=\{values\.emboss\} onChange=\{checked => set\("emboss", checked\)\}>Emboss/);
+  // 13 Dec 2026: Text Effects… opens Word 2013's Format Text Effects; Outline is No fill + Solid line there and
+  // Emboss is shown as a bevel, both still saved as the outline/emboss flags.
+  assert.match(dialogs, /if \(values\.outline\) \{ effects\.fill = "none"; effects\.line = `solid:\$\{hex\}:0:0\.75`; \}/);
+  assert.match(dialogs, /if \(values\.emboss && !effects\.threeD\) effects\.threeD = EMBOSS_THREE_D;/);
+  assert.match(dialogs, /return \{ outline, emboss, \.\.\.\(outline \? \{ color: `#\$\{lineHex\}` \} : \{\}\), textEffects: next \};/);
   assert.match(dialogs, /WebkitTextStroke: values\.outline/);
   assert.ok(dialogs.includes('textShadow: values.emboss ? "1px 1px 0 rgba(255,255,255,.85),-1px -1px 0 rgba(0,0,0,.55)"'));
 });
