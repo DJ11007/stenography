@@ -5,6 +5,7 @@ import { AnswerMistakes, marksByNumber } from "@/components/efficiency/answer-mi
 import { RichDocumentEditor } from "../../../[language]/[testId]/workspace/rich-document-editor";
 import { BackButton } from "@/app/_components/back-button";
 import { QuestionBar } from "@/components/efficiency/question-bar";
+import { FullScreenButton, useFullScreenBox } from "@/app/typing/_components/full-screen-box";
 import type { WorkingMatterSnapshot } from "@/lib/word-docx";
 
 type Question = { id: string; question_version_id: string; number: number; display_order: number; instruction: string | null; marks: number; section: string | null; is_visible: boolean };
@@ -15,11 +16,12 @@ export type AnswerReviewSnapshot = { title: string; language: string; questions?
 // indents, bullets, page border, table formatting -- and the student can scroll and zoom through it.
 export function AnswerReview({ attemptId, snapshot, document, questionMarks = [], reasons = null }: { attemptId: string; snapshot: AnswerReviewSnapshot; document: unknown; questionMarks?: { number: number; awardedMarks: number | null; maximumMarks: number }[]; reasons?: QuestionReasons[] | null }) {
   const [current, setCurrent] = useState(0);
+  const full = useFullScreenBox<HTMLElement>();
   const questions = (snapshot.questions ?? []).filter(question => question.is_visible !== false);
   const marks = useMemo(() => marksByNumber(questionMarks), [questionMarks]);
   const reasonMap = useMemo(() => (reasons ? new Map(reasons.map(item => [item.number, item])) : null), [reasons]);
   return (
-    <main className="flex min-h-screen flex-col bg-slate-950">
+    <main ref={full.ref} className={`flex min-h-screen flex-col bg-slate-950 ${full.isFull ? "fixed inset-0 z-[60] overflow-auto" : ""}`}>
       <header className="flex flex-wrap items-center gap-3 px-4 py-3 text-white">
         <BackButton href={`/typing/word-efficiency/results/${attemptId}`} label="Result" dark />
         <div className="min-w-0">
@@ -27,6 +29,7 @@ export function AnswerReview({ attemptId, snapshot, document, questionMarks = []
           <h1 className="truncate text-lg font-black">{snapshot.title}</h1>
         </div>
         <p className="ml-auto text-sm text-slate-300">This is the document you submitted. Pick a question: its marks, what is wrong and how to do it show under it.</p>
+        <FullScreenButton isFull={full.isFull} onToggle={full.toggle} className="bg-white/15 hover:bg-white/25" />
       </header>
       <div className="min-h-0 flex-1">
         <RichDocumentEditor

@@ -472,7 +472,10 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
    setMessage("Line selected.");
   }else{
    const anchor=node instanceof Element?node:node.parentElement;
-   const block=anchor?[...editor.current.children].find(child=>child.contains(anchor))as HTMLElement|undefined:undefined;
+   /* A bulleted / numbered paragraph is its own list item, not the whole list (owner, 13 Dec 2026: Live Exam 28, a
+      margin double-click beside one bullet selected all six). */
+   const item=anchor?.closest("li");
+   const block=item&&editor.current.contains(item)?item as HTMLElement:anchor?[...editor.current.children].find(child=>child.contains(anchor))as HTMLElement|undefined:undefined;
    if(block){const range=document.createRange();range.selectNodeContents(block);selection.removeAllRanges();selection.addRange(range)}
    setMessage("Paragraph selected.");
   }
@@ -1882,7 +1885,10 @@ function selectWholeSplitParagraph() {
   // The start of the selection: a triple-click often ends it at the start of the next paragraph.
   const node = selection.getRangeAt(0).startContainer;
   const block = (node instanceof Element ? node : node.parentElement)?.closest("p,li");
-  if (!block?.querySelector("[data-page-split]")) return;
+  // Every triple-click, not only a split paragraph's: the browser often ended it at the start of the next paragraph
+  // (or, beside highlighted words in a bullet, short of the end), so the paragraph was not cleanly selected
+  // (owner, 13 Dec 2026, Live Exam 28).
+  if (!block || !block.closest('[contenteditable="true"]') || block.closest("header,footer")) return;
   const range = document.createRange();
   range.selectNodeContents(block);
   selection.removeAllRanges(); selection.addRange(range);

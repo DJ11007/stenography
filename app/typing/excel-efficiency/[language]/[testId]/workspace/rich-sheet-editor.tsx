@@ -713,6 +713,11 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
     const ctrl = event.ctrlKey || event.metaKey, key = event.key;
     // Ctrl+V is left to the paste event (onPaste), which also brings in text copied from elsewhere.
     if (ctrl && key.toLowerCase() === "v") return;
+    // A bare Alt (Excel shows its KeyTips) must not send the keys to the browser's own menu: in Chrome on Windows a
+    // tapped Alt moved the focus there, so the arrows and Shift+arrows that followed no longer reached the sheet.
+    if (key === "Alt") { event.preventDefault(); return; }
+    // Alt+; : Select Visible Cells Only (Excel 2013): the selection minus its hidden rows / columns, as several ranges.
+    if (event.altKey && !ctrl && (key === ";" || event.code === "Semicolon")) { event.preventDefault(); selectVisibleCells(); return; }
     if (ctrl && key === "1") { event.preventDefault(); openFormatCells("Number"); return; }
     if (ctrl && key.toLowerCase() === "f") { event.preventDefault(); openDialog({ kind: "find", tab: "Find" }); return; }
     if (ctrl && key.toLowerCase() === "h") { event.preventDefault(); if (!submitted) openDialog({ kind: "find", tab: "Replace" }); return; }
@@ -1414,8 +1419,29 @@ export const RichSheetEditor = memo(function RichSheetEditor({ attemptId, origin
   const clearComments = () => formatSelection({ comment: null }, "clearComments");
   const clearHyperlinks = () => formatSelection({ link: null }, "clearHyperlinks");
 
+  /** Alt+; (Home > Find & Select > Go To Special > Visible cells only): each area split round its hidden rows and
+   *  columns, so copying or formatting skips them, as in Excel (owner, 13 Dec 2026). */
+  const selectVisibleCells = () => {
+    const runs = (from: number, to: number, hidden: (at: number) => boolean) => {
+      const out: [number, number][] = [];
+      for (let at = from; at <= to; at++) { if (hidden(at)) continue; const last = out[out.length - 1]; if (last && last[1] === at - 1) last[1] = at; else out.push([at, at]); }
+      return out;
+    };
+    const blocks: Rect[] = [];
+    for (const rect of areas) {
+      const rowRuns = runs(rect.r1, Math.min(rect.r2, MAX_ROWS), rowHidden), colRuns = runs(rect.c1, rect.c2, (col) => hiddenColSet.has(col));
+      for (const [r1, r2] of rowRuns) for (const [c1, c2] of colRuns) blocks.push({ r1, r2, c1, c2 });
+    }
+    if (!blocks.length) { setNotice("No cells were found."); return; }
+    if (blocks.length === areas.length && blocks.every((block, index) => rangeString(block) === rangeString(areas[index]))) return;
+    const keep = cursor;
+    selectRect(blocks[blocks.length - 1]);
+    setExtraAreas(blocks.slice(0, -1));
+    if (blocks.some((block) => rectContains(block, keep.row, keep.col))) setCursor(keep); else setCursor({ row: blocks[0].r1, col: blocks[0].c1 });
+  };
   const goToSpecial = (choice: GoToSpecialChoice) => {
     closeDialog();
+    if (choice === "visible") { selectVisibleCells(); return; }
     const extent = usedExtent(cells, merges, sheet, baseRows, baseCols);
     const area = selection.r1 === selection.r2 && selection.c1 === selection.c2 ? { r1: 1, c1: 0, r2: extent.rows, c2: extent.cols - 1 } : selection;
     const found = rectRefs(area).filter((ref) => {

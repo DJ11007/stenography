@@ -77,10 +77,10 @@ export function SeriesDialog({ defaultDirection, defaultType = "linear", onOk, o
 }
 
 // ---------- Go To Special ----------
-export type GoToSpecialChoice = "comments" | "constants" | "formulas" | "blanks" | "conditional" | "validation";
+export type GoToSpecialChoice = "comments" | "constants" | "formulas" | "blanks" | "visible" | "conditional" | "validation";
 export function GoToSpecialDialog({ onOk, onCancel }: { onOk: (choice: GoToSpecialChoice) => void; onCancel: () => void }) {
   const [choice, setChoice] = useState<GoToSpecialChoice>("comments");
-  const options: [GoToSpecialChoice, string][] = [["comments", "Comments"], ["constants", "Constants"], ["formulas", "Formulas"], ["blanks", "Blanks"], ["conditional", "Conditional formats"], ["validation", "Data validation"]];
+  const options: [GoToSpecialChoice, string][] = [["comments", "Comments"], ["constants", "Constants"], ["formulas", "Formulas"], ["blanks", "Blanks"], ["visible", "Visible cells only"], ["conditional", "Conditional formats"], ["validation", "Data validation"]];
   return (
     <DialogShell title="Go To Special" onCancel={onCancel} width={300} footer={<Footer onOk={() => onOk(choice)} onCancel={onCancel} />}>
       <fieldset><legend className="text-[#1e5aa8]">Select</legend>{options.map(([value, label]) => <Radio key={value} label={label} checked={choice === value} onChange={() => setChoice(value)} />)}</fieldset>
