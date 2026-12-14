@@ -8,6 +8,7 @@ import { APPROVED_WORD_FONTS, WORD_THEME_FONTS } from "@/lib/word-editor-capabil
 import { WORD_FONT_SIZE_LIST, wordFontSize } from "@/lib/word-font-sizes";
 import { DEFAULT_ENGINE_OPTIONS, describeFormat, findWhatError, type FindEngineOptions, type FindFormat } from "@/lib/word-find-engine";
 import { colorName, mixColors } from "@/lib/word-colors";
+import { HATCH_PATTERNS, hatchBackground, isHatchPattern } from "@/lib/word-shading-patterns";
 import { PAPER_SIZES, type PageSetupValues } from "@/lib/word-page-setup";
 import { MAX_BORDER_DISTANCE, defaultBorderDistance, defaultBorderOptions, normalizeBorderOptions, type BorderMeasure, type PageBorderOptions } from "@/lib/word-page-border";
 import { TABLE_COLORS, WordPalette } from "./word-table-tools";
@@ -1477,6 +1478,8 @@ export type BorderEdges = Record<BorderEdgeKey, boolean>;
 export const SHADING_PATTERNS: { id: string; label: string; strength: number }[] = [
   { id: "clear", label: "Clear", strength: 0 }, { id: "solid", label: "Solid (100%)", strength: 1 },
   ...[5, 10, 12.5, 15, 20, 25, 30, 35, 37.5, 40, 45, 50, 55, 60, 62.5, 65, 70, 75, 80, 85, 87.5, 90, 95].map(pct => ({ id: String(pct), label: `${pct}%`, strength: pct / 100 })),
+  // Dk / Lt Horizontal, Vertical, Dwn Diagonal, Up Diagonal, Grid, Trellis (lib/word-shading-patterns.ts).
+  ...HATCH_PATTERNS.map(item => ({ id: item.id, label: item.label, strength: item.strength })),
 ];
 export type BordersShadingValues = {
   setting: "none" | "box" | "all" | "grid" | "shadow" | "3d" | "custom"; edges: BorderEdges; style: "solid" | "double" | "dotted" | "dashed"; color: string; width: number; applyTo: "cell" | "table" | "paragraph" | "text";
@@ -1723,8 +1726,8 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
           </div>
           <div><span>Preview</span>
             {paragraph
-              ? <div className="w13-page-preview" style={{ height: 118 }}><div style={{ border: 0, background: "#fff" }}>{Array.from({ length: 9 }, (_, index) => <span key={index} className="w13-page-line" style={{ width: index === 8 ? "45%" : "78%", background: shadingResult && index > 1 && index < 7 ? `#${shadingResult}` : undefined, height: shadingResult && index > 1 && index < 7 ? 6 : undefined }} />)}</div></div>
-              : <div className="w13-preview" style={{ height: 110, marginTop: 4, display: "grid", placeItems: "center", background: shadingResult ? `#${shadingResult}` : "#fff" }}><span style={{ fontSize: 11 }}>AaBbCcYyZz</span></div>}
+              ? <div className="w13-page-preview" style={{ height: 118 }}><div style={{ border: 0, background: "#fff" }}>{Array.from({ length: 9 }, (_, index) => <span key={index} className="w13-page-line" style={{ width: index === 8 ? "45%" : "78%", background: shadingResult && index > 1 && index < 7 ? (isHatchPattern(values.pattern) ? hatchBackground(values.pattern, values.patternColor ?? "000000", values.fill) : `#${shadingResult}`) : undefined, height: shadingResult && index > 1 && index < 7 ? 6 : undefined }} />)}</div></div>
+              : <div className="w13-preview" style={{ height: 110, marginTop: 4, display: "grid", placeItems: "center", background: shadingResult ? (isHatchPattern(values.pattern) ? hatchBackground(values.pattern, values.patternColor ?? "000000", values.fill) : `#${shadingResult}`) : "#fff" }}><span style={{ fontSize: 11 }}>AaBbCcYyZz</span></div>}
             <div style={{ marginTop: 8 }}>Apply t<u>o</u>:</div>
             <select className="w13-select" style={{ width: "100%" }} aria-label="Shading apply to" value={values.shadingApplyTo} onChange={event => set({ shadingApplyTo: event.target.value as BordersShadingValues["shadingApplyTo"] })}>{paragraph ? <><option value="paragraph">Paragraph</option><option value="text">Text</option></> : <><option value="cell">Cell</option><option value="table">Table</option></>}</select>
           </div>

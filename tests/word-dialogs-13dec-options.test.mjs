@@ -19,7 +19,7 @@ test("paragraph Borders > Options… opens From text (1/1/4/4 pt), applied as pa
   assert.match(editor, /fromText:paragraphFromText\(block\)/);
   assert.match(editor, /if\(typeof block\.attrs\.padding==="string"\)html\.style\.padding=block\.attrs\.padding;/);
   assert.match(read("lib/word-editor-structure.ts"), /"backgroundColor","hyphens","padding"/);
-  assert.match(read("lib/word-editor-document.ts"), /"hyphens", "padding"\]\);/);
+  assert.match(read("lib/word-editor-document.ts"), /"hyphens", "padding"(?:, "shadingPattern")?\]\);/);
 });
 
 test("Page Border > Options has Word's Align paragraph borders…, Always display in front and a Preview", () => {
