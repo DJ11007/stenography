@@ -345,6 +345,172 @@ function test24() {
   return { title: "EFFICIENCY TEST 24", topic: "डिजिटल सेवाएँ", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-24-start.json"), questions };
 }
 
-const tests = [test13(), test22(), test23(), test24()];
+// ---------------------------------------------------------------- Tests 25 and 26 (owner, 14 Dec 2026)
+// Only the options added on 13 Dec 2026 from the owner's Word 2013 screenshots: Format Text Effects, Tabs, Horizontal
+// Line + Format Horizontal Line, Borders > Options (From text), Page Border Options and Apply to, Shading patterns.
+// A horizontal line is a paragraph without text (body places skip it), so it is found at any of the first 25 blocks
+// (the papers have 17).
+const anyBlock = (attrs: Record<string, unknown>) => ({
+  rule: "anyOf",
+  criteria: Array.from({ length: 25 }, (_, index) => ({ rule: "allOf", criteria: Object.entries(attrs).map(([key, spec]) => ({ rule: "value", target: `blocks.${index}.attrs.${key}`, spec })) })),
+});
+const hexOrRgb = (hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return { regex: `^(#?${hex}|rgb\\(${r}, ?${g}, ?${b}\\))$` };
+};
+
+function test25() {
+  const b = paperBuilder();
+  const left = { alignment: "left", spaceAfter: 0 };
+  const paragraphs = [
+    b.paragraph([run("जल संरक्षण", { fontSize: 24, bold: true })], { alignment: "center" }),
+    b.paragraph([run("जल ही जीवन है", { fontSize: 18, bold: true })], { alignment: "left" }),
+    b.paragraph([run("जल प्रकृति का अमूल्य उपहार है। बढ़ती जनसंख्या और खेती में पानी की बढ़ती माँग के कारण भूजल का स्तर हर वर्ष नीचे जा रहा है।")]),
+    b.paragraph([run("राजस्थान में बावड़ी, टांका, जोहड़ और कुंड जैसे परंपरागत जल स्रोत सदियों से वर्षा जल को सहेजते आए हैं।")]),
+    b.paragraph([run("मुख्यमंत्री जल स्वावलंबन अभियान के अंतर्गत गाँव-गाँव में एनीकट, तालाब और खेत तलाई बनाए गए हैं।")]),
+    b.paragraph([run("घर की छत पर गिरने वाले वर्षा जल को पाइप द्वारा टांके या पुनर्भरण गड्ढे में पहुँचाकर भूजल बढ़ाया जा सकता है।")]),
+    b.paragraph([run("पानी बचाने के लिए नल खुला न छोड़ें, टपकते नल की मरम्मत कराएँ और खेतों में फव्वारा व बूंद-बूंद सिंचाई अपनाएँ।")]),
+    b.paragraph([run("विषय-सूची")], left),
+    b.paragraph([run("वर्षा जल संचयन\t3")], left),
+    b.paragraph([run("भूजल पुनर्भरण\t7")], left),
+    b.paragraph([run("परंपरागत जल स्रोत\t12")], { alignment: "left" }),
+    b.paragraph([run("व्यय विवरण (₹)")], left),
+    b.paragraph([run("बावड़ी मरम्मत\t1250.50")], left),
+    b.paragraph([run("टांका निर्माण\t15000.75")], left),
+    b.paragraph([run("नहर सफाई\t480.25")], { alignment: "left" }),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const effects = "HOME → Font ग्रुप **↘** (Ctrl+D) → **Text Effects…** →";
+  const questions = [
+    q("प्रथम पैराग्राफ (\"जल प्रकृति का…\") पर Font → Text Effects से Text Fill: Gradient fill दीजिए, जिसका Color Theme Colors से \"Blue, Accent 1\" हो।",
+      `1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. ${effects} **Text Fill & Outline** (A) → TEXT FILL: **Gradient fill** → Color: Theme Colors से **Blue, Accent 1** → **OK** → **OK**।\n\nजाँच: पैराग्राफ के अक्षर ऊपर हल्के, नीचे गहरे नीले।`,
+      [words(2, { textFill: ["gradient:5B9BD5"] })]),
+    q("शीर्षक \"जल ही जीवन है\" पर Text Effects से Text Outline: Solid line दीजिए, जिसका Color Theme Colors से \"Orange, Accent 2\" एवं Width 1.5 pt हो।",
+      `1. शीर्षक "जल ही जीवन है" सेलेक्ट करें।\n2. ${effects} **Text Fill & Outline** → TEXT OUTLINE: **Solid line** → Color: **Orange, Accent 2** → Width: **1.5 pt** → **OK** → **OK**।\n\nजाँच: अक्षरों के किनारे नारंगी रेखा।`,
+      [words(1, { textLine: { regex: "^solid:ED7D31:0(\\.0+)?:1\\.5$" } })]),
+    q("शीर्षक \"जल ही जीवन है\" पर Text Effects → Shadow → Presets से \"Offset Diagonal Bottom Right\" छाया दीजिए।",
+      `1. शीर्षक "जल ही जीवन है" सेलेक्ट करें।\n2. ${effects} **Text Effects** (A का दूसरा आइकन) → **SHADOW** → Presets ▾ → Outer: **Offset Diagonal Bottom Right** → **OK** → **OK**।\n\nजाँच: अक्षरों के दाएँ-नीचे हल्की काली छाया।`,
+      [words(1, { textShadow: ["000000:60:100:4:45:3"] })]),
+    q("मुख्य शीर्षक \"जल संरक्षण\" पर Text Effects → Reflection → Presets से \"Half Reflection, touching\" दीजिए।",
+      `1. मुख्य शीर्षक "जल संरक्षण" सेलेक्ट करें।\n2. ${effects} **Text Effects** → **REFLECTION** → Presets ▾ → **Half Reflection, touching** → **OK** → **OK**।\n\nजाँच: शीर्षक के ठीक नीचे उसका आधा प्रतिबिंब।`,
+      [words(0, { textReflection: ["55:55:0.5:0"] })]),
+    q("द्वितीय पैराग्राफ (\"राजस्थान में बावड़ी…\") पर Text Effects → Glow → Presets से \"8 pt glow, Orange, Accent color 2\" दीजिए।",
+      `1. द्वितीय पैराग्राफ सेलेक्ट करें।\n2. ${effects} **Text Effects** → **GLOW** → Presets ▾ → **8 pt glow, Orange, Accent color 2** → **OK** → **OK**।\n\nजाँच: अक्षरों के चारों ओर नारंगी चमक।`,
+      [words(3, { textGlow: ["ED7D31:8:60"] })]),
+    q("मुख्य शीर्षक \"जल संरक्षण\" पर Text Effects → 3-D Format से Top bevel \"Circle\" दीजिए, जिसकी Width 6 pt एवं Height 6 pt हो।",
+      `1. मुख्य शीर्षक "जल संरक्षण" सेलेक्ट करें।\n2. ${effects} **Text Effects** → **3-D FORMAT** → Top bevel ▾ → **Circle** → Width: **6 pt**, Height: **6 pt** → **OK** → **OK**।\n\nजाँच: अक्षर उभरे हुए (गोल किनारे)।`,
+      // Circle 6 pt x 6 pt on Warm Matte is also how Emboss is shown; a run that already had Emboss keeps it as emboss.
+      [{ rule: "anyOf", criteria: [words(0, { text3d: { regex: "^circle:6(\\.0+)?:6(\\.0+)?\\|" } }), words(0, { emboss: [true] })] }]),
+    q("विषय-सूची की तीनों लाइनों (\"वर्षा जल संचयन … 12\") पर Paragraph → Tabs से 15 cm पर Right टैब स्टॉप लगाइए, जिसका Leader 2 (……) हो।",
+      "1. विषय-सूची की तीनों लाइनें (वर्षा जल संचयन से 12 तक) सेलेक्ट करें।\n2. HOME → Paragraph ग्रुप **↘** → **Tabs…**।\n3. Tab stop position: **15 cm**, Alignment: **Right**, Leader: **2 ……** → **Set** → **OK**।\n\nजाँच: पृष्ठ संख्याएँ दाईं ओर 15 cm पर, बीच में बिंदुओं की लाइन।",
+      [8, 9, 10].map((place) => value(place, "attrs.tabStops", { regex: "^15(\\.0+)?:r2$" }))),
+    q("व्यय विवरण की तीनों लाइनों (\"बावड़ी मरम्मत … 480.25\") पर Paragraph → Tabs से 12 cm पर Decimal टैब स्टॉप लगाइए।",
+      "1. व्यय की तीनों लाइनें सेलेक्ट करें।\n2. HOME → Paragraph **↘** → **Tabs…** → Tab stop position: **12 cm**, Alignment: **Decimal**, Leader: **1 None** → **Set** → **OK**।\n\nजाँच: तीनों राशियों के दशमलव बिंदु एक सीध में।",
+      [12, 13, 14].map((place) => value(place, "attrs.tabStops", { regex: "^12(\\.0+)?:d1$" }))),
+    q("Paragraph → Tabs डायलॉग से पूरे डॉक्यूमेंट के Default tab stops 2 cm कीजिए।",
+      "1. HOME → Paragraph **↘** → **Tabs…**।\n2. Default tab stops: **2 cm** → **OK**।\n\nजाँच: Tabs डायलॉग दोबारा खोलने पर Default tab stops 2 cm।",
+      [page("defaultTabStop", { regex: "^2(\\.0+)? ?cm$" })]),
+    q("तृतीय पैराग्राफ (\"मुख्यमंत्री जल स्वावलंबन…\") के बाद HOME → Borders → Horizontal Line लगाइए एवं उस लाइन पर डबल-क्लिक करके Format Horizontal Line से Width 75%, Height 3 pt, Use solid color के साथ Color Theme Colors से \"Orange, Accent 2\" एवं Alignment Center कीजिए।",
+      "1. तृतीय पैराग्राफ के अंत में क्लिक करें।\n2. HOME → **Borders ▾** → **Horizontal Line**।\n3. लाइन पर **डबल-क्लिक** → Format Horizontal Line: Width: **75%**, Height: **3 pt**, **Use solid color (no shade)** ✔, Color: **Orange, Accent 2**, Alignment: **Center** → **OK**।\n\nजाँच: पेज के बीच में तीन-चौथाई चौड़ी मोटी नारंगी लाइन।",
+      [anyBlock({ ruleWidth: ["75%"], ruleHeight: { regex: "^3(\\.0+)?pt$" }, ruleColor: ["ED7D31"], ruleAlign: ["center"] })]),
+    q("चतुर्थ पैराग्राफ (\"घर की छत पर…\") पर Borders and Shading से Box बॉर्डर लगाइए एवं Options से From text: Top 8 pt तथा Bottom 8 pt कीजिए (Left, Right 4 pt ही रहें)।",
+      "1. चतुर्थ पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → Borders टैब: Setting **Box**।\n3. **Options…** → From text: Top **8 pt**, Bottom **8 pt** (Left, Right 4 pt) → **OK** → Apply to: **Paragraph** → **OK**।\n\nजाँच: बॉर्डर और अक्षरों के बीच ऊपर-नीचे अधिक जगह।",
+      [value(5, "attrs.border", { regex: "solid" }), value(5, "attrs.padding", { regex: "^8pt 4pt( 8pt 4pt)?$" })]),
+    q("DESIGN → Page Borders से Box पेज बॉर्डर लगाइए एवं Options से Measure from: Text तथा Top 12 pt व Bottom 12 pt कीजिए (Left, Right 4 pt ही रहें)।",
+      "1. DESIGN → **Page Borders** → Setting: **Box**।\n2. **Options…** → Measure from: **Text** → Top: **12 pt**, Bottom: **12 pt** (Left, Right 4 pt) → **OK** → **OK**।\n\nजाँच: पेज बॉर्डर टेक्स्ट के पास, ऊपर-नीचे थोड़ी अधिक दूरी पर।",
+      [page("border", { regex: "^\\S+ (solid|double|dotted|dashed) \\S+( \\S+)* measure:text gap:12,4,12,4( |$)" })]),
+    q("इसी पेज बॉर्डर का Apply to: \"This section - First page only\" कीजिए।",
+      "1. DESIGN → **Page Borders**।\n2. Apply to: **This section - First page only** → **OK**।\n\nजाँच: बॉर्डर केवल पहले पेज पर।",
+      [page("border", { regex: " apply:s1-first( |$)" })]),
+    q("तृतीय पैराग्राफ (\"मुख्यमंत्री जल स्वावलंबन…\") पर Borders and Shading → Shading से Fill Theme Colors से \"Green, Accent 6, Lighter 80%\" एवं Patterns में Style 10% व Color \"Green, Accent 6\" दीजिए।",
+      "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Shading** टैब।\n3. Fill: **Green, Accent 6, Lighter 80%** → Patterns: Style **10%**, Color **Green, Accent 6** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के पीछे हल्की हरी छाया।",
+      [value(4, "attrs.backgroundColor", hexOrRgb(mix("E2EFDA", "70AD47", 0.1)))]),
+    q("पंचम पैराग्राफ (\"पानी बचाने के लिए…\") पर Borders and Shading → Shading → Patterns से Style 30% एवं Color Theme Colors से \"Blue, Accent 5\" दीजिए (Fill: No Color)।",
+      "1. पंचम पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Shading** टैब।\n3. Fill: **No Color** → Patterns: Style **30%**, Color **Blue, Accent 5** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के पीछे नीली छाया।",
+      [value(6, "attrs.backgroundColor", hexOrRgb(mix("FFFFFF", "4472C4", 0.3)))]),
+  ];
+  return { title: "EFFICIENCY TEST 25", topic: "जल संरक्षण", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-25-start.json"), questions };
+}
+
+function test26() {
+  const b = paperBuilder();
+  const left = { alignment: "left", spaceAfter: 0 };
+  const paragraphs = [
+    b.paragraph([run("ई-ऑफिस प्रणाली", { fontSize: 24, bold: true })], { alignment: "center" }),
+    b.paragraph([run("कागज़ रहित कार्यालय", { fontSize: 18, bold: true })], { alignment: "left" }),
+    b.paragraph([run("ई-ऑफिस प्रणाली में फाइलें कागज़ पर नहीं, कंप्यूटर पर बनाई और भेजी जाती हैं। इससे काम की गति बढ़ती है और फाइल खोने का डर नहीं रहता।")]),
+    b.paragraph([run("प्रत्येक कर्मचारी डिजिटल हस्ताक्षर से फाइल पर टिप्पणी लिखकर उसे अगले अधिकारी को भेजता है।")]),
+    b.paragraph([run("फाइल कहाँ और कितने दिनों से रुकी है, यह कोई भी अधिकारी अपनी स्क्रीन पर देख सकता है।")]),
+    b.paragraph([run("राजस्थान के सभी जिला कार्यालयों में ई-ऑफिस लागू किया जा चुका है और कर्मचारियों को इसका प्रशिक्षण दिया गया है।")]),
+    b.paragraph([run("\tकार्यालय जिला कलेक्टर, जयपुर")], { alignment: "left" }),
+    b.paragraph([run("नाम:\t")], left),
+    b.paragraph([run("पद:\t")], { alignment: "left" }),
+    b.paragraph([run("क्रम\tविभाग")], left),
+    b.paragraph([run("1\tराजस्व")], left),
+    b.paragraph([run("2\tशिक्षा")], { alignment: "left" }),
+    b.paragraph([run("फाइल संख्या\tदिनांक\tस्थिति")], { alignment: "left" }),
+    b.paragraph([run("ई-ऑफिस से सम्बन्धित किसी भी समस्या के लिए जिले के सूचना प्रौद्योगिकी विभाग से सम्पर्क करें।")]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const effects = "HOME → Font ग्रुप **↘** (Ctrl+D) → **Text Effects…** →";
+  const questions = [
+    q("प्रथम पैराग्राफ (\"ई-ऑफिस प्रणाली में…\") पर Font → Text Effects से Text Fill: Solid fill दीजिए, जिसका Color Theme Colors से \"Green, Accent 6\" एवं Transparency 40% हो।",
+      `1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. ${effects} **Text Fill & Outline** → TEXT FILL: **Solid fill** → Color: **Green, Accent 6** → Transparency: **40%** → **OK** → **OK**।\n\nजाँच: अक्षर हल्के हरे (कुछ पारदर्शी)।`,
+      [words(2, { textFill: { regex: "^solid:70AD47:40(\\.0+)?$" } })]),
+    q("शीर्षक \"कागज़ रहित कार्यालय\" पर Text Effects से Text Outline: Gradient line दीजिए, जिसका Color Theme Colors से \"Blue, Accent 1\" एवं Width 2 pt हो।",
+      `1. शीर्षक "कागज़ रहित कार्यालय" सेलेक्ट करें।\n2. ${effects} **Text Fill & Outline** → TEXT OUTLINE: **Gradient line** → Color: **Blue, Accent 1** → Width: **2 pt** → **OK** → **OK**।\n\nजाँच: अक्षरों के किनारे नीली रेखा।`,
+      [words(1, { textLine: { regex: "^gradient:5B9BD5:2(\\.0+)?$" } })]),
+    q("मुख्य शीर्षक \"ई-ऑफिस प्रणाली\" पर Text Effects → Shadow → Presets से \"Offset Bottom\" छाया दीजिए एवं उसकी Distance 6 pt कीजिए।",
+      `1. मुख्य शीर्षक सेलेक्ट करें।\n2. ${effects} **Text Effects** → **SHADOW** → Presets ▾ → Outer: **Offset Bottom** → Distance: **6 pt** → **OK** → **OK**।\n\nजाँच: अक्षरों के नीचे कुछ दूरी पर छाया।`,
+      [words(0, { textShadow: { regex: "^000000:60(\\.0+)?:100(\\.0+)?:4(\\.0+)?:90(\\.0+)?:6(\\.0+)?$" } })]),
+    q("शीर्षक \"कागज़ रहित कार्यालय\" पर Text Effects → Reflection → Presets से \"Full Reflection, 4 pt offset\" दीजिए।",
+      `1. शीर्षक "कागज़ रहित कार्यालय" सेलेक्ट करें।\n2. ${effects} **Text Effects** → **REFLECTION** → Presets ▾ → **Full Reflection, 4 pt offset** → **OK** → **OK**।\n\nजाँच: शीर्षक के नीचे थोड़ी दूरी पर पूरा प्रतिबिंब।`,
+      [words(1, { textReflection: ["55:90:0.5:4"] })]),
+    q("मुख्य शीर्षक \"ई-ऑफिस प्रणाली\" पर Text Effects → Glow → Presets से \"11 pt glow, Green, Accent color 6\" दीजिए।",
+      `1. मुख्य शीर्षक सेलेक्ट करें।\n2. ${effects} **Text Effects** → **GLOW** → Presets ▾ → **11 pt glow, Green, Accent color 6** → **OK** → **OK**।\n\nजाँच: शीर्षक के चारों ओर हरी चमक।`,
+      [words(0, { textGlow: ["70AD47:11:60"] })]),
+    q("शीर्षक \"कागज़ रहित कार्यालय\" पर Text Effects → 3-D Format से Material \"Metal\" एवं Depth Size 4 pt कीजिए।",
+      `1. शीर्षक "कागज़ रहित कार्यालय" सेलेक्ट करें।\n2. ${effects} **Text Effects** → **3-D FORMAT** → Depth Size: **4 pt** → Material ▾ → **Metal** → **OK** → **OK**।\n\nजाँच: अक्षरों में गहराई (3-D)।`,
+      [words(1, { text3d: { regex: "\\|[0-9A-F]{6}:4(\\.0+)?\\|[0-9A-F]{6}:[0-9.]+\\|metal$" } })]),
+    q("पंक्ति \"कार्यालय जिला कलेक्टर, जयपुर\" पर Paragraph → Tabs से 8 cm पर Center टैब स्टॉप लगाइए।",
+      "1. पंक्ति \"कार्यालय जिला कलेक्टर, जयपुर\" में क्लिक करें (इसके आगे पहले से Tab है)।\n2. HOME → Paragraph **↘** → **Tabs…** → Tab stop position: **8 cm**, Alignment: **Center** → **Set** → **OK**।\n\nजाँच: पंक्ति का बीच 8 cm पर।",
+      [value(6, "attrs.tabStops", { regex: "^8(\\.0+)?:c1$" })]),
+    q("\"नाम:\" एवं \"पद:\" वाली दोनों लाइनों पर Paragraph → Tabs से 14 cm पर Right टैब स्टॉप लगाइए, जिसका Leader 4 (____) हो।",
+      "1. \"नाम:\" और \"पद:\" वाली दोनों लाइनें सेलेक्ट करें।\n2. HOME → Paragraph **↘** → **Tabs…** → Tab stop position: **14 cm**, Alignment: **Right**, Leader: **4 ____** → **Set** → **OK**।\n\nजाँच: दोनों लाइनों में 14 cm तक भरने की लाइन।",
+      [7, 8].map((place) => value(place, "attrs.tabStops", { regex: "^14(\\.0+)?:r4$" }))),
+    q("क्रम / विभाग वाली तीनों लाइनों पर Paragraph → Tabs से 7 cm पर Bar टैब स्टॉप लगाइए।",
+      "1. \"क्रम विभाग\" से \"2 शिक्षा\" तक तीनों लाइनें सेलेक्ट करें।\n2. HOME → Paragraph **↘** → **Tabs…** → Tab stop position: **7 cm**, Alignment: **Bar** → **Set** → **OK**।\n\nजाँच: तीनों लाइनों में 7 cm पर खड़ी रेखा।",
+      [9, 10, 11].map((place) => value(place, "attrs.tabStops", { regex: "^7(\\.0+)?:b1$" }))),
+    q("पंक्ति \"फाइल संख्या दिनांक स्थिति\" पर पहले से लगे सभी टैब स्टॉप Paragraph → Tabs → Clear All से हटाइए।",
+      "1. पंक्ति \"फाइल संख्या…\" में क्लिक करें।\n2. HOME → Paragraph **↘** → **Tabs…** → **Clear All** → **OK**।\n\nजाँच: रूलर पर इस पंक्ति के कोई टैब स्टॉप नहीं।",
+      [value(12, "attrs.tabStops", [null]), value(12, "runs.0.text", { regex: "^फाइल संख्या\\tदिनांक\\tस्थिति$" })]),
+    q("अंतिम पैराग्राफ (\"ई-ऑफिस से सम्बन्धित…\") के बाद HOME → Borders → Horizontal Line लगाइए एवं उस पर डबल-क्लिक करके Format Horizontal Line से Width 50%, Height 2 pt, Use solid color के साथ Color Theme Colors से \"Blue, Accent 1\" एवं Alignment Right कीजिए।",
+      "1. अंतिम पैराग्राफ के अंत में क्लिक करें।\n2. HOME → **Borders ▾** → **Horizontal Line**।\n3. लाइन पर **डबल-क्लिक** → Width: **50%**, Height: **2 pt**, **Use solid color (no shade)** ✔, Color: **Blue, Accent 1**, Alignment: **Right** → **OK**।\n\nजाँच: अंतिम पैराग्राफ के नीचे दाईं ओर आधी चौड़ाई की नीली लाइन।",
+      [anyBlock({ ruleWidth: ["50%"], ruleHeight: { regex: "^2(\\.0+)?pt$" }, ruleColor: ["5B9BD5"], ruleAlign: ["right"] })]),
+    q("तृतीय पैराग्राफ (\"फाइल कहाँ और…\") पर Borders and Shading से Box बॉर्डर लगाइए एवं Options से From text: Left 12 pt तथा Right 12 pt कीजिए (Top, Bottom 1 pt ही रहें)।",
+      "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → Setting **Box**।\n3. **Options…** → From text: Left **12 pt**, Right **12 pt** (Top, Bottom 1 pt) → **OK** → Apply to: **Paragraph** → **OK**।\n\nजाँच: बॉर्डर और अक्षरों के बीच दाएँ-बाएँ अधिक जगह।",
+      [value(4, "attrs.border", { regex: "solid" }), value(4, "attrs.padding", { regex: "^1pt 12pt$|^1pt 12pt 1pt 12pt$" })]),
+    q("DESIGN → Page Borders से Box पेज बॉर्डर लगाइए एवं Options से Measure from: Edge of page रखते हुए चारों ओर (Top, Bottom, Left, Right) 20 pt कीजिए।",
+      "1. DESIGN → **Page Borders** → Setting: **Box**।\n2. **Options…** → Measure from: **Edge of page** → Top, Bottom, Left, Right: **20 pt** → **OK** → **OK**।\n\nजाँच: पेज बॉर्डर पेज के किनारे से 20 pt पर।",
+      [page("border", { regex: "^\\S+ (solid|double|dotted|dashed) \\S+( \\S+)* gap:20,20,20,20( |$)" })]),
+    q("इसी पेज बॉर्डर का Apply to: \"This section - All except first page\" कीजिए (बॉर्डर पहले पेज पर न रहे)।",
+      "1. DESIGN → **Page Borders**।\n2. Apply to: **This section - All except first page** → **OK**।\n\nजाँच: पहले पेज पर बॉर्डर नहीं, दूसरे पेज पर है।",
+      [page("border", { regex: " apply:s1-rest( |$)" })]),
+    q("चतुर्थ पैराग्राफ (\"राजस्थान के सभी…\") पर Borders and Shading → Shading → Patterns से Style 12.5% एवं Color Theme Colors से \"Orange, Accent 2\" दीजिए (Fill: No Color)।",
+      "1. चतुर्थ पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → **Shading** टैब।\n3. Fill: **No Color** → Patterns: Style **12.5%**, Color **Orange, Accent 2** → Apply to: **Paragraph** → **OK**।\n\nजाँच: पैराग्राफ के पीछे हल्की नारंगी छाया।",
+      [value(5, "attrs.backgroundColor", hexOrRgb(mix("FFFFFF", "ED7D31", 0.125)))]),
+  ];
+  return { title: "EFFICIENCY TEST 26", topic: "ई-ऑफिस", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-26-start.json"), questions };
+}
+// Shading > Patterns mixed over the fill, as the editor does (lib/word-colors.ts mixColors).
+function mix(fill: string, pattern: string, strength: number) {
+  const ch = (hex: string) => [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const a = ch(fill), c = ch(pattern);
+  return a.map((v, i) => Math.round(Math.max(0, Math.min(255, v * (1 - strength) + c[i] * strength))).toString(16).padStart(2, "0").toUpperCase()).join("");
+}
+
+const tests = [test13(), test22(), test23(), test24(), test25(), test26()];
 writeFileSync("tests/fixtures/hindi-word-tests-exam-style.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions, ${t.questions.filter((x) => !x.criteria.length).length} without checks yet, startDocument: ${"startDocument" in t.matter}`).join("\n"));
