@@ -8,12 +8,18 @@ export function AuthShell({
   children,
   footer,
   variant = "brand",
+  wide = false,
+  backdrop,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
   variant?: "brand" | "admin";
+  /** A wider card on big screens (the "Account created" page's two columns). */
+  wide?: boolean;
+  /** Moving decoration behind the card (the "Account created" page's floating reviews). */
+  backdrop?: ReactNode;
 }) {
   const gradient =
     variant === "admin"
@@ -37,7 +43,8 @@ export function AuthShell({
         style={{ animationDelay: "-5s" }}
       />
 
-      <div className="relative w-full max-w-md">
+      {backdrop}
+      <div className={`relative w-full ${wide ? "max-w-md lg:max-w-5xl" : "max-w-md"}`}>
         <div className="mb-6 flex justify-center">
           <BackButton href="/" label="Back to home" dark />
         </div>

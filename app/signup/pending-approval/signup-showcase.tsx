@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { SUCCESS_STUDENTS } from "@/app/_components/student-success-carousel";
+import type { SuccessStory } from "@/lib/success-stories-data";
 
-// The moving parts of the "Account created" page (owner, 15 Dec 2026: "very long, all information on one page; show
-// results and selected students' photos in running images like new websites"). Kept short: a running photo strip, one
-// rotating line of what the student gets, and the latest live exam's toppers.
+// The moving parts of the "Account created" page (owner, 15 Dec 2026: "show results and selected students' photos in
+// running images like new websites"; "students' feedback running on all the screen"). The students come from Admin >
+// Selected students, so a newly selected student appears here (and on the home page) as soon as the admin adds them.
 
 const BENEFITS = [
   "⌨️ Hindi & English Typing Test — RSMSSB LDC, High Court, SSC pattern",
@@ -17,26 +17,83 @@ const BENEFITS = [
 
 export type ShowcaseRanker = { rank: number; student_name: string; total: number; max_total: number };
 
-export function SelectedStudentsStrip() {
-  const cards = [...SUCCESS_STUDENTS, ...SUCCESS_STUDENTS]; // twice, so the strip loops without a gap
+const photo = (story: SuccessStory, sizes: string) => (
+  <Image src={story.image} alt={story.imageAlt} fill sizes={sizes} unoptimized={!story.image.startsWith("/")} className="object-cover object-top" />
+);
+// A review cut at a sentence or word end, for the small moving cards.
+const short = (text: string, max: number) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf("।"), cut.lastIndexOf(". "), cut.lastIndexOf("! "));
+  return end > max * 0.5 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+};
+
+export function SelectedStudentsStrip({ stories }: { stories: readonly SuccessStory[] }) {
+  if (!stories.length) return null;
+  const cards = [...stories, ...stories]; // twice, so the strip loops without a gap
   return (
-    <section aria-label="Our selected students" className="signup-strip -mx-5 overflow-hidden sm:-mx-8">
-      <p className="mb-2 px-5 text-center text-xs font-black uppercase tracking-widest text-blue-800">🎉 हमारे चयनित छात्र · Our selections</p>
-      <div className="signup-strip-track flex w-max gap-3 px-3">
-        {cards.map((student, index) => (
-          <figure key={`${student.name}-${index}`} aria-hidden={index >= SUCCESS_STUDENTS.length} className="w-36 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative h-36 w-36 bg-gradient-to-b from-blue-50 to-blue-100">
-              <Image src={student.image} alt={student.imageAlt} fill sizes="144px" className="object-cover object-top" />
-              <span className="absolute bottom-1 left-1 right-1 truncate rounded-md bg-green-600/90 px-1.5 py-0.5 text-center text-[10px] font-black text-white">✔ {student.badge}</span>
+    <section aria-label="Our selected students" className="signup-strip overflow-hidden rounded-2xl bg-gradient-to-b from-blue-50 to-white py-3">
+      <p className="mb-2 px-3 text-center text-xs font-black uppercase tracking-widest text-blue-800">🎉 हमारे चयनित छात्र · Our selections</p>
+      <div className="signup-strip-track flex w-max gap-3 px-3" style={{ animationDuration: `${Math.max(24, stories.length * 5)}s` }}>
+        {cards.map((story, index) => (
+          <figure key={`${story.id ?? story.name}-${index}`} aria-hidden={index >= stories.length} className="w-36 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:w-40">
+            <div className="relative h-36 w-36 bg-gradient-to-b from-blue-50 to-blue-100 lg:h-40 lg:w-40">
+              {photo(story, "160px")}
+              {story.badge && <span className="absolute bottom-1 left-1 right-1 truncate rounded-md bg-green-600/90 px-1.5 py-0.5 text-center text-[10px] font-black text-white">✔ {story.badge}</span>}
             </div>
             <figcaption className="p-2">
-              <p className="truncate text-sm font-black text-slate-900">{student.name}</p>
-              <p className="line-clamp-2 text-[11px] leading-tight text-slate-500">{student.selection}</p>
+              <p className="truncate text-sm font-black text-slate-900">{story.name}</p>
+              <p className="line-clamp-2 text-[11px] leading-tight text-slate-500">{story.selection}</p>
             </figcaption>
           </figure>
         ))}
       </div>
     </section>
+  );
+}
+
+// Reviews running the other way under the photos (every screen size).
+export function ReviewStrip({ stories }: { stories: readonly SuccessStory[] }) {
+  const withReview = stories.filter((story) => story.review.trim());
+  if (!withReview.length) return null;
+  const cards = [...withReview, ...withReview];
+  return (
+    <section aria-label="What our students say" className="signup-strip overflow-hidden">
+      <p className="mb-2 text-center text-xs font-black uppercase tracking-widest text-amber-700">💬 छात्रों की बात · Student feedback</p>
+      <div className="signup-strip-track signup-strip-reverse flex w-max gap-3 px-1" style={{ animationDuration: `${Math.max(30, withReview.length * 7)}s` }}>
+        {cards.map((story, index) => (
+          <blockquote key={`${story.id ?? story.name}-${index}`} aria-hidden={index >= withReview.length} className="flex w-64 shrink-0 gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-amber-300">{photo(story, "40px")}</span>
+            <span className="min-w-0">
+              <span className="line-clamp-3 text-xs font-semibold leading-snug text-slate-800">“{short(story.review, 140)}”</span>
+              <span className="mt-1 block truncate text-[11px] font-black text-amber-800">— {story.name}</span>
+            </span>
+          </blockquote>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Big screens: short reviews float up across the whole background, behind the card (decoration only: the same
+// reviews are readable in ReviewStrip, so screen readers skip these).
+export function FloatingReviews({ stories }: { stories: readonly SuccessStory[] }) {
+  const withReview = stories.filter((story) => story.review.trim()).slice(0, 10);
+  if (!withReview.length) return null;
+  const lanes = [3, 13, 23, 71, 80, 89, 8, 76, 18, 85]; // % from the left: the outer bands, around the centred card
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden xl:block">
+      {withReview.map((story, index) => (
+        <div key={story.id ?? story.name} className="signup-float absolute w-56 rounded-2xl border border-white/20 bg-white/10 p-3 text-white shadow-xl backdrop-blur-sm"
+          style={{ left: `${lanes[index % lanes.length]}%`, animationDuration: `${26 + (index % 4) * 5}s`, animationDelay: `${-index * 5.5}s` }}>
+          <div className="flex items-center gap-2">
+            <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-white/60">{photo(story, "32px")}</span>
+            <span className="min-w-0"><span className="block truncate text-xs font-black">{story.name}</span><span className="block truncate text-[10px] text-white/70">{story.badge || story.selection}</span></span>
+          </div>
+          <p className="mt-2 line-clamp-3 text-xs leading-snug text-white/90">“{short(story.review, 110)}”</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -47,7 +104,7 @@ export function BenefitTicker() {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <div className="rounded-xl bg-blue-50 px-3 py-2.5 text-center" aria-live="off">
+    <div className="rounded-xl bg-blue-50 px-3 py-2.5 text-center">
       <p className="text-[11px] font-black uppercase tracking-wider text-blue-700">Activate होते ही आपको मिलेगा</p>
       <p key={index} className="signup-ticker-item mt-1 min-h-[2.5rem] text-sm font-bold text-slate-800">{BENEFITS[index]}</p>
       <div className="mt-1 flex justify-center gap-1" aria-hidden>

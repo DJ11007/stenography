@@ -5,12 +5,15 @@ import { AuthShell } from "../../_components/auth-shell";
 import { WhatsAppActivateButton } from "../../_components/whatsapp-activate-button";
 import { activateWhatsAppHref, SIGNUP_WHO_COOKIE, SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP_NUMBER } from "@/lib/whatsapp-activate";
 import { getHomePublicData } from "@/lib/home-public-cache";
-import { BenefitTicker, LatestToppers, SelectedStudentsStrip } from "./signup-showcase";
+import { getSuccessStories } from "@/lib/success-stories";
+import { BenefitTicker, FloatingReviews, LatestToppers, ReviewStrip, SelectedStudentsStrip } from "./signup-showcase";
 
 // After sign-up. Rebuilt 15 Dec 2026 (owner: new students were not sending the WhatsApp message), then made short and
 // moving (owner: "very long ... show results and selected students' photos in running images"): the WhatsApp step on
 // top with a ready message naming the student, then a running strip of selected students, one rotating line of what
-// they get, and the latest live exam's toppers (the home page's one-minute cache, no extra database load).
+// they get, and the latest live exam's toppers (the home page's one-minute cache, no extra database load). Big screens:
+// two columns (owner: "very portrait"), and the reviews float across the background. Students come from
+// Admin > Selected students (lib/success-stories.ts), so new selections appear here without a code change.
 function readWho(raw: string | undefined) {
   try {
     const who = JSON.parse(raw ?? "") as { name?: unknown; email?: unknown; phone?: unknown };
@@ -24,11 +27,13 @@ function readWho(raw: string | undefined) {
 export default async function SignupPendingApprovalPage() {
   const who = readWho((await cookies()).get(SIGNUP_WHO_COOKIE)?.value);
   const href = activateWhatsAppHref(who);
-  const { liveExamRankers } = await getHomePublicData().catch(() => ({ liveExamRankers: [] }));
+  const [{ liveExamRankers }, stories] = await Promise.all([getHomePublicData().catch(() => ({ liveExamRankers: [] })), getSuccessStories()]);
   const firstName = who.name?.split(/\s+/)[0];
   return (
-    <AuthShell title={firstName ? `✅ ${firstName}, अकाउंट बन गया!` : "✅ अकाउंट बन गया!"} subtitle="✔ Step 1 पूरा — बस 1 काम बाकी है">
-      <div className="mt-5 space-y-4">
+    <AuthShell title={firstName ? `✅ ${firstName}, अकाउंट बन गया!` : "✅ अकाउंट बन गया!"} subtitle="✔ Step 1 पूरा — बस 1 काम बाकी है" wide backdrop={<FloatingReviews stories={stories} />}>
+      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-x-6">
+        {/* Phones: WhatsApp step, then photos and reviews, then the rest. Big screens: WhatsApp and the rest on the left. */}
+        <div className="lg:col-start-1 lg:row-start-1">
         <div className="rounded-xl border-2 border-green-500 bg-green-50 p-4">
           <div className="flex items-center gap-3">
             <Image src="/teacher-cutout.webp" alt="Samradhi Classes teacher" width={56} height={62} className="h-14 w-14 shrink-0 rounded-full bg-blue-100 object-contain object-bottom ring-2 ring-green-500" />
@@ -43,9 +48,14 @@ export default async function SignupPendingApprovalPage() {
             WhatsApp पर Activate करें
           </WhatsAppActivateButton>
         </div>
+        </div>
 
-        <SelectedStudentsStrip />
+        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <SelectedStudentsStrip stories={stories} />
+          <ReviewStrip stories={stories} />
+        </div>
 
+        <div className="space-y-4 lg:col-start-1 lg:row-start-2">
         <BenefitTicker />
 
         {liveExamRankers.length > 0 && <LatestToppers title={liveExamRankers[0].exam_title} rankers={liveExamRankers.filter((ranker) => ranker.exam_title === liveExamRankers[0].exam_title)} />}
@@ -53,6 +63,7 @@ export default async function SignupPendingApprovalPage() {
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-slate-600">
           <a href={`tel:+${SUPPORT_WHATSAPP_NUMBER}`} className="font-semibold text-blue-700">📞 Call: <span className="font-black">{SUPPORT_PHONE_DISPLAY}</span></a>
           <span>Activated? <Link href="/login" className="font-semibold text-blue-700">Sign in</Link></span>
+        </div>
         </div>
       </div>
     </AuthShell>

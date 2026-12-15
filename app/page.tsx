@@ -7,6 +7,7 @@ import { Reveal } from "./_components/reveal";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 import { StudentSuccessCarousel } from "./_components/student-success-carousel";
+import { getSuccessStories } from "@/lib/success-stories";
 import { VacancyCarousel } from "./_components/vacancy-carousel";
 import { VacancySections } from "./_components/vacancy-sections";
 import { FeedbackSection } from "./_components/feedback-section";
@@ -112,9 +113,10 @@ export const metadata: Metadata = {
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
-  const [{ liveResults, topRankersEnglish, topRankersHindi, vacancies, feedback, officialWebsites, upcomingLiveExams, liveExamRankers, siteStats }, user] = await Promise.all([
+  const [{ liveResults, topRankersEnglish, topRankersHindi, vacancies, feedback, officialWebsites, upcomingLiveExams, liveExamRankers, siteStats }, user, successStories] = await Promise.all([
     getHomePublicData(),
     getCurrentUser(),
+    getSuccessStories(),
   ]);
 
   // Personalized "my latest result" cards, in the requested Typing ->
@@ -303,13 +305,13 @@ export default async function Home() {
                       <LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />
                     </div>
                   </>}
-                  right={<StudentSuccessCarousel />}
+                  right={<StudentSuccessCarousel stories={successStories} />}
                 />
               </div>
             </Reveal>
           ) : (
             <Reveal>
-              <EqualHeightRow left={<LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />} right={<StudentSuccessCarousel />} />
+              <EqualHeightRow left={<LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />} right={<StudentSuccessCarousel stories={successStories} />} />
             </Reveal>
           )}
           <Reveal className="mt-8">

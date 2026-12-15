@@ -18,6 +18,7 @@ const groups = [
     description: "Everything a visitor sees on the homepage before logging in.",
     items: [
       ["/admin/homepage", "Homepage Content", "Course packages and pricing, latest jobs/admit-card/result notices, official websites, and student feedback moderation.", "Manage →"],
+      ["/admin/success-stories", "Selected Students", "Students who got jobs: photo, post, marks and feedback, shown on the home page and the sign-up page.", "Manage →"],
     ],
   },
   {
