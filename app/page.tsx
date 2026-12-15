@@ -113,6 +113,15 @@ export const metadata: Metadata = {
   openGraph: { ...BASE_OPEN_GRAPH, title: `${SITE_TITLE_BRAND} – ${SITE_TAGLINE}`, description: SITE_DESCRIPTION, url: "/" },
 };
 
+// Home exams section (owner, 15 Dec 2026).
+const GROUP_ICON: Record<string, string> = { "SSC & Central Government": "🏛️", Railway: "🚆", "Police & Armed Forces": "🛡️", "Supreme Court & High Courts": "⚖️", "State Government": "🗺️" };
+const GROUP_STYLE = ["border-t-blue-500", "border-t-emerald-500", "border-t-rose-500", "border-t-violet-500", "border-t-amber-500"];
+const examLabel = (exam: { name: string; kind: string }) => `${exam.name}${exam.kind === "stenography" && !/steno|reporter|PA/i.test(exam.name) ? " Steno" : ""}`;
+const SHOWN_PER_GROUP = 10;
+const SHOWN_ON_PHONE = 6;
+const HOME_EXAM_GROUPS = [...examsByGroup()].sort((a, b) => Number(b.group === "State Government") - Number(a.group === "State Government"));
+const rajasthanExams = ALL_EXAMS.filter((exam) => /rajasthan|rsmssb|rssb/i.test(`${exam.name} ${exam.fullName}`));
+
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
@@ -391,21 +400,47 @@ export default async function Home() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-black uppercase tracking-widest text-blue-700">Central &amp; state level</p>
             <h2 id="exams-heading" className="mt-1 text-3xl font-black text-slate-950 sm:text-4xl">Typing &amp; Steno Tests for Every Government Exam</h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">Exam pattern and online practice for {ALL_EXAMS.length} exams: SSC, Railway, Supreme Court &amp; High Courts, police &amp; central forces and state exams.</p>
+            <p className="mt-2 text-sm font-semibold text-slate-700 sm:text-base">अपनी परीक्षा चुनें — उसी pattern और speed पर online practice करें।</p>
+            <p className="mt-1 hidden text-sm text-slate-600 sm:block sm:text-base">Exam pattern and online practice for {ALL_EXAMS.length} exams: SSC, Railway, Supreme Court &amp; High Courts, police &amp; central forces and state exams.</p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {examsByGroup().map(({ group, exams }) => (
-              <div key={group} className="rounded-2xl border border-blue-100 bg-slate-50/60 p-5">
-                <h3 className="font-black text-blue-800">{group}</h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {exams.map((exam) => (
-                    <li key={exam.path}>
-                      <Link href={exam.path} className="inline-block rounded-full border border-blue-100 bg-white px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-800">
-                        {exam.name}{exam.kind === "stenography" && !/steno|reporter|PA/i.test(exam.name) ? " Steno" : ""}
+          {/* Owner, 15 Dec 2026: Rajasthan exams first (most students sit them); the groups flow in columns so no box
+              is left half empty; typing and steno exams in different colours; State first; 10 per group (6 on phones) with "+N more"
+              (the rest stay on the page as links for search engines, only hidden until tapped). */}
+          <div className="mt-6 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 sm:p-5">
+            <h3 className="font-black text-amber-900">⭐ Rajasthan exams — सबसे ज़्यादा students यही तैयारी करते हैं</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {rajasthanExams.map((exam) => (
+                <li key={exam.path}>
+                  <Link href={exam.path} className="inline-block rounded-full border-2 border-amber-300 bg-white px-2.5 py-1 text-xs font-black text-amber-900 sm:px-3.5 sm:py-1.5 sm:text-sm transition hover:-translate-y-0.5 hover:border-amber-500">
+                    {exam.kind === "stenography" ? "✍️" : "⌨️"} {examLabel(exam)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-slate-600">
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-full bg-blue-600" /> Typing test</span>
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-full bg-violet-600" /> Steno test</span>
+          </p>
+          <div className="mt-4 gap-5 md:columns-2 lg:columns-3">
+            {HOME_EXAM_GROUPS.map(({ group, exams }, groupIndex) => (
+              <div key={group} className={`mb-5 break-inside-avoid rounded-2xl border border-blue-100 border-t-4 bg-slate-50/60 p-5 ${GROUP_STYLE[groupIndex % GROUP_STYLE.length]}`}>
+                <h3 className="flex items-center gap-2 font-black text-slate-900"><span aria-hidden>{GROUP_ICON[group] ?? "📋"}</span>{group} <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-slate-500 ring-1 ring-slate-200">{exams.length}</span></h3>
+                <input type="checkbox" id={`exams-more-${groupIndex}`} className="peer sr-only" />
+                <ul className="mt-3 flex flex-wrap gap-2 peer-checked:[&>li]:inline-block">
+                  {exams.map((exam, index) => (
+                    <li key={exam.path} className={index >= SHOWN_PER_GROUP ? "hidden" : index >= SHOWN_ON_PHONE ? "hidden md:inline-block" : "inline-block"}>
+                      <Link href={exam.path} className={`inline-block rounded-full border bg-white px-3 py-1 text-xs font-bold transition ${exam.kind === "stenography" ? "border-violet-200 text-violet-800 hover:border-violet-400" : "border-blue-100 text-slate-700 hover:border-blue-300 hover:text-blue-800"}`}>
+                        {examLabel(exam)}
                       </Link>
                     </li>
                   ))}
                 </ul>
+                {exams.length > SHOWN_ON_PHONE && (
+                  <label htmlFor={`exams-more-${groupIndex}`} className={`mt-3 inline-block cursor-pointer text-xs font-black text-blue-700 hover:underline peer-checked:hidden ${exams.length > SHOWN_PER_GROUP ? "" : "md:hidden"}`}>
+                    <span className="md:hidden">+ {exams.length - SHOWN_ON_PHONE}</span><span className="hidden md:inline">+ {exams.length - SHOWN_PER_GROUP}</span> more ▾
+                  </label>
+                )}
               </div>
             ))}
           </div>
