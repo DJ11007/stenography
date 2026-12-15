@@ -2,22 +2,22 @@ import Link from "next/link";
 import Image from "next/image";
 import { LiveResultsByLanguage } from "./_components/live-results-by-language";
 import { LiveTestTopRankers } from "./_components/live-test-top-rankers";
+import { EqualHeightRow } from "./_components/equal-height-row";
+import { Reveal } from "./_components/reveal";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
+import { StudentSuccessCarousel } from "./_components/student-success-carousel";
 import { getSuccessStories } from "@/lib/success-stories";
 import { FeedbackSection } from "./_components/feedback-section";
 import { WhatsAppButton } from "./_components/whatsapp-button";
 import type { Metadata } from "next";
 import { JsonLd } from "./_components/json-ld";
 import { BASE_OPEN_GRAPH, HOME_FAQS, SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE_BRAND, coursesJsonLd, faqJsonLd } from "@/lib/seo";
-import { ALL_EXAMS } from "@/lib/seo-exams";
-import { liveExamRunningNow } from "@/lib/live-exam";
-import { HomeNextExam } from "./_components/home-next-exam";
-import { HomeTabs } from "./_components/home-tabs";
-import { ExamFinder } from "./_components/exam-finder";
+import { ALL_EXAMS, examsByGroup } from "@/lib/seo-exams";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getHomePublicData } from "@/lib/home-public-cache";
+import { LiveExamHomeSection } from "./_components/live-exam-home-section";
 
 const COURSES = [
   {
@@ -54,14 +54,10 @@ const COURSES = [
 
 type IconName = (typeof COURSES)[number]["icon"];
 
-const POPULAR_EXAMS = ["/typing-test/rajasthan-ldc", "/typing-test/rajasthan-high-court-ldc", "/typing-test/rajasthan-deo", "/typing-test/rssb-informatics-assistant", "/typing-test/ssc-chsl", "/typing-test/ssc-cgl", "/typing-test/dsssb-ldc", "/typing-test/delhi-police-hcm", "/typing-test/supreme-court-jca", "/stenography-test/rsmssb-steno", "/stenography-test/rajasthan-hc-steno", "/stenography-test/ssc-steno-c", "/stenography-test/ssc-steno-cd", "/typing-test/mp-cpct"];
-const istDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
-const istDateTime = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-
 const RESULT_CARD_TONES = { blue: "border-blue-200 bg-blue-50 text-blue-900", violet: "border-violet-200 bg-violet-50 text-violet-900", emerald: "border-emerald-200 bg-emerald-50 text-emerald-900" } as const;
 function MyResultCard({ label, tone, href, title, metrics }: { label: string; tone: keyof typeof RESULT_CARD_TONES; href: string; title: string; metrics: [string, string][] }) {
   return (
-    <Link href={href} className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 transition hover:shadow-sm ${RESULT_CARD_TONES[tone]}`}>
+    <Link href={href} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${RESULT_CARD_TONES[tone]}`}>
       <div>
         <p className="text-xs font-black uppercase tracking-wide opacity-70">{label}</p>
         <p className="mt-0.5 font-black text-slate-950">{title}</p>
@@ -76,6 +72,16 @@ function MyResultCard({ label, tone, href, title, metrics }: { label: string; to
       </div>
     </Link>
   );
+}
+function SiteStat({ value, label, href }: { value: number; label: string; href?: string }) {
+  const body = (
+    <>
+      <span className="block text-3xl font-black tabular-nums text-white sm:text-4xl">{value.toLocaleString("en-IN")}+</span>
+      <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-blue-100">{label}</span>
+    </>
+  );
+  const className = "min-w-[11rem] rounded-2xl border border-white/25 bg-white/10 px-6 py-4 text-center backdrop-blur-sm";
+  return href ? <Link href={href} className={`${className} transition hover:bg-white/20`}>{body}</Link> : <div className={className}>{body}</div>;
 }
 function Icon({ name, className }: { name: IconName; className: string }) {
   const common = {
@@ -151,177 +157,263 @@ export default async function Home() {
     }
   }
   const hasPersonalizedResults = Boolean(typingResult || stenographyResult || efficiencyResult);
-  const examLinks = ALL_EXAMS.map((exam) => ({ name: exam.name, fullName: exam.fullName, path: exam.path, steno: exam.kind === "stenography" }));
-  const stats: [string, string][] = [
-    ...(siteStats ? [[`${siteStats.students.toLocaleString("en-IN")}+`, "Registered students"] as [string, string]] : []),
-    ...(siteStats && siteStats.downloads > 0 ? [[`${siteStats.downloads.toLocaleString("en-IN")}+`, "App downloads"] as [string, string]] : []),
-    [`${successStories.length}+`, "Students selected"],
-    [String(ALL_EXAMS.length), "Exams covered"],
-  ];
-  const examRankers = liveExamRankers;
-  const latestExam = examRankers[0];
-
-  // Home page redesign (owner, 15 Dec 2026: "not looking professional, like an AI design, too much space, everything
-  // too big, page very long"). One container width, left-aligned section headings, flat cards with thin borders, one
-  // brand blue, smaller type and half the spacing; related lists share one tabbed box; the full lists live on their
-  // own pages (/live-exam, /live-test, /exams, /courses).
   return (
-    <main className="min-h-screen bg-white text-slate-900">
+    <main className="min-h-screen bg-white">
       <SiteHeader />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-blue-700 via-indigo-900 to-slate-950 py-10 text-white sm:py-14">
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.15]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+        <div
+          aria-hidden
+          className="animate-blob-float absolute -left-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/30 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="animate-blob-float absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl"
+          style={{ animationDelay: "-5s" }}
+        />
 
-      {/* Hero: who we are + the two main actions + trust numbers, and the next live exam beside it. */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-blue-50/80 to-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_.8fr] lg:gap-12 lg:py-14">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-blue-800">
-              <Image src="/samradhi-classes-logo.png" alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-full" />
-              Samradhi Classes · Sanganer, Jaipur
-            </p>
-            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.6rem]">
-              Typing, Stenography &amp; Computer Efficiency for <span className="text-blue-700">Government Exams</span>
-            </h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600">
-              RSMSSB LDC, High Court, SSC — असली exam जैसे typing test, Word &amp; Excel efficiency paper और live exam, एक ही जगह।
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/typing" className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800">
-                Start free typing test <span aria-hidden>→</span>
-              </Link>
-              {/* Opens the download page, where the student picks Windows 10 / 11 or Windows 7 / 8. */}
-              <Link href="/offline-app" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-blue-400 hover:text-blue-800">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" /></svg>
-                Download SCTyping App
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Windows</span>
-              </Link>
-            </div>
-            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-y-4 border-t border-slate-200 pt-5 sm:grid-cols-4">
-              {stats.map(([value, label], index) => (
-                <div key={label} className={index ? "sm:border-l sm:border-slate-200 sm:pl-4" : ""}>
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="text-2xl font-bold tabular-nums text-slate-900">{value}</dd>
-                  <dd className="text-xs text-slate-500">{label}</dd>
-                </div>
-              ))}
-            </dl>
+        <div className="relative mx-auto max-w-7xl px-6 text-center">
+          <span className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-blue-50 ring-1 ring-white/25 backdrop-blur-sm">
+            Typing · Efficiency · Stenography Coaching
+          </span>
+
+          <Image
+            src="/samradhi-classes-logo.png"
+            alt="Samradhi Classes"
+            width={72}
+            height={72}
+            priority
+            className="animate-fade-in-up mx-auto mt-3 h-[72px] w-[72px] rounded-full bg-white object-contain shadow-xl ring-2 ring-white/80"
+            style={{ animationDelay: "40ms" }}
+          />
+          <h1
+            className="animate-fade-in-up mt-4 text-4xl font-black tracking-tight sm:text-6xl"
+            style={{ animationDelay: "80ms" }}
+          >
+            SAMRADHI CLASSES
+            <span className="mt-2 block text-base font-bold tracking-normal text-blue-100 sm:text-xl">
+              {SITE_TAGLINE}
+            </span>
+          </h1>
+
+          <div
+            className="animate-fade-in-up mt-8 flex flex-wrap justify-center gap-4"
+            style={{ animationDelay: "200ms" }}
+          >
+            <Link
+              href="/typing"
+              className="group inline-flex items-center gap-2 rounded-xl border-2 border-white/80 px-6 py-3 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
+            >
+              Free Typing Test
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+            </Link>
+            {/* Opens the download page, where the student picks Windows 10 / 11 or Windows 7 / 8. */}
+            <Link
+              href="/offline-app"
+              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 px-6 py-3 font-black text-emerald-950 shadow-lg shadow-emerald-900/30 transition-all hover:-translate-y-0.5 hover:brightness-105"
+            >
+              <span aria-hidden>⬇</span>
+              Download SCTyping App
+              <span className="rounded-md bg-white/50 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide">Windows</span>
+            </Link>
           </div>
-          <HomeNextExam upcoming={upcomingLiveExams} rankers={liveExamRankers} />
+          <p className="animate-fade-in-up mt-3 text-xs text-blue-100/80" style={{ animationDelay: "220ms" }}>
+            Free trial · works offline · <Link href="/offline-app" className="font-bold underline">what&apos;s inside the app</Link>
+          </p>
+
+          {siteStats && (
+            <div
+              className="animate-fade-in-up mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-4"
+              style={{ animationDelay: "240ms" }}
+            >
+              <SiteStat value={siteStats.students} label="Registered Students" />
+              {/* Hidden until the first counted download, so a brand-new counter never shows "0". */}
+              {siteStats.downloads > 0 && <SiteStat value={siteStats.downloads} label="SCTyping App Downloads" href="/offline-app" />}
+            </div>
+          )}
         </div>
       </section>
 
-      {hasPersonalizedResults && (
-        <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your latest results</p>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              {typingResult && <MyResultCard label="Typing" tone="blue" href={typingResult.href} title={typingResult.title} metrics={[["Net WPM", String(typingResult.netWpm)], ["Gross WPM", String(typingResult.grossWpm)]]} />}
-              {stenographyResult && <MyResultCard label="Stenography" tone="violet" href={stenographyResult.href} title={stenographyResult.title} metrics={[["Net WPM", String(stenographyResult.netWpm)], ["Result", stenographyResult.passed ? "Pass" : "Fail"]]} />}
-              {efficiencyResult && <MyResultCard label={`Efficiency · ${efficiencyResult.subject}`} tone="emerald" href={efficiencyResult.href} title={efficiencyResult.title} metrics={[["Marks", `${efficiencyResult.marks} / ${efficiencyResult.maximumMarks}`], ["Result", efficiencyResult.passed == null ? "Not graded" : efficiencyResult.passed ? "Pass" : "Fail"]]} />}
-            </div>
-          </div>
-        </section>
-      )}
 
-      {/* Live exams, toppers and results in one tabbed box. */}
-      <section aria-labelledby="live-heading" className="border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <SectionHeading id="live-heading" eyebrow="Live exams & results" title="Practise with everyone, see where you stand" link={{ href: "/live-exam", label: "All live exams" }} />
-          <div className="mt-5 rounded-xl border border-slate-200 bg-white px-4 pb-4 sm:px-5">
-            <HomeTabs label="Live exams and results" tabs={[
-              { id: "upcoming", label: `Upcoming live exams${upcomingLiveExams.length ? ` (${upcomingLiveExams.length})` : ""}`, content: (
-                upcomingLiveExams.length ? (
-                  <ul className="max-h-[22rem] divide-y divide-slate-100 overflow-y-auto">
-                    {upcomingLiveExams.map((item) => {
-                      const live = liveExamRunningNow(item.starts_at, item.ends_at);
-                      return (
-                        <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
-                              {live && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Live now</span>}
-                              {item.title}
-                            </p>
-                            <p className="mt-0.5 text-sm text-slate-500">{istDateTime(item.starts_at)} – {istDateTime(item.ends_at)} · <span className="text-slate-400">{item.part_names}</span></p>
-                          </div>
-                          <Link href={`/live-exam/${item.id}`} className={`inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-sm font-bold ${live ? "bg-red-600 text-white hover:bg-red-700" : "border border-slate-300 text-slate-800 hover:border-blue-400 hover:text-blue-800"}`}>{live ? "Join now" : "Open"}</Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : <p className="py-4 text-sm text-slate-500">No live exam is scheduled right now. Check back soon.</p>
-              ) },
-              { id: "exam-toppers", label: "Live exam toppers", content: (
-                latestExam ? (
-                  <div>
-                    <p className="text-sm text-slate-500">{latestExam.exam_title} · {istDate(latestExam.exam_date)} · all batches</p>
-                    <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {examRankers.map((ranker, index) => (
-                        <li key={`${ranker.rank}-${ranker.student_name}-${index}`} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                          <span className="flex min-w-0 items-center gap-2 font-medium text-slate-800"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ranker.rank <= 3 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{ranker.rank}</span><span className="truncate">{ranker.student_name}</span></span>
-                          <span className="shrink-0 font-semibold tabular-nums text-slate-900">{Number(ranker.total).toFixed(2)} / {Number(ranker.max_total)}</span>
-                        </li>
-                      ))}
-                    </ol>
-                    <Link href={`/live-exam-results?test=${encodeURIComponent(latestExam.exam_title)}`} className="mt-3 inline-block text-sm font-semibold text-blue-700 hover:underline">View all results · Download PDF →</Link>
-                  </div>
-                ) : <p className="py-4 text-sm text-slate-500">Results appear here after the live exam&apos;s results are open.</p>
-              ) },
-              { id: "typing-toppers", label: "Typing test toppers", content: <div className="max-h-[26rem] overflow-y-auto"><LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} /></div> },
-              { id: "typing-results", label: "Latest typing results", content: <><LiveResultsByLanguage results={liveResults} /><Link href="/live-test" className="mt-3 inline-block text-sm font-semibold text-blue-700 hover:underline">Open live-test centre →</Link></> },
-            ]} />
-          </div>
+      <LiveExamHomeSection upcoming={upcomingLiveExams} rankers={liveExamRankers} />
+
+      <section className="border-b border-blue-100 bg-white px-4 py-12">
+        <div className="mx-auto max-w-7xl">
+          {hasPersonalizedResults ? (
+            <Reveal>
+              <p className="text-xs font-black uppercase tracking-widest text-blue-700">Your latest results</p>
+              {/* Real reported problem: each result card was a full-width
+                  stacked row, leaving a lot of empty space below them
+                  (shorter than the success-story column beside it) once
+                  Top Rankers moved out of its own separate section below.
+                  Nesting Top Rankers into this same left column -- right
+                  under the result cards -- fills that space instead of
+                  leaving it blank; the success-story card stays the
+                  right column. This nested placement only happens when
+                  the visitor actually has a result to show -- otherwise
+                  Top Rankers stays a full-width standalone section (see
+                  the else branch) so every visitor still sees it.
+
+                  Real reported regression: pairing the success-story
+                  carousel with the results column made it disappear
+                  entirely for a logged-out visitor or one with no
+                  personalized result yet (the else branch below used to
+                  render Top Rankers alone, full-width). It must always be
+                  visible on the homepage -- so the else branch now pairs
+                  it with Top Rankers in this same two-column layout
+                  instead, rather than going back to duplicating it in
+                  both branches or dropping this balanced layout.
+
+                  Real requested follow-up: the two columns used to be a
+                  plain CSS grid relying on default "stretch" alignment,
+                  which visibly resized every ~5 seconds as the carousel
+                  rotated through students with different testimonial
+                  lengths. EqualHeightRow (app/_components/equal-height-
+                  row.tsx) replaces that -- it measures this LEFT column's
+                  own real height (result cards + Top Rankers, neither of
+                  which depends on the carousel) and locks the whole row
+                  to that, so it only changes when this column's real
+                  content changes, never just because the carousel
+                  advanced. See that file's own comment for why a plain
+                  CSS fix (flex-1/min-h-0/overflow-y-auto on the
+                  testimonial alone) wasn't enough on its own. */}
+              <div className="mt-3">
+                <EqualHeightRow
+                  left={<>
+                    {typingResult && <MyResultCard label="Typing" tone="blue" href={typingResult.href} title={typingResult.title} metrics={[["Net WPM", String(typingResult.netWpm)], ["Gross WPM", String(typingResult.grossWpm)]]} />}
+                    {stenographyResult && <MyResultCard label="Stenography" tone="violet" href={stenographyResult.href} title={stenographyResult.title} metrics={[["Net WPM", String(stenographyResult.netWpm)], ["Result", stenographyResult.passed ? "Pass" : "Fail"]]} />}
+                    {efficiencyResult && <MyResultCard label={`Efficiency · ${efficiencyResult.subject}`} tone="emerald" href={efficiencyResult.href} title={efficiencyResult.title} metrics={[["Marks", `${efficiencyResult.marks} / ${efficiencyResult.maximumMarks}`], ["Result", efficiencyResult.passed == null ? "Not graded" : efficiencyResult.passed ? "Pass" : "Fail"]]} />}
+                    {/* Real requested change: the shared header row above
+                        both columns (a "Top Rankers" label plus a
+                        leaderboard-naming heading) was removed -- "Top
+                        Rankers" reads as the Hindi column's own heading now
+                        (it sat visually above Hindi anyway), and the other
+                        heading text no longer appears anywhere (see
+                        LiveTestTopRankers' own Hindi Podium heading). */}
+                    <div className="mt-3 rounded-2xl border border-blue-100 bg-blue-50/60 p-3">
+                      <LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />
+                    </div>
+                  </>}
+                  right={<StudentSuccessCarousel stories={successStories} />}
+                />
+              </div>
+            </Reveal>
+          ) : (
+            <Reveal>
+              <EqualHeightRow left={<LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />} right={<StudentSuccessCarousel stories={successStories} />} />
+            </Reveal>
+          )}
+          <Reveal className="mt-8">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-widest text-blue-700">Published automatically</p><h2 className="mt-1 text-2xl font-black">Latest live-test results</h2></div><Link href="/live-test" className="text-sm font-black text-blue-700">Open live-test centre →</Link></div><LiveResultsByLanguage results={liveResults}/>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="border-b border-blue-100 bg-slate-50 px-4 py-12">
+        <div className="mx-auto max-w-7xl">
+          {/* Vacancy / admit-card / result notices removed from the home page (owner, 15 Dec 2026); /vacancies stays. */}
+          <Reveal>
+            <FeedbackSection feedback={feedback} stories={successStories} canSubmit={Boolean(user)} />
+          </Reveal>
         </div>
       </section>
 
       {/* Courses */}
-      <section aria-labelledby="courses-heading" className="border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <SectionHeading id="courses-heading" eyebrow="What we teach" title="Courses" link={{ href: "/courses", label: "Plans & prices" }} />
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {COURSES.map((course) => (
-              <article key={course.title} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm">
-                <div className="flex items-center gap-3">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${course.iconBg}`}><Icon name={course.icon} className={course.iconColor} /></span>
-                  <h3 className="text-lg font-bold text-slate-900">{course.title}</h3>
-                </div>
-                <p className="mt-3 text-sm text-slate-600">{course.description}</p>
-                <ul className="mt-3 flex-1 space-y-1 text-sm text-slate-600">
-                  {course.points.map((point) => <li key={point} className="flex gap-2"><span aria-hidden className="text-blue-600">✓</span>{point}</li>)}
+      <section aria-labelledby="exams-heading" className="border-b border-blue-100 bg-white px-4 py-14">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">Central &amp; state level</p>
+            <h2 id="exams-heading" className="mt-1 text-3xl font-black text-slate-950 sm:text-4xl">Typing &amp; Steno Tests for Every Government Exam</h2>
+            <p className="mt-2 text-sm text-slate-600 sm:text-base">Exam pattern and online practice for {ALL_EXAMS.length} exams: SSC, Railway, Supreme Court &amp; High Courts, police &amp; central forces and state exams.</p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {examsByGroup().map(({ group, exams }) => (
+              <div key={group} className="rounded-2xl border border-blue-100 bg-slate-50/60 p-5">
+                <h3 className="font-black text-blue-800">{group}</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {exams.map((exam) => (
+                    <li key={exam.path}>
+                      <Link href={exam.path} className="inline-block rounded-full border border-blue-100 bg-white px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-800">
+                        {exam.name}{exam.kind === "stenography" && !/steno|reporter|PA/i.test(exam.name) ? " Steno" : ""}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
-                <Link href={course.href} className="mt-4 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-blue-700 text-sm font-bold text-blue-700 transition hover:bg-blue-700 hover:text-white">
-                  {course.cta} <span aria-hidden>→</span>
-                </Link>
-              </article>
+              </div>
             ))}
+          </div>
+          <div className="mt-8 text-center">
+            <Link href="/exams" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 font-black text-white transition hover:bg-blue-800">
+              See all exam typing tests <span aria-hidden>→</span>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Selected students + student feedback, together (they were two separate sections). */}
-      <section className="border-b border-slate-200 bg-slate-50">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <FeedbackSection feedback={feedback} stories={successStories} canSubmit={Boolean(user)} />
+      <section className="bg-white px-6 py-16">
+        <div className="mx-auto max-w-7xl">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">What we teach</p>
+            <h2 className="mt-1 text-3xl font-black text-slate-950 sm:text-4xl">Our Courses</h2>
+            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+              Everything you need to clear typing, efficiency and stenography exams.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {COURSES.map((course, index) => (
+              <Reveal key={course.title} delay={index * 120} className="h-full">
+              <article
+                className="group flex h-full flex-col rounded-2xl border border-blue-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10"
+              >
+                <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${course.iconBg}`}>
+                  <Icon name={course.icon} className={course.iconColor} />
+                </div>
+                <h3 className="mt-4 text-xl font-black text-slate-950">{course.title}</h3>
+                <p className="mt-2 flex-1 text-sm text-slate-600">{course.description}</p>
+                <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
+                  {course.points.map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <span aria-hidden className="text-blue-600">✓</span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={course.href}
+                  className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white transition-colors group-hover:bg-blue-800"
+                >
+                  {course.cta}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+                </Link>
+              </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
-
-      {/* Exams: search + popular exams; the full grouped list stays on /exams. */}
-      <section aria-labelledby="exams-heading" className="border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <SectionHeading id="exams-heading" eyebrow="Central & state level" title={`Typing & steno tests for ${ALL_EXAMS.length} government exams`} link={{ href: "/exams", label: "All exams" }} />
-          <p className="mt-1 text-sm text-slate-600">Exam pattern and online practice for SSC, Railway, Supreme Court &amp; High Courts, police and state exams.</p>
-          <div className="mt-5"><ExamFinder exams={examLinks} popular={POPULAR_EXAMS} /></div>
-        </div>
-      </section>
-
-      <section aria-labelledby="faq-heading" className="bg-slate-50">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <SectionHeading id="faq-heading" eyebrow="Questions students ask" title="Frequently asked questions" />
-          <div className="mt-5 grid items-start gap-3 md:grid-cols-2">
+      <section aria-labelledby="faq-heading" className="border-t border-blue-100 bg-slate-50 px-6 py-16">
+        <div className="mx-auto max-w-4xl">
+          <Reveal className="text-center">
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">Questions students ask</p>
+            <h2 id="faq-heading" className="mt-1 text-3xl font-black text-slate-950 sm:text-4xl">Frequently Asked Questions</h2>
+          </Reveal>
+          <div className="mt-8 space-y-3">
             {HOME_FAQS.map((faq) => (
-              <details key={faq.question} className="group rounded-lg border border-slate-200 bg-white px-4 py-3">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
-                  <h3 className="text-sm font-semibold text-slate-900">{faq.question}</h3>
-                  <span aria-hidden className="text-lg leading-none text-slate-400 transition-transform group-open:rotate-45">+</span>
+              <details key={faq.question} className="group rounded-2xl border border-blue-100 bg-white p-5 shadow-sm open:shadow-md">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-black text-slate-950">
+                  <h3 className="text-base">{faq.question}</h3>
+                  <span aria-hidden className="mt-0.5 shrink-0 text-blue-700 transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
               </details>
             ))}
           </div>
@@ -332,17 +424,5 @@ export default async function Home() {
       <SiteFooter />
       <WhatsAppButton />
     </main>
-  );
-}
-
-function SectionHeading({ id, eyebrow, title, link }: { id: string; eyebrow: string; title: string; link?: { href: string; label: string } }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">{eyebrow}</p>
-        <h2 id={id} className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]">{title}</h2>
-      </div>
-      {link && <Link href={link.href} className="text-sm font-semibold text-blue-700 hover:underline">{link.label} →</Link>}
-    </div>
   );
 }
