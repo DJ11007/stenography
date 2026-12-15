@@ -58,7 +58,12 @@ export default function LoginForm({ admin = false }: { admin?: boolean }) {
           </>
         )}
       </nav>
-      {!admin && <p className="text-center text-sm text-slate-600">New student? <Link className="font-semibold text-blue-700" href="/signup">Create an account</Link></p>}
+      {!admin && (
+        <div className="border-t border-slate-200 pt-4 text-center">
+          <p className="text-sm font-bold text-slate-600">नए छात्र हैं? · New student?</p>
+          <Link href="/signup" className="mt-2 block w-full rounded-lg border-2 border-green-600 bg-green-50 py-2.5 font-black text-green-800 transition hover:bg-green-100">✨ Free अकाउंट बनाएँ — 1 मिनट में</Link>
+        </div>
+      )}
     </form>
   );
 }

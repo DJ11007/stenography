@@ -97,7 +97,7 @@ export function FloatingReviews({ stories }: { stories: readonly SuccessStory[] 
   );
 }
 
-export function BenefitTicker() {
+export function BenefitTicker({ heading = "Activate होते ही आपको मिलेगा" }: { heading?: string }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const timer = window.setInterval(() => setIndex((current) => (current + 1) % BENEFITS.length), 2800);
@@ -105,7 +105,7 @@ export function BenefitTicker() {
   }, []);
   return (
     <div className="rounded-xl bg-blue-50 px-3 py-2.5 text-center">
-      <p className="text-[11px] font-black uppercase tracking-wider text-blue-700">Activate होते ही आपको मिलेगा</p>
+      <p className="text-[11px] font-black uppercase tracking-wider text-blue-700">{heading}</p>
       <p key={index} className="signup-ticker-item mt-1 min-h-[2.5rem] text-sm font-bold text-slate-800">{BENEFITS[index]}</p>
       <div className="mt-1 flex justify-center gap-1" aria-hidden>
         {BENEFITS.map((_, dot) => <span key={dot} className={`h-1.5 rounded-full transition-all ${dot === index ? "w-5 bg-blue-700" : "w-1.5 bg-blue-200"}`} />)}
@@ -130,5 +130,48 @@ export function LatestToppers({ title, rankers }: { title: string; rankers: Show
       </ul>
       <p className="mt-1.5 text-right text-xs font-bold text-amber-800">सभी results देखें →</p>
     </a>
+  );
+}
+
+export type ShowcaseExam = { id: string; title: string; starts_at: string; ends_at: string; part_names: string };
+
+const pad = (value: number) => String(value).padStart(2, "0");
+const istWhen = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+// The next live exam with a ticking countdown, or "LIVE NOW" while one is running (login page: a reason to sign in now).
+export function LiveExamCountdown({ exams }: { exams: ShowcaseExam[] }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const at = now ?? 0;
+  const exam = exams.find((item) => new Date(item.ends_at).getTime() > at);
+  if (!exam) return null;
+  const start = new Date(exam.starts_at).getTime();
+  const live = now !== null && start <= at;
+  const left = Math.max(0, Math.floor((start - at) / 1000));
+  const parts = [[Math.floor(left / 86400), "दिन"], [Math.floor((left % 86400) / 3600), "घंटे"], [Math.floor((left % 3600) / 60), "मिनट"], [left % 60, "सेकंड"]] as const;
+  return (
+    <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-red-700 to-rose-900 p-4 text-white shadow-lg">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-black uppercase tracking-widest text-red-100">{live ? "Live Exam चल रहा है" : "अगला Live Exam"}</p>
+        {live && <span className="signup-live-dot rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-red-700">● LIVE NOW</span>}
+      </div>
+      <p className="mt-1 text-lg font-black leading-tight">{exam.title}</p>
+      <p className="text-xs text-red-100">{istWhen(exam.starts_at)}{exam.part_names ? ` · ${exam.part_names}` : ""}</p>
+      {!live && now !== null && (
+        <div className="mt-3 grid grid-cols-4 gap-2 text-center" aria-label="Time left">
+          {parts.map(([value, label]) => (
+            <div key={label} className="rounded-lg bg-white/15 py-1.5">
+              <p className="text-xl font-black tabular-nums">{pad(value)}</p>
+              <p className="text-[10px] font-bold text-red-100">{label}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="mt-3 text-sm font-bold">{live ? "👉 अभी Login करें और exam में शामिल हों" : "👉 Login करके exam में शामिल हों — सभी छात्रों के साथ rank"}</p>
+    </div>
   );
 }

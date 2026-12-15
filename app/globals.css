@@ -1336,6 +1336,8 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 /* Reviews floating up the page background (wide screens, behind the card). */
 @keyframes signup-float-up { 0% { transform: translateY(110vh) rotate(-2deg); opacity: 0; } 8%, 85% { opacity: 1; } 100% { transform: translateY(-40vh) rotate(2deg); opacity: 0; } }
 .signup-float { top: 0; animation: signup-float-up 30s linear infinite; will-change: transform; }
+@keyframes signup-live-blink { 50% { opacity: .55; } }
+.signup-live-dot { animation: signup-live-blink 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .signup-strip-track, .signup-ticker-item, .signup-pulse, .signup-float { animation: none; }
+  .signup-strip-track, .signup-ticker-item, .signup-pulse, .signup-float, .signup-live-dot { animation: none; }
 }

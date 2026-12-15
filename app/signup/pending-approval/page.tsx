@@ -6,7 +6,7 @@ import { WhatsAppActivateButton } from "../../_components/whatsapp-activate-butt
 import { activateWhatsAppHref, SIGNUP_WHO_COOKIE, SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP_NUMBER } from "@/lib/whatsapp-activate";
 import { getHomePublicData } from "@/lib/home-public-cache";
 import { getSuccessStories } from "@/lib/success-stories";
-import { BenefitTicker, FloatingReviews, LatestToppers, ReviewStrip, SelectedStudentsStrip } from "./signup-showcase";
+import { BenefitTicker, FloatingReviews, LatestToppers, ReviewStrip, SelectedStudentsStrip } from "@/app/_components/auth-showcase";
 
 // After sign-up. Rebuilt 15 Dec 2026 (owner: new students were not sending the WhatsApp message), then made short and
 // moving (owner: "very long ... show results and selected students' photos in running images"): the WhatsApp step on
