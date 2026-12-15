@@ -23,7 +23,7 @@ test("the dialog's settings are saved as plain strings and come back the same", 
 });
 
 test("the editor inserts the line, opens Format Horizontal Line on double-click, saves and reloads it", () => {
-  assert.match(editor, /anchor\.after\(line\);applyHorizontalLine\(line,DEFAULT_HORIZONTAL_LINE\);changed\(\)/);
+  assert.match(editor, /else anchor\.after\(line\);applyHorizontalLine\(line,DEFAULT_HORIZONTAL_LINE\);/);
   assert.match(editor, /closest\('\[data-horizontal-line="true"\]'\)[^;]*;if\(ruled&&editor\.current\.contains\(ruled\)&&ruled\.querySelector\("\[data-hl-bar\]"\)\)\{event\.preventDefault\(\);openHorizontalLine\(ruled\);return\}/);
   assert.match(editor, /dialog\.kind==="horizontalLine"&&<HorizontalLineDialog2013 values=\{dialog\.values\} onSubmit=\{onHorizontalLine\}\/>/);
   assert.match(editor, /Object\.assign\(attrs,horizontalLineAttrs\(readHorizontalLine\(element as HTMLElement\)\)\)/);

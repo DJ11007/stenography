@@ -16,7 +16,10 @@ test("applying a per-side border clears the other sides first (so switching from
   assert.match(editor, /if\(id==="borders"\)\{if\(value==="horizontal-line"\)\{insertHorizontalLine\(\);return\}/);
   // An <hr> is saved as a page break, so the line is its own paragraph (9 Dec 2026); since 13 Dec it holds a bar with
   // Word's Format Horizontal Line settings (tests/word-horizontal-line.test.mjs).
-  assert.match(editor, /anchor\.after\(line\);applyHorizontalLine\(line,DEFAULT_HORIZONTAL_LINE\)/);
+  // Since 15 Dec 2026 it goes where the cursor is (before / after / splitting the paragraph / in an empty one), as in Word.
+  assert.match(editor, /if\(where==="before"\)anchor\.before\(line\);else if\(where==="replace"\)anchor\.replaceWith\(line\);else anchor\.after\(line\);applyHorizontalLine\(line,DEFAULT_HORIZONTAL_LINE\)/);
+  assert.match(editor, /where=!hasBefore&&!hasAfter\?"replace":!hasBefore\?"before":!hasAfter\?"after":"split";/);
+  assert.match(editor, /if\(where==="split"\)\{tail=block\.cloneNode\(false\)as HTMLElement;tail\.append\(after\.extractContents\(\)\);block\.after\(tail\)\}/);
 });
 
 test("a saved border (per-side keyword or legacy raw CSS) round-trips: makeBlock captures it from the dataset marker, renderSnapshot restores the correct sides and re-attaches the marker", async () => {

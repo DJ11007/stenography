@@ -533,7 +533,20 @@ if(insideTable){onTableTool("sortDialog");return false}setDialog({kind:"sort",va
  const insertSafe=(html:string)=>exec("insertHTML",html);
  // Borders -> Horizontal Line: an empty paragraph with a bottom border under the current paragraph. (It used to be an
  // <hr>, which every save turned into a page break -- the saved document had a page break, not a line.)
- const insertHorizontalLine=()=>{const block=selectedBlocks().at(-1);if(!block||!editor.current){insertSafe('<hr data-block-type="horizontal-rule">');return}const anchor=(block.closest("ul,ol")as HTMLElement|null)??block;if(!editor.current.contains(anchor)||anchor.closest("td,th,header,footer"))return;const line=document.createElement("p");line.style.marginTop="0pt";line.style.marginBottom="8pt";anchor.after(line);applyHorizontalLine(line,DEFAULT_HORIZONTAL_LINE);changed()};
+ // The line goes where the cursor is, as in Word 2013 (15 Dec 2026; before, always after the cursor's paragraph): at
+ // the start of a paragraph it comes before the text, at the end after it, in the middle the paragraph is split round
+ // it, and an empty paragraph becomes the line. With text selected it goes at the end of the selection (the text is
+ // kept). In a list it still goes after the whole list.
+ const insertHorizontalLine=()=>{const block=selectedBlocks().at(-1);if(!block||!editor.current){insertSafe('<hr data-block-type="horizontal-rule">');return}const list=block.closest("ul,ol")as HTMLElement|null;const anchor=list??block;if(!editor.current.contains(anchor)||anchor.closest("td,th,header,footer"))return;
+  const line=document.createElement("p");line.style.marginTop="0pt";line.style.marginBottom="8pt";let where:"before"|"after"|"replace"|"split"="after";let tail:HTMLElement|null=null;const range=editorRange();
+  if(!list&&range&&block.contains(range.endContainer)&&block.dataset.horizontalLine!=="true"){const before=document.createRange();before.selectNodeContents(block);before.setEnd(range.endContainer,range.endOffset);const after=document.createRange();after.selectNodeContents(block);after.setStart(range.endContainer,range.endOffset);
+   const filled=(part:Range)=>part.toString().trim()!==""||Boolean(part.cloneContents().querySelector("img,figure,[data-field]"));const hasBefore=filled(before),hasAfter=filled(after);
+   where=!hasBefore&&!hasAfter?"replace":!hasBefore?"before":!hasAfter?"after":"split";
+   if(where==="split"){tail=block.cloneNode(false)as HTMLElement;tail.append(after.extractContents());block.after(tail)}}
+  if(where==="before")anchor.before(line);else if(where==="replace")anchor.replaceWith(line);else anchor.after(line);applyHorizontalLine(line,DEFAULT_HORIZONTAL_LINE);
+  // The cursor goes on after the line, as in Word.
+  const next=tail??(line.nextElementSibling as HTMLElement|null);if(next&&where!=="after"){const caret=document.createRange();caret.selectNodeContents(next);caret.collapse(true);const selection=getSelection();selection?.removeAllRanges();selection?.addRange(caret);savedRange.current=caret.cloneRange()}
+  changed()};
  // Double-click a horizontal line: Format Horizontal Line (Width, Height, Color, Alignment), as in Word 2013.
  const horizontalLineTarget=useRef<HTMLElement|null>(null);
  const openHorizontalLine=(line:HTMLElement)=>{horizontalLineTarget.current=line;setDialog({kind:"horizontalLine",values:readHorizontalLine(line)})};
