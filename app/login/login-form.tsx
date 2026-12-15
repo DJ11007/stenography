@@ -7,10 +7,8 @@ import { PasswordInput } from "@/app/_components/password-input";
 
 const initialState: AuthFormState = {};
 
-const SUPPORT_WHATSAPP_NUMBER = "917014371324";
-const SUPPORT_PHONE_DISPLAY = "7014371324";
-const ACTIVATE_ACCOUNT_MESSAGE = "Hi Samradhi Classes, my account is pending approval. Please help activate it.";
-const activateAccountWhatsAppHref = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(ACTIVATE_ACCOUNT_MESSAGE)}`;
+import { WhatsAppActivateButton } from "@/app/_components/whatsapp-activate-button";
+import { activateWhatsAppHref, SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP_NUMBER } from "@/lib/whatsapp-activate";
 
 export default function LoginForm({ admin = false }: { admin?: boolean }) {
   const [state, action, pending] = useActionState(signIn, initialState);
@@ -31,14 +29,10 @@ export default function LoginForm({ admin = false }: { admin?: boolean }) {
           <p>{state.error}</p>
           {state.whatsapp && (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-              <a
-                href={activateAccountWhatsAppHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-green-700 underline underline-offset-2"
-              >
-                Chat with support on WhatsApp
-              </a>
+              <WhatsAppActivateButton href={state.whatsappHref ?? activateWhatsAppHref({})} source="login"
+                className="inline-flex items-center rounded-lg bg-[#25D366] px-4 py-2 font-black text-white hover:bg-[#1ebe57]">
+                WhatsApp पर Activate करें
+              </WhatsAppActivateButton>
               <a
                 href={`tel:+${SUPPORT_WHATSAPP_NUMBER}`}
                 className="inline-flex items-center gap-1.5 font-semibold text-blue-700"

@@ -20,6 +20,9 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
   const accessFilter = params.accessFilter ?? "all";
 
   const supabase = await createClient();
+  // WhatsApp-to-activate taps in the last 7 days (migration 202612151500); hidden until that migration is applied.
+  const { data: tapRows } = await supabase.rpc("signup_whatsapp_tap_stats", { p_days: 7 });
+  const taps = (tapRows as { taps: number; signups: number }[] | null)?.[0] ?? null;
   const base = () => supabase.from("profiles").select("id,email,full_name,phone,role,is_active,approved,created_at,class_info").eq("role", "student").order("created_at", { ascending: false });
   let students: Profile[] | null;
   let error: { message: string } | null = null;
@@ -93,6 +96,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
           <StatCard label="Active" value={activeCount} tone="green" />
           <StatCard label="Grace" value={graceCount} tone="amber" />
           <StatCard label="Locked" value={lockedCount} tone="red" />
+          {taps && <StatCard label={`WhatsApp taps · 7 days (${taps.signups} sign-ups)`} value={taps.taps} tone="green" />}
         </div>
 
         {!admin && (

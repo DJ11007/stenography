@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { decideSignInDestination, type LoginKind } from "@/lib/auth-routing";
+import { activateWhatsAppHref, SIGNUP_WHO_COOKIE } from "@/lib/whatsapp-activate";
 
-export type AuthFormState = { error?: string; success?: string; whatsapp?: boolean };
+export type AuthFormState = { error?: string; success?: string; whatsapp?: boolean; whatsappHref?: string };
 
 function getCredentials(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -29,7 +30,7 @@ export async function signIn(_: AuthFormState, formData: FormData): Promise<Auth
 
   const user = signInData.user;
   const { data: profile } = user
-    ? await supabase.from("profiles").select("role, is_active, approved").eq("id", user.id).maybeSingle()
+    ? await supabase.from("profiles").select("role, is_active, approved, full_name, phone").eq("id", user.id).maybeSingle()
     : { data: null };
 
   if (profile && profile.is_active === false) {
@@ -40,8 +41,9 @@ export async function signIn(_: AuthFormState, formData: FormData): Promise<Auth
   if (profile && profile.role === "student" && profile.approved === false) {
     await supabase.auth.signOut();
     return {
-      error: "Your account is pending admin approval. Please contact support/admin to activate your account.",
+      error: "आपका अकाउंट अभी activate नहीं हुआ है। नीचे WhatsApp बटन दबाकर मैसेज भेजें, अकाउंट जल्दी activate कर दिया जाएगा। (Your account is waiting for activation: send us one WhatsApp message.)",
       whatsapp: true,
+      whatsappHref: activateWhatsAppHref({ name: profile.full_name, email, phone: profile.phone }),
     };
   }
 
@@ -83,11 +85,14 @@ export async function signIn(_: AuthFormState, formData: FormData): Promise<Auth
 
 export async function signUp(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const fullName = String(formData.get("fullName") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
+  // A WhatsApp number is required (15 Dec 2026: 16 of 52 new students gave none, so the owner could not reach them).
+  // Saved as the 10-digit number: "+91 98765-43210" / "098765 43210" -> "9876543210".
+  const phone = String(formData.get("phone") ?? "").replace(/\D/g, "").replace(/^(?:91|0)(?=\d{10}$)/, "");
   const { email, password } = getCredentials(formData);
 
   if (fullName.length < 2) return { error: "Enter your full name." };
   if (!email || password.length < 8) return { error: "Use a valid email and a password of at least 8 characters." };
+  if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Enter your 10-digit WhatsApp mobile number (अपना 10 अंकों का WhatsApp नंबर लिखें)." };
 
   const supabase = await createClient();
   const origin = (await import("next/headers")).headers().then((headers) => headers.get("origin"));
@@ -95,7 +100,7 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
     email,
     password,
     options: {
-      data: { full_name: fullName, phone: phone || null },
+      data: { full_name: fullName, phone },
       emailRedirectTo: `${(await origin) ?? "http://localhost:3000"}/auth/callback`,
     },
   });
@@ -109,7 +114,15 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
   if (data.session) {
     await supabase.auth.signOut();
   }
+  (await (await import("next/headers")).cookies()).set(SIGNUP_WHO_COOKIE, JSON.stringify({ name: fullName.slice(0, 80), email, phone }), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60, path: "/signup" });
   redirect("/signup/pending-approval");
+}
+
+// A tap on a "WhatsApp to activate" button (time and page only; migration 202612151500). Never fails the button.
+export async function recordWhatsAppTap(source: "signup" | "login") {
+  if (source !== "signup" && source !== "login") return;
+  const supabase = await createClient();
+  await supabase.rpc("record_signup_whatsapp_tap", { p_source: source });
 }
 
 export async function signOut() {
