@@ -4,7 +4,7 @@ export type AssuranceLevel = "aal1" | "aal2" | null;
 
 export type SignInDecision =
   | { type: "deny-admin" }
-  | { type: "redirect"; destination: "/typing" | "/admin" | "/account/security?next=/admin" };
+  | { type: "redirect"; destination: "/" | "/admin" | "/account/security?next=/admin" };
 
 export function decideSignInDestination(
   loginKind: LoginKind,
@@ -18,7 +18,8 @@ export function decideSignInDestination(
       destination: assurance === "aal2" ? "/admin" : "/account/security?next=/admin",
     };
   }
-  return { type: "redirect", destination: role === "admin" ? "/admin" : "/typing" };
+  // Students land on the home page (owner, 15 Dec 2026), not straight in the Typing Hub.
+  return { type: "redirect", destination: role === "admin" ? "/admin" : "/" };
 }
 
 export function safeAuthenticatedNext(value: string | undefined) {

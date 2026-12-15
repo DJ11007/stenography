@@ -23,10 +23,10 @@ test("an AAL1 administrator is sent to the reachable MFA path", () => {
   });
 });
 
-test("a student login opens the protected Typing Hub", () => {
+test("a student login opens the home page", () => {
   assert.deepEqual(decideSignInDestination("student", "student", "aal1"), {
     type: "redirect",
-    destination: "/typing",
+    destination: "/",
   });
 });
 
