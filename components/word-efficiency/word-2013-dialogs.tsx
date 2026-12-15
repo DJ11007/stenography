@@ -949,7 +949,8 @@ export function TabsDialog2013({ values: initial, onSubmit }: { values: TabsValu
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
         <div>
           <div><u>T</u>ab stop position:</div>
-          <input className="w13-field" style={{ width: "100%", boxSizing: "border-box" }} aria-label="Tab stop position" value={position} onChange={event => { setPosition(event.target.value); setError(""); }} />
+          {/* Word opens the dialog with the cursor here; without it students typed the position into Default tab stops. */}
+          <input autoFocus className="w13-field" style={{ width: "100%", boxSizing: "border-box" }} aria-label="Tab stop position" value={position} onChange={event => { setPosition(event.target.value); setError(""); }} />
           <div className="w13-list" role="listbox" aria-label="Tab stops" style={{ height: 88, borderTop: 0 }}>
             {stops.map(stop => <button key={stop.position} type="button" role="option" aria-selected={selected === stop} onMouseDown={event => event.preventDefault()} onClick={() => pick(stop)}>{stop.position} cm</button>)}
           </div>

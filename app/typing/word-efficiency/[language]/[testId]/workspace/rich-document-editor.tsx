@@ -1531,7 +1531,9 @@ savedRange.current=wrapped.range;repairHeaderFooterLines();changed();
  },[autoSubmit]); // eslint-disable-line react-hooks/exhaustive-deps -- runs once when the clock expires
  const hfKind=insideHeaderFooter;
  const headerFooterDoubleClick=(event:MouseEvent<HTMLDivElement>)=>{if(submitted||view.mode==="reading"||!editor.current)return;
-  const target=event.target as Element;const ruled=target.closest('[data-horizontal-line="true"]')as HTMLElement|null;if(ruled&&editor.current.contains(ruled)&&ruled.querySelector("[data-hl-bar]")){event.preventDefault();openHorizontalLine(ruled);return}const area=target.closest("header,footer");
+  const target=event.target as Element;
+  // The line is only a few pixels tall (Hindi Test 25 Q10: students' double-clicks missed it), so a double-click within 6 px of it counts.
+  const ruled=(target.closest('[data-horizontal-line="true"]')as HTMLElement|null)??[...editor.current.querySelectorAll<HTMLElement>('[data-horizontal-line="true"]')].find(line=>{const box=line.getBoundingClientRect();return event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top-6&&event.clientY<=box.bottom+6})??null;if(ruled&&editor.current.contains(ruled)&&ruled.querySelector("[data-hl-bar]")){event.preventDefault();openHorizontalLine(ruled);return}const area=target.closest("header,footer");
   if(area){if(!insideHeaderFooter)focusHeaderFooter(area.tagName.toLowerCase()as"header"|"footer",area as HTMLElement);return}
   if(insideHeaderFooter){event.preventDefault();closeHeaderFooter();const point=document.caretRangeFromPoint?.(event.clientX,event.clientY);if(point&&editor.current.contains(point.startContainer)&&!(point.startContainer.parentElement?.closest("header,footer"))){getSelection()?.removeAllRanges();getSelection()?.addRange(point)}return}
   // Word: double-click the top or bottom margin of any page (the header and footer show on every page).
