@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <AuthShell title="Create your account" subtitle="Join Samradhi Classes to start practicing">
+    <AuthShell title="Free अकाउंट बनाएँ ✨" subtitle="1 मिनट में — Typing, Steno और Efficiency की practice शुरू करें">
       <SignupForm />
     </AuthShell>
   );

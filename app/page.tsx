@@ -231,10 +231,13 @@ export default async function Home() {
             className="animate-fade-in-up mt-6 flex flex-wrap justify-center gap-4"
             style={{ animationDelay: "200ms" }}
           >
+            {/* Visitors go to Sign up (the Typing Hub needs an account, so /typing showed them a login form); signed-in
+                students go straight to the Typing Hub. Owner, 15 Dec 2026. */}
             <Link
-              href="/typing"
-              className="group inline-flex items-center gap-2 rounded-xl border-2 border-white/80 px-6 py-3 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
+              href={user ? "/typing" : "/signup"}
+              className="practice-glow group inline-flex items-center gap-2 rounded-xl border-2 border-white px-6 py-3 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
             >
+              <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 14h12" /></svg>
               Start Free Practice
               <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
@@ -249,7 +252,7 @@ export default async function Home() {
             </Link>
           </div>
           <p className="animate-fade-in-up mt-3 text-xs text-blue-100/80" style={{ animationDelay: "220ms" }}>
-            Free trial · works offline · <Link href="/offline-app" className="font-bold underline">what&apos;s inside the app</Link>
+            {!user && <>Free account · 1 मिनट में शुरू करें · </>}Free app trial · works offline · <Link href="/offline-app" className="font-bold underline">what&apos;s inside the app</Link>
           </p>
 
           {siteStats && siteStats.tests > 0 && (

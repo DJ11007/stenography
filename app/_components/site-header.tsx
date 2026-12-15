@@ -6,11 +6,14 @@ import { AccessNavigation } from "./access-navigation";
 import { BuyNowButton } from "./buy-now-button";
 import { PILL_ICON, PillShine, pillClass } from "./header-pill";
 
+// People icon (owner, 15 Dec 2026: the old chain-link icon was not understood on phones, where only the icon shows).
 function ConnectIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden focusable={false} viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.07 0l2.5-2.5a5 5 0 0 0-7.07-7.07L11 4.88" />
-      <path d="M14 11a5 5 0 0 0-7.07 0l-2.5 2.5a5 5 0 0 0 7.07 7.07L13 19.12" />
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20a6 6 0 0 1 12 0" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M15.5 14.2A5 5 0 0 1 21 19" />
     </svg>
   );
 }

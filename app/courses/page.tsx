@@ -30,7 +30,7 @@ export default async function CoursesPage() {
           <p className="text-xs font-black uppercase tracking-[.25em] text-indigo-300">Samradhi Classes</p>
           <h1 className="mt-3 text-3xl font-black sm:text-4xl">Choose your plan</h1>
           <p className="mx-auto mt-3 max-w-2xl text-slate-300">Pick a plan in Typing, Stenography or Efficiency — one, two or all three. <b className="text-amber-300">Two or more sections together: 5% off.</b> The same plan opens on the website and in the SCTyping app.</p>
-          <p className="mt-2 text-sm text-slate-400">Not sure? Try any section for 24 hours for just ₹5.</p>
+          <p className="mt-2 text-sm text-slate-400">पक्का नहीं? सिर्फ़ <b className="text-white">₹5</b> में 24 घंटे पूरा section चलाकर देखें।</p>
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 py-10">

@@ -40,7 +40,8 @@ export default function OfflineAppPage() {
             <p className="text-xs font-black uppercase tracking-widest text-indigo-600">Most computers</p>
             <h3 className="mt-1 text-2xl font-black">Windows 10 / 11</h3>
             <p className="mt-2 flex-1 text-sm text-slate-600">For all new and recent computers. Small, quick download.</p>
-            <p className="mt-3 text-xs font-bold text-slate-500">Version {SCTYPING_LATEST.version} &middot; ~4&nbsp;MB &middot; 64-bit &middot; Free trial</p>
+            <p className="mt-3 text-xs font-bold text-slate-500">Version {SCTYPING_LATEST.version} &middot; ~4&nbsp;MB &middot; 64-bit</p>
+            <p className="mt-1 text-xs font-black text-green-700">✔ Free trial: every section, 1-minute tests · full plans from ₹49</p>
             {/* Plain <a>, not next/link: the route counts a download, and a prefetch would count one nobody asked for. */}
             <a href={DOWNLOAD_HREF} download className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-6 py-3 font-black text-white shadow transition hover:-translate-y-0.5 hover:bg-indigo-800">
               ⬇ Download for Windows 10 / 11
@@ -50,7 +51,8 @@ export default function OfflineAppPage() {
             <p className="text-xs font-black uppercase tracking-widest text-amber-700">Older computers</p>
             <h3 className="mt-1 text-2xl font-black">Windows 7 / 8</h3>
             <p className="mt-2 flex-1 text-sm text-slate-600">For computers with Windows 7, 8 or 8.1, 32-bit or 64-bit. Bigger, because it includes Microsoft WebView2, which these Windows need. Works fully offline after installing.</p>
-            <p className="mt-3 text-xs font-bold text-slate-500">Version {SCTYPING_WIN7.version} &middot; ~{SCTYPING_WIN7.sizeMb}&nbsp;MB &middot; 32-bit &amp; 64-bit &middot; Free trial</p>
+            <p className="mt-3 text-xs font-bold text-slate-500">Version {SCTYPING_WIN7.version} &middot; ~{SCTYPING_WIN7.sizeMb}&nbsp;MB &middot; 32-bit &amp; 64-bit</p>
+            <p className="mt-1 text-xs font-black text-green-700">✔ Free trial: every section, 1-minute tests · full plans from ₹49</p>
             <a href={`${DOWNLOAD_HREF}?edition=win7`} className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-black text-amber-950 shadow transition hover:-translate-y-0.5 hover:bg-amber-300">
               ⬇ Download for Windows 7 / 8
             </a>

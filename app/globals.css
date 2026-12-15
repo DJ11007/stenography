@@ -1358,3 +1358,8 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 @keyframes hero-card-in { from { transform: translateY(-10px); opacity: 0; } }
 .hero-card-in { animation: hero-card-in .45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hero-card-in { animation: none; } }
+
+/* Home "Start Free Practice": slow soft glow so it draws as much attention as the green Download button. */
+@keyframes practice-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 22px 2px rgba(255, 255, 255, .35); } }
+.practice-glow { animation: practice-glow 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .practice-glow { animation: none; } }

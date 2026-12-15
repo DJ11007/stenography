@@ -49,7 +49,7 @@ export function PlanPicker({ plans, email }: { plans: SectionPlan[]; email: stri
                 return (
                   <button key={plan.id} type="button" onClick={() => toggle(plan)} aria-pressed={on}
                     className={`relative w-full rounded-xl border p-3 text-left transition ${on ? `border-transparent bg-slate-50 ring-2 ${THEME[section].ring}` : "border-slate-200 hover:border-slate-300"}`}>
-                    {plan.is_recommended && <span className="absolute -top-2 right-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-amber-950">Recommended</span>}
+                    {plan.is_recommended && <span className="absolute -top-2 right-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-amber-950">⭐ Most popular</span>}
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-black text-slate-900"><span aria-hidden className="mr-1.5">{on ? "◉" : "○"}</span>{plan.title}</span>
                       <span className={`text-lg font-black ${THEME[section].text}`}>{rupees(plan.price)}</span>

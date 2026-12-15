@@ -20,7 +20,7 @@ export default function ConnectPage() {
         <p className="text-xs font-black uppercase tracking-widest text-blue-100">Stay in touch</p>
         <h1 className="mt-2 text-3xl font-black sm:text-5xl">Connect With Us</h1>
         <p className="mx-auto mt-4 max-w-2xl text-base text-blue-50 sm:text-lg">
-          Every official Samradhi Classes channel, in one place -- follow us, get support, or open the app.
+          Every official Samradhi Classes channel, in one place — follow us, get support, or open the app.
         </p>
       </section>
 

@@ -15,7 +15,7 @@ export default function SignupForm() {
     {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
     {state.success && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{state.success}</p>}
     <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">ℹ️ अकाउंट बनाने के बाद <b>एक WhatsApp मैसेज</b> भेजना होगा — उसके बाद आपका अकाउंट activate कर दिया जाएगा।</p>
-    <button disabled={pending} className="w-full rounded-lg bg-blue-700 py-3 font-semibold text-white disabled:opacity-60">{pending ? "Creating account..." : "Create student account"}</button>
-    <p className="text-center text-sm text-slate-600">Already have an account? <Link href="/login" className="font-semibold text-blue-700">Sign in</Link></p>
+    <button disabled={pending} className="w-full rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 py-3.5 text-base font-black text-white shadow-lg transition hover:brightness-105 disabled:opacity-60">{pending ? "अकाउंट बन रहा है…" : "✨ Free अकाउंट बनाएँ"}</button>
+    <p className="text-center text-sm text-slate-600">पहले से अकाउंट है? <Link href="/login" className="font-semibold text-blue-700">Login करें</Link></p>
   </form>;
 }

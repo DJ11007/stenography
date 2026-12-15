@@ -1,8 +1,8 @@
 export const OFFICIAL_LINKS = [
   { label: "YouTube", href: "https://youtube.com/@samradhiclasses", ariaLabel: "Visit Samradhi Classes on YouTube", icon: "youtube", iconColor: "text-red-600" },
   { label: "Instagram", href: "https://www.instagram.com/samradhiclasses", ariaLabel: "Visit Samradhi Classes on Instagram", icon: "instagram", iconColor: "text-fuchsia-600" },
-  { label: "Mobile App", href: "https://inxcft.on-app.in/app/home/app/home?orgCode=inxcft", ariaLabel: "Open the official Samradhi Classes mobile app", icon: "mobile", iconColor: "text-blue-500" },
-  { label: "Existing Website", href: "https://classplusapp.com/w/samradhiclasses", ariaLabel: "Visit the existing Samradhi Classes website", icon: "website", iconColor: "text-indigo-500" },
+  { label: "Video Classes App", href: "https://inxcft.on-app.in/app/home/app/home?orgCode=inxcft", ariaLabel: "Open the official Samradhi Classes mobile app", icon: "mobile", iconColor: "text-blue-500" },
+  { label: "Video Course Website", href: "https://classplusapp.com/w/samradhiclasses", ariaLabel: "Visit the existing Samradhi Classes website", icon: "website", iconColor: "text-indigo-500" },
   { label: "Telegram", href: "https://t.me/Samradhiclasses", ariaLabel: "Join Samradhi Classes on Telegram", icon: "telegram", iconColor: "text-sky-500" },
 ] as const;
 

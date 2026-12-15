@@ -131,18 +131,21 @@ export function LiveTestList({ tests }: { tests: LiveTest[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Filter by section" className="flex flex-wrap gap-2">
+      {/* One row (owner, 15 Dec 2026): section tabs, then status and order as two small dropdowns. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Filter by section" className="flex flex-wrap gap-2">
         {SECTION_TABS.map((value) => <button key={value} type="button" role="tab" aria-selected={section === value} onClick={() => setSection(value)} className={`rounded-full px-3 py-1.5 text-xs font-black ${section === value ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>{value}</button>)}
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
-          <StatusTab label="All" active={status === "All"} onClick={() => setStatus("All")} />
-          {STATUS_TABS.map((value) => <StatusTab key={value} label={STATUS_LABEL[value]} active={status === value} onClick={() => setStatus(value)} />)}
         </div>
-        <select aria-label="Sort tests" value={sort} onChange={(event) => setSort(event.target.value as "newest" | "oldest")} className="input ml-auto w-auto">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
+        <div className="ml-auto flex gap-2">
+          <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as "All" | LiveTestState)} className="input w-auto py-1.5 pr-8 text-sm font-bold">
+            <option value="All">All tests</option>
+            {STATUS_TABS.map((value) => <option key={value} value={value}>{STATUS_LABEL[value]}</option>)}
+          </select>
+          <select aria-label="Sort tests" value={sort} onChange={(event) => setSort(event.target.value as "newest" | "oldest")} className="input w-auto py-1.5 pr-8 text-sm font-bold">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
       </div>
       {groups.length === 0 && <p className="mt-6 rounded-2xl bg-white p-7 text-center text-slate-600 shadow">No live test matches this view.</p>}
       <div className="mt-6 space-y-7">
@@ -157,10 +160,6 @@ export function LiveTestList({ tests }: { tests: LiveTest[] }) {
       </div>
     </div>
   );
-}
-
-function StatusTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return <button type="button" role="tab" aria-selected={active} onClick={onClick} className={`rounded-full px-3 py-1.5 text-xs font-black ${active ? "bg-red-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>{label}</button>;
 }
 
 function LiveTestCard({ test, state }: { test: LiveTest; state: LiveTestState }) {
