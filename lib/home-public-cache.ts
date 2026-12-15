@@ -3,17 +3,16 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { mapFeedbackRow, type StudentFeedback } from "./homepage-content";
-import type { LeaderboardPeriod, LiveExamTopRanker, LiveTestTopRanker, PublicLiveResult, TopRankersByPeriod, UpcomingLiveExam } from "./live-test-results-server";
+import type { LeaderboardPeriod, LiveExamTopRanker, LiveTestTopRanker, TopRankersByPeriod, UpcomingLiveExam } from "./live-test-results-server";
 import type { SiteStats } from "./site-stats-server";
 
-// The home page's public lists (live results, leaderboards, feedback, upcoming exams, site counters) are the
+// The home page's public lists (leaderboards, feedback, upcoming exams, site counters) are the
 // same for every visitor, so they are read from the database at most once a minute for everyone, not on every visit.
 // Live Exam 23 (8 Dec 2026): about 15 queries per home-page visit, 8 of them the heavy leaderboard, while a batch was
 // sitting the exam; the database slowed to 20+ seconds a request, so parts opened late and Word / Excel hand-ins failed.
 const HOME_CACHE_SECONDS = 60;
 
 export type HomePublicData = {
-  liveResults: PublicLiveResult[];
   topRankersEnglish: TopRankersByPeriod;
   topRankersHindi: TopRankersByPeriod;
   feedback: StudentFeedback[];
@@ -42,8 +41,7 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     const lists = await Promise.all(periods.map((period) => rows<LiveTestTopRanker>(`Top rankers listing failed (${language}, ${period})`, supabase.rpc("published_live_test_top_rankers", { p_language: language, p_limit: 10, p_period: period }))));
     return { day: lists[0], week: lists[1], month: lists[2], all: lists[3] };
   };
-  const [liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats, liveExamTakers] = await Promise.all([
-    rows<PublicLiveResult>("Live results listing failed", supabase.rpc("published_live_results", { p_limit: 20 })),
+  const [topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats, liveExamTakers] = await Promise.all([
     rankers("English"),
     rankers("Hindi"),
     rows<Parameters<typeof mapFeedbackRow>[0]>("Feedback listing failed", supabase.rpc("list_approved_feedback", { p_limit: 30 })),
@@ -53,11 +51,11 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     supabase.rpc("public_live_exam_results", {}, { count: "exact", head: true }).then(({ count, error }) => (error ? 0 : count ?? 0), () => 0),
   ]);
   return {
-    liveResults, topRankersEnglish, topRankersHindi,
+    topRankersEnglish, topRankersHindi,
     feedback: feedback.map(mapFeedbackRow),
     upcomingLiveExams, liveExamRankers, liveExamTakers,
     siteStats: stats ? { students: Number(stats.students ?? 0), downloads: Number(stats.downloads ?? 0), tests: Number(stats.tests ?? 0), testsToday: Number(stats.tests_today ?? 0), joinedThisWeek: Number(stats.joined_7d ?? 0) } : null,
   };
 }
 
-export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v6"], { revalidate: HOME_CACHE_SECONDS });
+export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v7"], { revalidate: HOME_CACHE_SECONDS });

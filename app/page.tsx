@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { LiveResultsByLanguage } from "./_components/live-results-by-language";
 import { LiveTestTopRankers } from "./_components/live-test-top-rankers";
 import { EqualHeightRow } from "./_components/equal-height-row";
 import { Reveal } from "./_components/reveal";
@@ -117,7 +116,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
-  const [{ liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, liveExamTakers, siteStats }, user, successStories] = await Promise.all([
+  const [{ topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, liveExamTakers, siteStats }, user, successStories] = await Promise.all([
     getHomePublicData(),
     getCurrentUser(),
     getSuccessStories(),
@@ -168,6 +167,9 @@ export default async function Home() {
   const myLiveExamRank = user && liveExamRankers.length
     ? await supabase.rpc("my_latest_live_exam_rank").then(({ data, error }) => (error ? null : ((data ?? [])[0] as MyLiveExamRank | undefined) ?? null), () => null)
     : null;
+  // Today's best Hindi / English live-test speed, from the leaderboard's "Today" lists.
+  const bestToday = ([["English", topRankersEnglish.day[0]], ["Hindi", topRankersHindi.day[0]]] as const)
+    .filter(([, top]) => top).map(([name, top]) => [name, Number(top!.net_wpm).toFixed(0)] as const);
   const hasPersonalizedResults = Boolean(typingResult || stenographyResult || efficiencyResult);
   const heroCards: HeroCard[] = [
     ...successStories.map((story) => ({ key: `s-${story.id ?? story.name}`, icon: "🎉", title: story.name, line: `✔ ${[story.badge, story.selection].find((text) => text && !/^selected$/i.test(text.trim())) ?? "Selected"}`, photo: story.image })),
@@ -288,8 +290,25 @@ export default async function Home() {
 
       <LiveExamHomeSection upcoming={upcomingLiveExams} rankers={liveExamRankers} takers={liveExamTakers} signedIn={Boolean(user)} myRank={myLiveExamRank} />
 
-      <section className="border-b border-blue-100 bg-white px-4 py-12">
+      <section aria-labelledby="top-rankers-heading" className="border-b border-blue-100 bg-white px-4 py-12">
         <div className="mx-auto max-w-7xl">
+          {/* Owner, 15 Dec 2026: a heading for the leaderboard, and one line of today's real numbers instead of the two
+              moving strips of every latest result (they showed very low scores publicly and repeated the rankers). */}
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-widest text-blue-700">Live Test Leaderboard</p>
+              <h2 id="top-rankers-heading" className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Typing Top Rankers</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-700">Live test के सबसे तेज़ students — रोज़ अपडेट</p>
+            </div>
+            <Link href="/live-test" className="rounded-xl border-2 border-blue-700 px-4 py-2 text-sm font-black text-blue-700 hover:bg-blue-50">Open live-test centre →</Link>
+          </div>
+          {(siteStats?.testsToday || bestToday.length > 0) ? (
+            <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-900">
+              <span className="font-black">📊 Today:</span>
+              {siteStats?.testsToday ? <span>{siteStats.testsToday} tests taken</span> : null}
+              {bestToday.map(([name, wpm]) => <span key={name}>· best {name} <b>{wpm} WPM</b></span>)}
+            </p>
+          ) : null}
           {hasPersonalizedResults ? (
             <Reveal>
               <p className="text-xs font-black uppercase tracking-widest text-blue-700">Your latest results</p>
@@ -354,9 +373,6 @@ export default async function Home() {
               <EqualHeightRow left={<LiveTestTopRankers english={topRankersEnglish} hindi={topRankersHindi} />} right={<StudentSuccessCarousel stories={successStories} />} />
             </Reveal>
           )}
-          <Reveal className="mt-8">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-widest text-blue-700">Published automatically</p><h2 className="mt-1 text-2xl font-black">Latest live-test results</h2></div><Link href="/live-test" className="text-sm font-black text-blue-700">Open live-test centre →</Link></div><LiveResultsByLanguage results={liveResults}/>
-          </Reveal>
         </div>
       </section>
 

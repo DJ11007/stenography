@@ -10,14 +10,15 @@ export function StudentSuccessCarousel({ stories }: { stories?: readonly Success
   const students = stories?.length ? stories : FALLBACK;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const student = students[active % students.length];
-  const show = (index: number) => setActive((index + students.length) % students.length);
+  const show = (index: number) => { setExpanded(false); setActive((index + students.length) % students.length); };
 
   useEffect(() => {
-    if (paused || students.length < 2) return;
+    if (paused || expanded || students.length < 2) return;
     const timer = window.setInterval(() => setActive((current) => (current + 1) % students.length), 5000);
     return () => window.clearInterval(timer);
-  }, [paused, students.length]);
+  }, [paused, expanded, students.length]);
 
   return (
     <section aria-label="Student success stories" className="h-full overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
@@ -72,7 +73,15 @@ export function StudentSuccessCarousel({ stories }: { stories?: readonly Success
             <Image src={student.image} alt={student.imageAlt} width={1024} height={1280} unoptimized={!student.image.startsWith("/")} className="mx-auto aspect-[4/5] w-44 shrink-0 rounded-2xl object-cover object-top shadow-md sm:mx-0"/>
           </div>
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">{student.stats.map(([label, value]) => <div key={label} className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">{label}</dt><dd className="mt-1 font-black text-slate-950">{value}</dd></div>)}</dl>
-          <blockquote className="mt-4 min-h-0 w-full flex-1 overflow-y-auto rounded-xl border-l-4 border-amber-400 bg-amber-50 p-4 text-sm font-semibold leading-7 text-slate-800">“{student.review}”</blockquote>
+          {/* Owner, 15 Dec 2026: no scroll box inside the quote; 3 lines, then "Read more" (the slides stop while it is open). */}
+          <blockquote className={`mt-4 w-full rounded-xl border-l-4 border-amber-400 bg-amber-50 p-4 text-sm font-semibold leading-7 text-slate-800 ${expanded ? "min-h-0 flex-1 overflow-y-auto" : ""}`}>
+            <span className={expanded ? "" : "line-clamp-3"}>“{student.review}”</span>
+            {student.review.length > 140 && (
+              <button type="button" onClick={() => setExpanded((value) => !value)} className="mt-1 block text-xs font-black text-blue-700 hover:underline">
+                {expanded ? "Show less ▴" : "Read more ▾"}
+              </button>
+            )}
+          </blockquote>
         </article>
       </div>
       <style jsx>{`@keyframes student-slide-in{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}.student-slide{animation:student-slide-in .45s ease-out}@media(prefers-reduced-motion:reduce){.student-slide{animation:none}}`}</style>

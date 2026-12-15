@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { LiveTestTopRanker, TopRankersByPeriod } from "@/lib/live-test-results-server";
+import { displayName } from "@/lib/display-name";
 
 const PERIODS: { id: keyof TopRankersByPeriod; label: string }[] = [
   { id: "day", label: "Today" },
@@ -22,43 +23,29 @@ const TONE = [
   "from-orange-400 to-amber-600 text-orange-950",
 ];
 
-// Real requested follow-up: showing 10 entries in a height-capped,
-// scrollable list meant only ~6 were visible at a glance, and centering
-// the content (justify-center) inside a box that stretched to match
-// whichever success-story slide happened to be showing made the rows
-// visibly jump/re-center every time the carousel auto-rotated (every
-// student's testimonial is a different length). Both fixed here: no more
-// scroll cap -- all up to 10 rows render in full, top to bottom -- and
-// this card no longer stretches to or centers within an externally
-// determined height; app/page.tsx now gives the whole row (both podiums
-// + the success-story card) one shared, STATIC height instead, with this
-// card's own natural 10-row content as the height that static value is
-// based on (see the comment there).
 const PERIOD_PHRASE: Record<keyof TopRankersByPeriod, string> = { day: "today", week: "this week", month: "this month", all: "yet" };
+// Phones and tablets show the top 5 with "Show top 10"; laptops show all 10 beside the success-story card
+// (owner, 15 Dec 2026: the section was about 3 phone screens long).
+const SHORT_LIST = 5;
 
-function Podium({ language, heading, rankers, period }: { language: string; heading: string; rankers: LiveTestTopRanker[]; period: keyof TopRankersByPeriod }) {
+function Podium({ language, rankers, period, expanded, className = "" }: { language: string; rankers: LiveTestTopRanker[]; period: keyof TopRankersByPeriod; expanded: boolean; className?: string }) {
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">{heading}</h3>
+    <div className={`flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+      <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">{language}</h3>
       {rankers.length ? (
         <div className="mt-3 space-y-2">
           {rankers.map((r, i) => (
-            <div key={r.student_id} className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm ${i < 3 ? `bg-gradient-to-r ${TONE[i]}` : "bg-slate-50 text-slate-700"}`}>
-              {/* Real bug found live: a long name (e.g. "mahesh kumar
-                  bairwa") overflowed this row horizontally, triggering an
-                  unwanted horizontal scrollbar on the whole card -- flex
-                  children don't shrink below their content's intrinsic
-                  width without min-w-0, so `truncate` on the name span
-                  never actually got the chance to kick in. */}
+            <div key={r.student_id} className={`${i >= SHORT_LIST && !expanded ? "hidden lg:flex" : "flex"} items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[13px] ${i < 3 ? `bg-gradient-to-r ${TONE[i]}` : "bg-slate-50 text-slate-700"}`}>
+              {/* min-w-0 lets a long name shrink and truncate instead of widening the card. */}
               <span className="flex min-w-0 flex-1 items-center gap-2 font-black">
                 {i < 3 ? (
                   <span aria-hidden="true">{CROWN[i]}</span>
                 ) : (
                   <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[11px] text-slate-600">{i + 1}</span>
                 )}
-                <span className="truncate">{r.student_name}</span>
+                <span className="truncate" title={displayName(r.student_name)}>{displayName(r.student_name)}</span>
               </span>
-              <strong className="shrink-0">{Number(r.net_wpm).toFixed(1)} WPM</strong>
+              <strong className="shrink-0">{Number(r.net_wpm).toFixed(1)} <span className="text-[10px] font-black opacity-70">WPM</span></strong>
             </div>
           ))}
         </div>
@@ -69,29 +56,14 @@ function Podium({ language, heading, rankers, period }: { language: string; head
   );
 }
 
-// Real requested feature: a homepage "Top Rankers" leaderboard, name +
-// net WPM, scoped to the top 10 per language (gold/silver/bronze crowns
-// for 1-3, a plain numbered badge for 4-10) -- the general
-// published_live_results ticker also shows full names now, so this is no
-// longer the only real-name exception -- see lib/live-test-results-server.ts.
-// Two separate leaderboards (not one combined ranking) per the "show
-// results different different by language" request.
-//
-// Real requested follow-up: a shared "TOP RANKERS" / "Live-test
-// leaderboard" header used to sit above both columns (app/page.tsx) --
-// removed entirely. "Top Rankers" now reads as the Hindi card's own
-// heading instead (it visually sat above Hindi anyway), and "Live-test
-// leaderboard" text no longer appears anywhere; English keeps its plain
-// "English" heading.
-// Real requested feature: speedosoftware.com (a competitor) lets students
-// switch between daily/weekly/monthly leaderboards instead of one fixed
-// ranking. All four periods are fetched server-side up front (see
-// getLiveTestTopRankersAllPeriods) so switching tabs here is instant --
-// no client fetch, just picking which already-loaded array to render. One
-// shared tab row controls both language columns at once (a single ranking
-// period makes more sense here than two independently-set ones).
+// Home page Top Rankers: Hindi and English live-test leaderboards (net WPM, top 10 each) for Today / This Week /
+// This Month / All-time. All four periods come from the server, so switching is instant. Phones pick one language
+// at a time; the names show in Title Case (display only).
 export function LiveTestTopRankers({ english, hindi }: { english: TopRankersByPeriod; hindi: TopRankersByPeriod }) {
   const [period, setPeriod] = useState<keyof TopRankersByPeriod>("all");
+  const [language, setLanguage] = useState<"Hindi" | "English">("Hindi");
+  const [expanded, setExpanded] = useState(false);
+  const longest = Math.max(hindi[period].length, english[period].length);
   return (
     <div className="flex h-full flex-col">
       <div className="mb-3 flex gap-1.5 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Leaderboard period">
@@ -101,10 +73,23 @@ export function LiveTestTopRankers({ english, hindi }: { english: TopRankersByPe
           </button>
         ))}
       </div>
-      <div className="grid flex-1 gap-4 sm:grid-cols-2">
-        <Podium language="Hindi" heading="Top Rankers — Hindi Live Test" rankers={hindi[period]} period={period} />
-        <Podium language="English" heading="English" rankers={english[period]} period={period} />
+      {/* Phones: one language at a time. */}
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:hidden" role="tablist" aria-label="Language">
+        {(["Hindi", "English"] as const).map((name) => (
+          <button key={name} type="button" role="tab" aria-selected={language === name} onClick={() => setLanguage(name)} className={`rounded-xl border-2 py-2 text-sm font-black transition ${language === name ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-600"}`}>
+            {name}
+          </button>
+        ))}
       </div>
+      <div className="grid flex-1 gap-4 sm:grid-cols-2">
+        <Podium language="Hindi" rankers={hindi[period]} period={period} expanded={expanded} className={language === "Hindi" ? "" : "hidden sm:flex"} />
+        <Podium language="English" rankers={english[period]} period={period} expanded={expanded} className={language === "English" ? "" : "hidden sm:flex"} />
+      </div>
+      {longest > SHORT_LIST && (
+        <button type="button" onClick={() => setExpanded((value) => !value)} className="mt-3 rounded-xl border border-dashed border-slate-300 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 lg:hidden">
+          {expanded ? "Show top 5 ▴" : "Show top 10 ▾"}
+        </button>
+      )}
     </div>
   );
 }
