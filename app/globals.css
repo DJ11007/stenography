@@ -895,7 +895,9 @@ ol[data-list-style="multilevel-bullet"] > li[data-list-level="9"]::marker { cont
 .w13-symbol-recent { max-height: none; overflow: hidden; }
 
 /* Word 2013 Insert-tab drop-downs (Table, Header, Footer, Page Number, Drop Cap, Symbol) */
-.wi-menu { position: fixed; z-index: 1000; display: flex; flex-direction: column; border: 1px solid #c6c6c6; background: #fff; padding: 0; box-shadow: 0 3px 8px rgb(0 0 0 / .28); font: 12px "Segoe UI",Calibri,Arial,sans-serif; color: #222; max-height: calc(100vh - 8px); }
+/* Above .w13-sub-overlay (2500): colour palettes open from second-level windows such as Font > Text Effects. At 1000
+   they opened behind that window, so Theme Colors could not be picked (Hindi Test 25 Q1/Q2, 15 Dec 2026). */
+.wi-menu { position: fixed; z-index: 3000; display: flex; flex-direction: column; border: 1px solid #c6c6c6; background: #fff; padding: 0; box-shadow: 0 3px 8px rgb(0 0 0 / .28); font: 12px "Segoe UI",Calibri,Arial,sans-serif; color: #222; max-height: calc(100vh - 8px); }
 .wi-heading { background: #f0f0f0; border-bottom: 1px solid #e1e1e1; padding: 4px 8px; font-weight: 700; color: #444; }
 .wi-item { display: flex; align-items: center; gap: 10px; min-height: 26px; border: 0; background: #fff; padding: 3px 10px 3px 6px; color: #222; font: inherit; text-align: left; cursor: default; white-space: nowrap; }
 .wi-item .wi-icon { display: inline-flex; width: 20px; justify-content: center; color: #2b579a; }
