@@ -115,7 +115,9 @@ const MARGIN_PATTERN = new RegExp(`^${MARGIN_VALUE}$|^(?:${MARGIN_VALUE} ){3}${M
 function validatePageLayout(value: unknown) {
   // gutter / gutterPosition (Page Setup) are optional so older answers stay valid.
   if (!object(value) || ![...PAGE_LAYOUT_KEYS].every(key => key in value) || !Object.keys(value).every(key => PAGE_LAYOUT_KEYS.has(key) || PAGE_GUTTER_KEYS.has(key))) throw new Error("Invalid page layout.");
-  for (const [key, item] of Object.entries(value)) if (!nullableString(item, key === "watermark" ? 40 : 100)) throw new Error(`Invalid page layout ${key}.`);
+  // `view` is an object (checked below). Treating it as text rejected every answer whose VIEW tab was changed, so autosave
+  // and Submit failed for those students (Hindi Test 24 Q15, 14 Dec 2026).
+  for (const [key, item] of Object.entries(value)) if (key !== "view" && !nullableString(item, key === "watermark" ? 40 : 100)) throw new Error(`Invalid page layout ${key}.`);
   if (typeof value.padding === "string" && !MARGIN_PATTERN.test(value.padding)) throw new Error("Invalid page margins.");
   if (typeof value.columnCount === "string" && !/^[1-6]$/.test(value.columnCount)) throw new Error("Invalid page columns.");
   if (value.defaultTabStop != null && !/^\d{1,2}(\.\d{1,2})?cm$/.test(String(value.defaultTabStop))) throw new Error("Invalid default tab stops.");
