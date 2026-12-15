@@ -363,6 +363,14 @@ const PAGE_SIZE_ITEMS=[
  {value:"a4",label:"A4 — 21 × 29.7 cm"},
  {value:"a5",label:"A5 — 14.8 × 21 cm"},
  {value:"b5",label:"B5 (JIS) — 18.2 × 25.7 cm"},
+ {value:"envelope10",label:"Envelope #10 — 10.48 × 24.13 cm"},
+ {value:"envelopedl",label:"Envelope DL — 11 × 22 cm"},
+ {value:"envelopec5",label:"Envelope C5 — 16.2 × 22.9 cm"},
+ {value:"envelopec6",label:"Envelope C6 — 11.4 × 16.2 cm"},
+ {value:"envelopemonarch",label:"Envelope Monarch — 9.84 × 19.05 cm"},
+ {value:"a3",label:"A3 — 29.7 × 42 cm"},
+ {value:"b4",label:"B4 (JIS) — 25.7 × 36.4 cm"},
+ // Word 2013's full Size list (lib/word-page-setup.ts PAPER_SIZES). Without A3 / B4 (JIS) here, Efficiency Test 24 Q11 students picked B5.
 ];
 const PAGE_SIZE_ACTIONS=[{id:"custom",label:"More Paper Sizes…"}];
 const COLUMN_ITEMS=[{value:"1",label:"One"},{value:"2",label:"Two"},{value:"3",label:"Three"}];
