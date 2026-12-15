@@ -40,14 +40,14 @@ export async function SiteHeader() {
             priority
             className="h-10 w-10 shrink-0 rounded-full object-contain transition-transform duration-300 group-hover:scale-110"
           />
-          <span className="hidden sm:block">SAMRADHI CLASSES</span>
+          <span className="hidden whitespace-nowrap sm:block">SAMRADHI CLASSES</span>
         </Link>
         {/* One pill style for every button (header-pill.tsx). Phones: short labels / icon-only so the bar fits 360px. */}
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <Link href="/exams" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 lg:inline-flex">
+          <Link href="/exams" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 whitespace-nowrap xl:inline-flex">
             All Exams
           </Link>
-          <Link href="/typing" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 md:inline-flex">
+          <Link href="/typing" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 whitespace-nowrap 2xl:inline-flex">
             Typing Hub
           </Link>
           <Link href="/live-test" aria-label="Join Live Test" className={pillClass("live")}>

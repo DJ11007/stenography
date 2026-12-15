@@ -80,13 +80,13 @@ function SiteStat({ value, label, href, plus = true, live = false }: { value: nu
   const body = (
     <>
       <span className="block text-2xl font-black tabular-nums text-white sm:text-3xl">{value.toLocaleString("en-IN")}{plus ? "+" : ""}</span>
-      <span className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-100">
+      <span className="mt-1 flex items-center justify-center gap-1.5 whitespace-nowrap text-[10px] font-bold uppercase tracking-wide text-blue-100 sm:text-[11px] sm:tracking-wider">
         {live && <span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" /></span>}
         {label}
       </span>
     </>
   );
-  const className = "min-w-[10rem] flex-1 rounded-2xl border border-white/25 bg-white/10 px-3 py-3 text-center backdrop-blur-sm sm:max-w-[13rem]";
+  const className = "min-w-[8.5rem] flex-1 rounded-2xl border border-white/25 bg-white/10 px-3 py-3 text-center backdrop-blur-sm sm:max-w-[13rem]";
   return href ? <Link href={href} className={`${className} transition hover:bg-white/20`}>{body}</Link> : <div className={className}>{body}</div>;
 }
 function Icon({ name, className }: { name: IconName; className: string }) {
@@ -203,7 +203,7 @@ export default async function Home() {
             </div>
           </div>
         <div className="text-center">
-          <span className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-blue-50 ring-1 ring-white/25 backdrop-blur-sm">
+          <span className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-50 sm:px-4 sm:text-xs sm:tracking-widest ring-1 ring-white/25 backdrop-blur-sm">
             Typing · Efficiency · Stenography Coaching
           </span>
 
@@ -213,9 +213,14 @@ export default async function Home() {
             width={72}
             height={72}
             priority
-            className="animate-fade-in-up mx-auto mt-3 h-14 w-14 rounded-full bg-white object-contain shadow-xl ring-2 ring-white/80"
+            className="animate-fade-in-up mx-auto mt-3 hidden h-14 w-14 rounded-full xl:block bg-white object-contain shadow-xl ring-2 ring-white/80"
             style={{ animationDelay: "40ms" }}
           />
+          {/* Below big screens: Ajai Sir badge instead of a second logo (big screens show his photo on the left). */}
+          <div className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 ring-1 ring-white/20 xl:hidden">
+            <Image src="/teacher-hero.webp" alt="" width={36} height={40} className="h-9 w-9 rounded-full bg-sky-200/60 object-cover object-top" />
+            <span className="text-left text-xs font-bold leading-tight text-blue-50"><b className="block text-sm text-white">Ajai Sir</b>Typing · Steno · Efficiency Expert</span>
+          </div>
           <h1
             className="animate-fade-in-up mt-4 text-4xl font-black tracking-tight sm:text-6xl"
             style={{ animationDelay: "80ms" }}
@@ -228,14 +233,14 @@ export default async function Home() {
           </h1>
 
           <div
-            className="animate-fade-in-up mt-6 flex flex-wrap justify-center gap-4"
+            className="animate-fade-in-up mt-6 flex flex-wrap justify-center gap-3 sm:gap-4"
             style={{ animationDelay: "200ms" }}
           >
             {/* Visitors go to Sign up (the Typing Hub needs an account, so /typing showed them a login form); signed-in
                 students go straight to the Typing Hub. Owner, 15 Dec 2026. */}
             <Link
               href={user ? "/typing" : "/signup"}
-              className="practice-glow group inline-flex items-center gap-2 rounded-xl border-2 border-white px-6 py-3 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
+              className="practice-glow group inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-white px-5 py-3 sm:w-auto sm:px-6 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 14h12" /></svg>
               Start Free Practice
@@ -244,11 +249,11 @@ export default async function Home() {
             {/* Opens the download page, where the student picks Windows 10 / 11 or Windows 7 / 8. */}
             <Link
               href="/offline-app"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 px-6 py-3 font-black text-emerald-950 shadow-lg shadow-emerald-900/30 transition-all hover:-translate-y-0.5 hover:brightness-105"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 px-5 py-3 sm:w-auto sm:px-6 font-black text-emerald-950 shadow-lg shadow-emerald-900/30 transition-all hover:-translate-y-0.5 hover:brightness-105"
             >
               <span aria-hidden>⬇</span>
               Download SCTyping App
-              <span className="rounded-md bg-white/50 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide">Windows</span>
+              <span className="hidden rounded-md bg-white/50 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide sm:inline">Windows</span>
             </Link>
           </div>
           <p className="animate-fade-in-up mt-3 text-xs text-blue-100/80" style={{ animationDelay: "220ms" }}>
@@ -261,6 +266,10 @@ export default async function Home() {
               {siteStats.testsToday > 0 && <SiteStat value={siteStats.testsToday} label="Tests taken today" plus={false} live />}
             </div>
           )}
+          {/* Phones and tablets: one success card at a time (the right-hand column shows only on big screens). */}
+          <div className="mx-auto mt-4 max-w-sm xl:hidden">
+            <HeroSuccessCards cards={heroCards} count={1} />
+          </div>
         </div>
           {/* Right: real selections and toppers, changing one by one (big screens only). */}
           <div className="hidden xl:block">

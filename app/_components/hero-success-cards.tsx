@@ -6,16 +6,16 @@ import { useEffect, useState } from "react";
 export type HeroCard = { key: string; icon: string; title: string; line: string; photo?: string };
 
 // Right side of the home hero: real selections and toppers, one card after another (three visible, the newest at
-// the top). Hidden on phones by the page.
-export function HeroSuccessCards({ cards }: { cards: HeroCard[] }) {
+// the top); phones and tablets show one card at a time (count={1}).
+export function HeroSuccessCards({ cards, count = 3 }: { cards: HeroCard[]; count?: number }) {
   const [start, setStart] = useState(0);
   useEffect(() => {
-    if (cards.length < 4) return;
+    if (cards.length <= count) return;
     const timer = window.setInterval(() => setStart((value) => (value + 1) % cards.length), 3500);
     return () => window.clearInterval(timer);
-  }, [cards.length]);
+  }, [cards.length, count]);
   if (!cards.length) return null;
-  const shown = Array.from({ length: Math.min(3, cards.length) }, (_, index) => cards[(start + index) % cards.length]);
+  const shown = Array.from({ length: Math.min(count, cards.length) }, (_, index) => cards[(start + index) % cards.length]);
   return (
     <div className="space-y-3" aria-live="polite">
       {shown.map((card, index) => (
