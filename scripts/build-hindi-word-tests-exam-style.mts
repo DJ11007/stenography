@@ -663,6 +663,143 @@ function test28() {
   return { title: "EFFICIENCY TEST 28", topic: "सूचना का अधिकार", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-28-start.json"), questions };
 }
 
-const tests = [test13(), test22(), test23(), test24(), test25(), test26(), test27(), test28()];
+// ---------------------------------------------------------------- Tests 29 and 30 (owner, 15 Dec 2026)
+// Only Word options no earlier paper or live exam had asked (all 571 questions in the database checked, English and
+// Hindi wording). Test 30 Q8-Q15 were asked once before; the owner approved both lists on 15 Dec 2026.
+function test29() {
+  const b = paperBuilder();
+  const left = { alignment: "left", spaceAfter: 0 };
+  const paragraphs = [
+    b.paragraph([run("प्रधानमंत्री जन धन योजना", { fontSize: 22, bold: true })], { alignment: "center" }),
+    b.paragraph([run("जन धन योजना - वित्तीय समावेशन का राष्ट्रीय मिशन", { fontSize: 16 })], { alignment: "center" }),
+    b.paragraph([run("इस योजना की शुरुआत 28 अगस्त 2014 को हुई थी। इसका उद्देश्य देश के हर परिवार को बैंकिंग सुविधा से जोड़ना है।", { bold: true, italic: true, underline: true, color: "C00000", fontSize: 16 })]),
+    b.paragraph([run("इस योजना में शून्य बैलेंस पर बचत खाता खोला जा सकता है और खाताधारक को रुपे डेबिट कार्ड दिया जाता है।")]),
+    b.paragraph([run("Every bank account holder gets a RuPay card. Many banks run bank mitra centres in villages, but a piggybank is not a bank.", { fontFamily: "Calibri" })]),
+    b.paragraph([run("खाताधारक को मिलने वाले लाभ")], { alignment: "left" }),
+    b.paragraph([run("₹2 लाख का दुर्घटना बीमा")], left),
+    b.paragraph([run("₹10,000 तक की ओवरड्राफ्ट सुविधा")], left),
+    b.paragraph([run("सरकारी योजनाओं का प्रत्यक्ष लाभ अंतरण (DBT)")], left),
+    b.paragraph([run("मोबाइल बैंकिंग की सुविधा")], { alignment: "left" }),
+    b.paragraph([run("खाता खोलने के लिए ई-केवाईसी (e-KYC) आवश्यक है।")], { alignment: "left" }),
+    b.table([["वित्तीय वर्ष", "खाते (करोड़)", "जमा राशि (₹ हजार करोड़)", "टिप्पणी"], ["2019", "37", "100", "लक्ष्य पूरा"], ["2022", "46", "170", "बढ़ोतरी"], ["2025", "55", "250", "रिकॉर्ड"], ["अधिकतम", "", "", ""]]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("तृतीय पैराग्राफ (\"इस योजना की शुरुआत 28 अगस्त 2014…\") की सारी फॉर्मेटिंग HOME → Clear All Formatting से हटाइए।",
+      "1. तृतीय पैराग्राफ (\"इस योजना की शुरुआत…\") सेलेक्ट करें।\n2. HOME → Font ग्रुप में **Clear All Formatting** (A रबर वाला बटन) पर क्लिक करें।\n\nजाँच: पैराग्राफ से Bold, Italic, Underline, लाल रंग व 16 साइज़ हट गए।",
+      [words(2, { bold: [false, null], italic: [false, null], underline: [false, null], color: { regex: "^(?!C00000$)" } })]),
+    q("चतुर्थ पैराग्राफ के शब्द \"शून्य बैलेंस\" पर Borders and Shading से Box बॉर्डर लगाइए, जिसका Apply to: Text हो (पूरे पैराग्राफ पर नहीं)।",
+      "1. \"शून्य बैलेंस\" सेलेक्ट करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → Setting: **Box** → Apply to: **Text** → **OK**।\n\nजाँच: केवल \"शून्य बैलेंस\" के चारों ओर बॉक्स (पूरे पैराग्राफ पर नहीं)।",
+      [{ rule: "run", kind: "body", place: 3, props: { text: ["शून्य बैलेंस"], textBorder: { regex: "^\\S+:" } } }]),
+    q("द्वितीय पंक्ति \"जन धन योजना - वित्तीय समावेशन…\" में हाइफ़न (-) की जगह INSERT → Symbol → Special Characters से Em Dash (—) लगाइए।",
+      "1. द्वितीय पंक्ति में \"योजना - वित्तीय\" का हाइफ़न (-) सेलेक्ट करें।\n2. INSERT → **Symbol** → **More Symbols…** → **Special Characters** टैब → **Em Dash** → **Insert** → **Close**।\n\nजाँच: \"जन धन योजना — वित्तीय समावेशन…\"।",
+      [text(1, "योजना — वित्तीय")]),
+    q("पंक्ति \"खाता खोलने के लिए ई-केवाईसी…\" में \"ई-केवाईसी\" के हाइफ़न (-) की जगह INSERT → Symbol → Special Characters से Nonbreaking Hyphen लगाइए।",
+      "1. \"ई-केवाईसी\" का हाइफ़न (-) सेलेक्ट करें।\n2. INSERT → **Symbol** → **More Symbols…** → **Special Characters** → **Nonbreaking Hyphen** (Ctrl+Shift+_) → **Insert** → **Close**।\n\nजाँच: \"ई‑केवाईसी\" लाइन के अंत में कभी नहीं टूटेगा।",
+      [text(10, "ई\u2011केवाईसी")]),
+    q("अंग्रेज़ी पैराग्राफ में HOME → Replace से Match prefix (✔) लगाकर \"bank\" को \"Bank\" से Replace All कीजिए (\"piggybank\" वैसा ही रहे)।",
+      "1. HOME → **Replace** (Ctrl+H)।\n2. Find what: **bank**, Replace with: **Bank** → **More >>** → **Match prefix** ✔ → **Replace All** → OK।\n\nजाँच: \"Every Bank account… Many Banks run Bank mitra… not a Bank.\" परंतु \"piggybank\" वैसा ही (4 बदलाव)।",
+      [text(4, "Every Bank account holder gets a RuPay card. Many Banks run Bank mitra centres in villages, but a piggybank is not a Bank.", { caseSensitive: true })]),
+    q("टेबल के \"टिप्पणी\" सेल को TABLE TOOLS → LAYOUT → Split Cells से 2 कॉलम (1 रो) में बाँटिए।",
+      "1. टेबल में \"टिप्पणी\" सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Split Cells** → Number of columns: **2**, Number of rows: **1** → **OK**।\n\nजाँच: हेडर पंक्ति में \"टिप्पणी\" के बाद एक नया खाली सेल।",
+      [value(11, "attrs.rows.0.3", ["टिप्पणी"]), value(11, "attrs.cellFormats.1.3.colspan", [2, "2"])]),
+    q("टेबल की पहली रो (हेडर) की ऊँचाई Table Properties → Row से Specify height 1 cm, Row height is: Exactly कीजिए।",
+      "1. टेबल की पहली रो में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Row** टैब → Specify height ✔ **1 cm** → Row height is: **Exactly** → **OK**।\n\nजाँच: हेडर पंक्ति की ऊँचाई ठीक 1 cm।",
+      [value(11, "attrs.rowHeights.0", [1, "1"]), value(11, "attrs.rowHeightRules.0", ["exactly"])]),
+    q("टेबल की पहली रो (हेडर) के लिए Table Properties → Row से \"Allow row to break across pages\" बंद (✘) कीजिए।",
+      "1. टेबल की पहली रो में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Row** टैब → **Allow row to break across pages** ✘ → **OK**।\n\nजाँच: हेडर पंक्ति दो पेजों में नहीं टूटेगी।",
+      [value(11, "attrs.rowCantSplit.0", [true])]),
+    q("Table Properties → Table से टेबल का Indent from left 1 cm कीजिए।",
+      "1. टेबल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Table** टैब → Indent from left: **1 cm** → **OK**।\n\nजाँच: टेबल बाईं ओर से 1 cm अंदर खिसक गई।",
+      [value(11, "attrs.tableIndent", [1, "1"])]),
+    q("Table Properties → Alt Text से टेबल का Title \"खाता विवरण\" लिखिए।",
+      "1. टेबल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Alt Text** टैब → Title: **खाता विवरण** → **OK**।\n\nजाँच: Table Properties → Alt Text में Title \"खाता विवरण\"।",
+      [value(11, "attrs.tableTitle", ["खाता विवरण"])]),
+    q("हेडर सेल \"जमा राशि (₹ हजार करोड़)\" पर Table Properties → Cell → Options से \"Fit text\" चालू (✔) कीजिए।",
+      "1. \"जमा राशि (₹ हजार करोड़)\" सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Cell** टैब → **Options…** → **Fit text** ✔ → **OK** → **OK**।\n\nजाँच: सेल का टेक्स्ट सिकुड़कर एक ही लाइन में आ गया (नीली रेखा के साथ)।",
+      [value(11, "attrs.cellFormats.0.2.fitText", [true])]),
+    q("\"अधिकतम\" रो के \"खाते (करोड़)\" सेल में TABLE TOOLS → LAYOUT → Formula से =MAX(ABOVE) लगाइए।",
+      "1. \"अधिकतम\" पंक्ति में \"खाते (करोड़)\" कॉलम के सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Formula** → Formula: **=MAX(ABOVE)** (पहले से लिखा =SUM(ABOVE) हटाएँ) → **OK**।\n\nजाँच: सेल में 55।",
+      [value(11, "attrs.rows.4.1", ["55"])]),
+    q("टेबल की पहली रो (हेडर) को TABLE TOOLS → LAYOUT → Alignment से \"Align Bottom Center\" कीजिए।",
+      "1. टेबल की पहली रो सेलेक्ट करें (LAYOUT → Select → Select Row)।\n2. TABLE TOOLS → **LAYOUT** → Alignment ग्रुप → **Align Bottom Center**।\n\nजाँच: हेडर के शब्द सेल में नीचे बीच में।",
+      [row(0, { align: ["center"], valign: ["bottom"] })]),
+    q("टेबल पर TABLE TOOLS → DESIGN → Borders से \"Inside Borders\" लगाइए (टेबल में अभी केवल बाहरी बॉर्डर है)।",
+      "1. पूरी टेबल सेलेक्ट करें (LAYOUT → Select → Select Table)।\n2. TABLE TOOLS → **DESIGN** → **Borders ▾** → **Inside Borders**।\n\nजाँच: टेबल के अंदर की सभी लाइनें दिखने लगीं।",
+      [value(11, "attrs.cellFormats.2.2.borderTop", { regex: "^solid" }), value(11, "attrs.cellFormats.2.2.borderLeft", { regex: "^solid" }), value(11, "attrs.cellFormats.1.1.borderRight", { regex: "^solid" })]),
+    q("VIEW टैब से डॉक्यूमेंट को Outline व्यू में कीजिए।",
+      "1. VIEW → Views ग्रुप → **Outline**।\n\nजाँच: डॉक्यूमेंट Outline व्यू में (OUTLINING टैब)।",
+      [page("view.mode", ["outline"])]),
+  ];
+  return { title: "EFFICIENCY TEST 29", topic: "प्रधानमंत्री जन धन योजना", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-29-start.json"), questions };
+}
+
+function test30() {
+  const b = paperBuilder();
+  const paragraphs = [
+    b.paragraph([run("पर्यावरण संरक्षण", { fontSize: 22, bold: true })], { alignment: "center" }),
+    b.paragraph([run("Save Environment, Save Life", { fontFamily: "Calibri", fontSize: 16 })], { alignment: "center" }),
+    b.paragraph([run("वायु प्रदूषण का मुख्य कारण वाहनों और कारखानों से निकलने वाली CO2 जैसी गैसें हैं। इनसे पृथ्वी का तापमान लगातार बढ़ रहा है।")]),
+    b.paragraph([run("पेड़-पौधे, नदियाँ, पहाड़, वन्य जीव आदि... सभी हमारे पर्यावरण के अंग हैं और इनकी रक्षा करना हमारा कर्तव्य है।")]),
+    b.paragraph([run("राजस्थान सरकार ने हरित राजस्थान अभियान के अंतर्गत हर वर्ष करोड़ों पौधे लगाने का लक्ष्य रखा है।")]),
+    b.paragraph([run("वृक्षारोपण आंकड़े")], { alignment: "left" }),
+    b.table([["जिला", "लक्ष्य", "लगाए गए पौधे", "प्रतिशत"], ["जयपुर", "50000", "46000", "92"], ["जोधपुर", "40000", "38000", "95"], ["उदयपुर", "45000", "42750", "95"], ["कुल", "135000", "126750", ""]]),
+    b.paragraph([run("प्रमुख पर्यावरण दिवस")], { alignment: "left" }),
+    b.table([["विश्व पर्यावरण दिवस", "5 जून"], ["पृथ्वी दिवस", "22 अप्रैल"], ["ओज़ोन दिवस", "16 सितंबर"]]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("पैराग्राफ \"पेड़-पौधे, …\" में \"आदि...\" के तीन बिंदुओं (...) की जगह INSERT → Symbol → Special Characters से Ellipsis (…) लगाइए।",
+      "1. \"आदि...\" के तीनों बिंदु (...) सेलेक्ट करें।\n2. INSERT → **Symbol** → **More Symbols…** → **Special Characters** → **Ellipsis** (Alt+Ctrl+.) → **Insert** → **Close**।\n\nजाँच: \"आदि…\" (एक ही चिह्न)।",
+      [text(3, "आदि…")]),
+    q("अंतिम छोटी टेबल (पर्यावरण दिवस) को TABLE TOOLS → LAYOUT → Convert to Text से Commas द्वारा अलग किए गए टेक्स्ट में बदलिए।",
+      "1. छोटी टेबल (पर्यावरण दिवस) में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Convert to Text** → Separate text with: **Commas** → **OK**।\n\nजाँच: \"विश्व पर्यावरण दिवस,5 जून\" जैसी तीन पंक्तियाँ, टेबल नहीं।",
+      [text(8, "विश्व पर्यावरण दिवस,5 जून"), text(10, "ओज़ोन दिवस,16 सितंबर")]),
+    q("वृक्षारोपण टेबल के \"लक्ष्य\" सेल में Table Properties → Cell → Options से \"Same as the whole table\" हटाकर Top एवं Bottom cell margin 0.2 cm कीजिए।",
+      "1. \"लक्ष्य\" सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Properties** → **Cell** → **Options…** → **Same as the whole table** ✘ → Top: **0.2 cm**, Bottom: **0.2 cm** → **OK** → **OK**।\n\nजाँच: \"लक्ष्य\" सेल में ऊपर-नीचे अधिक जगह।",
+      [value(6, "attrs.cellFormats.0.1.padTop", [0.2, "0.2"]), value(6, "attrs.cellFormats.0.1.padBottom", [0.2, "0.2"])]),
+    q("वृक्षारोपण टेबल की \"कुल\" रो को TABLE TOOLS → LAYOUT → Delete → Delete Rows से हटाइए।",
+      "1. \"कुल\" रो में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Delete** → **Delete Rows**।\n\nजाँच: टेबल में 4 पंक्तियाँ (हेडर + 3 जिले)।",
+      [{ rule: "table", place: 0, rowCount: 4 }]),
+    q("वृक्षारोपण टेबल के पहले सेल (\"जिला\") पर TABLE TOOLS → DESIGN → Borders से \"Diagonal Up Border\" लगाइए।",
+      "1. \"जिला\" सेल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → **Borders ▾** → **Diagonal Up Border**।\n\nजाँच: \"जिला\" सेल में नीचे-बाएँ से ऊपर-दाएँ तिरछी रेखा।",
+      [value(6, "attrs.cellFormats.0.0.borderDiagonal", { regex: "^up " })]),
+    q("वृक्षारोपण टेबल के Table Style Options में \"Banded Rows\" बंद (✘) कीजिए।",
+      "1. वृक्षारोपण टेबल में क्लिक करें।\n2. TABLE TOOLS → **DESIGN** → Table Style Options → **Banded Rows** ✘।\n\nजाँच: Banded Rows का निशान हट गया।",
+      [value(6, "attrs.bandedRows", [false]), value(6, "attrs.tableStyle", { regex: "\\S" })]),
+    q("VIEW → Zoom से डॉक्यूमेंट का Zoom 150% कीजिए।",
+      "1. VIEW → **Zoom** → **150%** → **OK**।\n\nजाँच: नीचे स्टेटस बार में 150%।",
+      [page("view.zoom", [150, "150"])]),
+    q("पैराग्राफ \"राजस्थान सरकार ने…\" को Font डायलॉग → Advanced से \"Kerning for fonts: 14 Points and above\" दीजिए।",
+      "1. पैराग्राफ \"राजस्थान सरकार ने…\" सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → **Advanced** टैब → **Kerning for fonts** ✔ → Points and above: **14** → **OK**।\n\nजाँच: Font → Advanced में Kerning 14 pt।",
+      [words(4, { kerningEnabled: [true], kerningMin: [14, "14"] })]),
+    q("पैराग्राफ \"वायु प्रदूषण…\" में \"CO2\" के अंक 2 को Font डायलॉग → Advanced से Position \"Lowered\" By 3 pt कीजिए।",
+      "1. \"CO2\" का अंक **2** सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** → **Advanced** → Position: **Lowered**, By: **3 pt** → **OK**।\n\nजाँच: CO₂ का 2 नीचे खिसक गया (साइज़ वही)।",
+      [{ rule: "run", kind: "body", place: 2, props: { text: ["2"], charPosition: [-3, "-3"] } }]),
+    q("अंग्रेज़ी पंक्ति \"Save Environment, Save Life\" को HOME → Change Case से \"tOGGLE cASE\" कीजिए।",
+      "1. पंक्ति \"Save Environment, Save Life\" सेलेक्ट करें।\n2. HOME → **Change Case (Aa ▾)** → **tOGGLE cASE**।\n\nजाँच: \"sAVE eNVIRONMENT, sAVE lIFE\"।",
+      [text(1, "sAVE eNVIRONMENT, sAVE lIFE", { caseSensitive: true })]),
+    q("PAGE LAYOUT → Margins से \"Mirrored\" मार्जिन लगाइए।",
+      "1. PAGE LAYOUT → **Margins** → **Mirrored** (Top 2.54, Bottom 2.54, Inside 3.18, Outside 2.54 cm)।\n\nजाँच: Inside मार्जिन 3.18 cm।",
+      [page("padding", ["25.4mm 25.4mm 25.4mm 31.8mm"])]),
+    q("वृक्षारोपण टेबल को TABLE TOOLS → LAYOUT → AutoFit से \"AutoFit Contents\" कीजिए।",
+      "1. वृक्षारोपण टेबल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **AutoFit** → **AutoFit Contents**।\n\nजाँच: कॉलम की चौड़ाई उनके टेक्स्ट के अनुसार।",
+      [value(6, "attrs.tableLayout", ["auto"])]),
+    q("वृक्षारोपण टेबल की पहली रो (हेडर) को TABLE TOOLS → LAYOUT → Text Direction से घुमाकर (ऊपर से नीचे) लिखिए।",
+      "1. वृक्षारोपण टेबल की पहली रो सेलेक्ट करें।\n2. TABLE TOOLS → **LAYOUT** → **Text Direction** (एक बार क्लिक: ऊपर से नीचे)।\n\nजाँच: हेडर के शब्द खड़े (ऊपर से नीचे) लिखे दिखते हैं।",
+      [row(0, { textDirection: ["down", "up"] })]),
+    q("वृक्षारोपण टेबल की पहली रो को TABLE TOOLS → LAYOUT → Repeat Header Rows कीजिए।",
+      "1. वृक्षारोपण टेबल की पहली रो में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Repeat Header Rows**।\n\nजाँच: टेबल अगले पेज पर जाए तो हेडर फिर से दिखेगा।",
+      [value(6, "attrs.repeatHeader", [true])]),
+    q("DESIGN → Page Borders से Box पेज बॉर्डर लगाइए, जिसका Style \"Double wave\" एवं Color Theme Colors से \"Green, Accent 6\" हो।",
+      "1. DESIGN → **Page Borders** → Setting: **Box** → Style: **Double wave** → Color: **Green, Accent 6** → **OK**।\n\nजाँच: पेज के चारों ओर हरी दोहरी लहरदार रेखा।",
+      [page("border", { regex: "doubleWave #?70AD47" })]),
+  ];
+  return { title: "EFFICIENCY TEST 30", topic: "पर्यावरण संरक्षण", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-30-start.json"), questions };
+}
+
+const tests = [test13(), test22(), test23(), test24(), test25(), test26(), test27(), test28(), test29(), test30()];
 writeFileSync("tests/fixtures/hindi-word-tests-exam-style.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions, ${t.questions.filter((x) => !x.criteria.length).length} without checks yet, startDocument: ${"startDocument" in t.matter}`).join("\n"));
