@@ -10,7 +10,9 @@ const initialState: FeedbackFormState = {};
 // "Student Voices" (owner, 15 Dec 2026: "do something nice for what our students say, so students can see it"): a
 // moving wall of the selected students' own words (photo, post, badge, from Admin > Selected Students) mixed with the
 // feedback students write here and the admin approves (Admin > Homepage Content). Three columns scrolling at different
-// speeds on computers, one running row on phones; paused while pointed at. The share form stays beside it.
+// speeds on computers, one running row on phones; paused while pointed at. The share form and a "join them" card stay
+// beside it. No "N selected" count and no "Selected" tag on each card (owner, 15 Dec 2026: the small number reads
+// as weak, and the tag cut the names short).
 
 type Voice = { key: string; name: string; text: string; photo?: string; tag?: string; rating?: number | null; selected: boolean };
 
@@ -31,7 +33,6 @@ function VoiceCard({ voice, clamp = false }: { voice: Voice; clamp?: boolean }) 
           <p className="truncate font-black text-slate-900">{voice.name}</p>
           {voice.tag ? <p className="truncate text-xs font-bold text-green-700">✔ {voice.tag}</p> : <Stars value={voice.rating} />}
         </figcaption>
-        {voice.selected && <span className="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase text-amber-800">Selected</span>}
       </div>
       <blockquote className={`mt-3 text-sm leading-6 text-slate-700 ${clamp ? "line-clamp-6" : ""}`}>“{voice.text}”</blockquote>
     </figure>
@@ -42,7 +43,7 @@ function VoiceCard({ voice, clamp = false }: { voice: Voice; clamp?: boolean }) 
 function Column({ voices, seconds, className = "" }: { voices: Voice[]; seconds: number; className?: string }) {
   if (!voices.length) return null;
   return (
-    <div className={`voices-col h-[34rem] overflow-hidden ${className}`}>
+    <div className={`voices-col h-[30rem] overflow-hidden ${className}`}>
       <div className="voices-col-track space-y-4" style={{ animationDuration: `${seconds}s` }}>
         {[...voices, ...voices].map((voice, index) => <div key={`${voice.key}-${index}`} aria-hidden={index >= voices.length}><VoiceCard voice={voice} /></div>)}
       </div>
@@ -55,7 +56,7 @@ export function FeedbackSection({ feedback, stories = [], canSubmit }: { feedbac
   const [rating, setRating] = useState(0);
 
   const voices: Voice[] = [
-    ...stories.filter((story) => story.review.trim()).map((story) => ({ key: `s-${story.id ?? story.name}`, name: story.name, text: story.review, photo: story.image, tag: story.badge || story.selection, selected: true })),
+    ...stories.filter((story) => story.review.trim()).map((story) => ({ key: `s-${story.id ?? story.name}`, name: story.name, text: story.review, photo: story.image, tag: [story.badge, story.selection].find((text) => text && !/^selected$/i.test(text.trim())) ?? story.selection, selected: true })),
     ...feedback.map((item) => ({ key: `f-${item.id}`, name: item.displayName, text: item.message, rating: item.rating, selected: false })),
   ];
   // Spread over three columns (selected students and other feedback mixed), each at its own speed.
@@ -76,7 +77,6 @@ export function FeedbackSection({ feedback, stories = [], canSubmit }: { feedbac
           <p className="mt-2 max-w-xl text-sm text-blue-100">हमारे छात्रों के अपने शब्द — जिन्होंने यहाँ से तैयारी करके सरकारी नौकरी पाई।</p>
         </div>
         <div className="flex gap-3">
-          <div className="rounded-2xl bg-white/10 px-4 py-2.5 text-center ring-1 ring-white/15"><p className="text-2xl font-black">{stories.length}+</p><p className="text-[11px] font-bold uppercase tracking-wide text-blue-100">Selected</p></div>
           {average && <div className="rounded-2xl bg-white/10 px-4 py-2.5 text-center ring-1 ring-white/15"><p className="text-2xl font-black">{average.toFixed(1)}★</p><p className="text-[11px] font-bold uppercase tracking-wide text-blue-100">{rated.length} ratings</p></div>}
         </div>
       </div>
@@ -94,7 +94,8 @@ export function FeedbackSection({ feedback, stories = [], canSubmit }: { feedbac
           </div>
         </div>
 
-        <div className="self-start rounded-2xl bg-white p-5 text-slate-900 shadow-lg">
+        <div className="space-y-4 self-start">
+        <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-lg">
           <h3 className="text-lg font-black">✍️ अपना अनुभव लिखें</h3>
           <p className="text-xs text-slate-500">Share your experience — approved feedback shows here.</p>
           {canSubmit ? (
@@ -118,6 +119,13 @@ export function FeedbackSection({ feedback, stories = [], canSubmit }: { feedbac
               <a href="/login" className="block rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 px-4 py-2.5 text-center font-black text-white shadow-md transition hover:-translate-y-0.5">Login करके feedback दें →</a>
             </div>
           )}
+        </div>
+        {/* "Join them" (owner, 15 Dec 2026): visitors go to Sign up, students to the Typing Hub. */}
+        <div className="rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-5 text-amber-950 shadow-lg">
+          <p className="text-lg font-black">🎯 अगला नाम आपका हो सकता है!</p>
+          <p className="mt-1 text-sm font-semibold">इन students की तरह आज से practice शुरू करें।</p>
+          <a href={canSubmit ? "/typing" : "/signup"} className="mt-3 block rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-black text-white shadow-md transition hover:-translate-y-0.5">Start Free Practice →</a>
+        </div>
         </div>
       </div>
     </section>
