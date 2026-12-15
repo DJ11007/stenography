@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { AccessNavigation } from "./access-navigation";
 import { BuyNowButton } from "./buy-now-button";
+import { PILL_ICON, PillShine, pillClass } from "./header-pill";
 
 function ConnectIcon({ className }: { className?: string }) {
   return (
@@ -38,24 +39,25 @@ export async function SiteHeader() {
           />
           <span className="hidden sm:block">SAMRADHI CLASSES</span>
         </Link>
-        {/* On phones the buttons get short labels (Live / icon-only Connect) so the bar fits a 360px screen. */}
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-          <Link href="/exams" className="hidden rounded-lg px-3 py-2 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 lg:block">
+        {/* One pill style for every button (header-pill.tsx). Phones: short labels / icon-only so the bar fits 360px. */}
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          <Link href="/exams" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 lg:inline-flex">
             All Exams
           </Link>
-          <Link href="/typing" className="hidden rounded-lg px-3 py-2 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 md:block">
+          <Link href="/typing" className="hidden h-10 items-center rounded-full px-3 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50 md:inline-flex">
             Typing Hub
           </Link>
-          <Link href="/live-test" aria-label="Join Live Test" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-2 text-xs font-black text-rose-700 shadow-sm ring-1 ring-rose-200 transition-all hover:-translate-y-0.5 hover:bg-rose-100 sm:px-4 sm:text-sm">
+          <Link href="/live-test" aria-label="Join Live Test" className={pillClass("live")}>
+            <PillShine />
             <span className="relative flex h-2 w-2" aria-hidden>
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red-600" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
             </span>
             <span className="sm:hidden">Live</span><span className="hidden sm:inline">Join Live Test</span>
           </Link>
-          <Link href="/connect" aria-label="Connect" className="group relative inline-flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500 px-2.5 py-2 text-xs font-black text-white shadow-md shadow-cyan-500/30 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:px-4 sm:text-sm">
-            <span aria-hidden className="absolute inset-0 -translate-x-full bg-white/25 transition-transform duration-700 group-hover:translate-x-full" style={{ clipPath: "polygon(0 0, 30% 0, 10% 100%, -20% 100%)" }} />
-            <ConnectIcon className="h-4 w-4" />
+          <Link href="/connect" aria-label="Connect" className={pillClass("connect", { iconOnlyOnPhone: true })}>
+            <PillShine />
+            <ConnectIcon className={PILL_ICON} />
             <span className="hidden sm:inline">Connect</span>
           </Link>
           <BuyNowButton />

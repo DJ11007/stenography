@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
+import { PILL_ICON, PillShine, pillClass } from "./header-pill";
 
 const supportNumber = "7014371324";
 
@@ -21,33 +22,18 @@ function PhoneIcon({ className }: { className?: string }) {
   );
 }
 
-function CallNowLink({ mobile = false }: { mobile?: boolean }) {
+function UserIcon({ className }: { className?: string }) {
   return (
-    <a
-      href={`tel:+91${supportNumber}`}
-      aria-label={`Call support now at ${supportNumber}`}
-      className={
-        mobile
-          ? "inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-black text-white transition-colors hover:bg-emerald-700"
-          : "inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-black text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md sm:px-4 sm:text-sm"
-      }
-    >
-      <PhoneIcon className="h-4 w-4" />
-      Call Now
-    </a>
+    <svg aria-hidden focusable={false} viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
   );
 }
 
 type Account = { fullName: string; role: "student" | "admin" } | null;
 
 export function AccessNavigation({ account = null, dark = false }: { account?: Account; dark?: boolean }) {
-  // Same pill family as Connect (site-header.tsx) and Call Now above: rounded-full,
-  // px-3.5/py-2 sizing that steps up at sm:, font-black -- outlined rather than
-  // solid so it reads as the secondary action next to Connect's solid fill.
-  const portalClass = dark
-    ? "border-white text-white hover:bg-white/10"
-    : "border-blue-700 text-blue-700 hover:bg-blue-50";
-
   if (account) {
     const initials = account.fullName.split(/\s+/u).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "ST";
     const dashboardHref = account.role === "admin" ? "/admin" : "/student";
@@ -55,9 +41,9 @@ export function AccessNavigation({ account = null, dark = false }: { account?: A
       <details className="group relative">
         <summary
           aria-label="Open account menu"
-          className={`flex cursor-pointer list-none items-center gap-2 rounded-xl border p-1.5 pr-3 transition ${dark ? "border-white/20 bg-white/10 hover:bg-white/15" : "border-slate-200 bg-slate-50 hover:bg-blue-50"}`}
+          className={`flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border p-1 pr-3 transition sm:h-10 ${dark ? "border-white/20 bg-white/10 hover:bg-white/15" : "border-slate-200 bg-slate-50 hover:bg-blue-50"}`}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-cyan-300 to-violet-300 text-xs font-black text-blue-950 ring-2 ring-white/50">
+          <span className="flex h-7 w-7 items-center sm:h-8 sm:w-8 justify-center rounded-full bg-gradient-to-br from-cyan-300 to-violet-300 text-xs font-black text-blue-950 ring-2 ring-white/50">
             {initials}
           </span>
           <span className={`hidden max-w-28 truncate text-sm font-black sm:block ${dark ? "text-white" : "text-slate-800"}`}>{account.fullName}</span>
@@ -75,31 +61,20 @@ export function AccessNavigation({ account = null, dark = false }: { account?: A
     );
   }
 
+  // Signed out: Student Login (with a soft glow so a visitor sees it) and Call Now, the same pill style as the rest of
+  // the header. Phones show both straight away (short label / icon only) instead of hiding them in a Menu.
   return (
-    <>
-      <nav aria-label="Account and support links" className="hidden items-center gap-2 md:flex">
-        <Link href="/login" className={`whitespace-nowrap rounded-full border-2 px-3.5 py-2 text-xs font-black transition-all hover:-translate-y-0.5 sm:px-4 sm:text-sm ${portalClass}`}>
-          Student Portal
-        </Link>
-        <CallNowLink />
-      </nav>
-      <details className="relative md:hidden">
-        <summary
-          aria-label="Open account menu"
-          className={`cursor-pointer list-none rounded-lg border px-3 py-2 text-sm font-black ${dark ? "border-blue-300 text-white" : "border-slate-300 text-slate-800"}`}
-        >
-          Menu
-        </summary>
-        <nav
-          aria-label="Mobile account and support links"
-          className="absolute right-0 z-[90] mt-2 grid min-w-56 gap-1 rounded-xl border border-slate-200 bg-white p-2 text-slate-800 shadow-xl"
-        >
-          <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-bold hover:bg-blue-50 hover:text-blue-700">
-            Student Portal
-          </Link>
-          <CallNowLink mobile />
-        </nav>
-      </details>
-    </>
+    <nav aria-label="Account and support links" className="flex items-center gap-1 sm:gap-2">
+      <Link href="/login" aria-label="Student Login" className={`${pillClass("login")} header-login-glow`}>
+        <PillShine />
+        <UserIcon className={PILL_ICON} />
+        <span className="sm:hidden">Login</span><span className="hidden sm:inline">Student Login</span>
+      </Link>
+      <a href={`tel:+91${supportNumber}`} aria-label={`Call Now: ${supportNumber}`} className={pillClass("call", { iconOnlyOnPhone: true })}>
+        <PillShine />
+        <PhoneIcon className={PILL_ICON} />
+        <span className="hidden sm:inline">Call Now</span>
+      </a>
+    </nav>
   );
 }

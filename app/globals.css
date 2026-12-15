@@ -1341,3 +1341,8 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 @media (prefers-reduced-motion: reduce) {
   .signup-strip-track, .signup-ticker-item, .signup-pulse, .signup-float, .signup-live-dot { animation: none; }
 }
+
+/* Header "Student Login": a soft glowing ring so visitors notice it (header-pill.tsx). */
+@keyframes header-login-glow { 0%, 100% { box-shadow: 0 4px 12px rgba(37, 99, 235, .35), 0 0 0 0 rgba(59, 130, 246, .5); } 60% { box-shadow: 0 4px 12px rgba(37, 99, 235, .35), 0 0 0 7px rgba(59, 130, 246, 0); } }
+.header-login-glow { animation: header-login-glow 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .header-login-glow { animation: none; } }
