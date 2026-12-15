@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackButton } from "@/app/_components/back-button";
-import { getLiveExamResults, getLiveExamsWithResults } from "@/lib/live-test-results-server";
+import { createClient } from "@/lib/supabase/server";
+import { handInOverdueLiveEfficiency } from "@/lib/live-exam-hand-in";
+import { getCachedLiveExamResults, getCachedLiveExamsWithResults } from "@/lib/live-exam-results-cache";
+import type { LiveExamResultRow } from "@/lib/live-test-results-server";
 import { BUSINESS, FULL_ADDRESS } from "@/lib/seo";
 import { DownloadPdfButton } from "./download-pdf-button";
+import { NameSearch, ResultPicker } from "./result-picker";
 
 export const metadata: Metadata = {
   title: "Live Exam Results — All Students",
@@ -15,6 +19,11 @@ const CROWN = ["🥇", "🥈", "🥉"];
 const istDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
 const mark = (value: number | null | undefined) => (value === null || value === undefined ? "—" : String(Number(value)));
 // The batch a student sat, from its exam's name: "RSMSSB LDC Exam-1 (5 pm batch)" → "5 pm batch"; the plain name → "Main".
+// The exam (vacancy) a test belongs to, from its name: "RSMSSB LDC Live Exam 29" -> "RSMSSB LDC"; the test's own part
+// -> "Live Exam 29" ("RSMSSB LDC Live Exam" -> "RSMSSB LDC" / "Live Exam"). Any other name is its own exam.
+const TEST_NUMBER = /\s*[-–:]?\s*((?:live\s+)?(?:exam|test|mock)(?:[\s-]*\d.*)?)$/i;
+const examSeries = (title: string) => title.replace(TEST_NUMBER, "").trim() || title;
+const testShort = (title: string) => TEST_NUMBER.exec(title)?.[1] ?? title;
 const batchLabel = (batch: string, test: string) => batch.trim() === test.trim() ? "Main" : batch.match(/\(([^()]*)\)\s*$/)?.[1] ?? batch;
 
 // Every student's result of a live exam TEST, all batches together and best first, with each part's marks — linked by
@@ -22,9 +31,12 @@ const batchLabel = (batch: string, test: string) => batch.trim() === test.trim()
 // decides that and combines the batches: "Exam-1" and "Exam-1 (5 pm batch)" are one test).
 export default async function LiveExamResultsPage({ searchParams }: { searchParams: Promise<{ test?: string }> }) {
   const { test } = await searchParams;
-  const tests = await getLiveExamsWithResults();
+  // Word / Excel parts whose time is over are handed in from their last autosave first (throttled to once in 30 s per
+  // server, lib/live-exam-hand-in.ts); the lists themselves come from a one-minute cache shared by every visitor.
+  await handInOverdueLiveEfficiency(await createClient(), null);
+  const tests = await getCachedLiveExamsWithResults();
   const chosen = test && tests.some((item) => item.test_title === test) ? test : tests[0]?.test_title ?? null;
-  const rows = chosen ? await getLiveExamResults(chosen) : [];
+  const rows = chosen ? await getCachedLiveExamResults(chosen) : [];
   const head = rows[0];
   const batches = new Set(rows.map((row) => row.batch)).size;
   return (
@@ -41,14 +53,7 @@ export default async function LiveExamResultsPage({ searchParams }: { searchPara
       </section>
       <section className="mx-auto max-w-6xl px-4 py-8">
         {tests.length > 0 && (
-          <nav aria-label="Choose a test" className="flex flex-wrap gap-2">
-            {tests.map((item) => (
-              <Link key={item.test_title} href={`/live-exam-results?test=${encodeURIComponent(item.test_title)}`} aria-current={item.test_title === chosen ? "page" : undefined}
-                className={`rounded-xl border px-3 py-2 text-sm font-black ${item.test_title === chosen ? "border-red-700 bg-red-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-red-400"}`}>
-                {item.test_title} <span className={`font-bold ${item.test_title === chosen ? "text-red-100" : "text-slate-500"}`}>· {istDate(item.exam_date)}</span>
-              </Link>
-            ))}
-          </nav>
+          <ResultPicker chosen={chosen ?? ""} tests={tests.map((item) => ({ title: item.test_title, date: istDate(item.exam_date), series: examSeries(item.test_title), short: testShort(item.test_title) }))} />
         )}
         {head ? (
           <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -62,6 +67,7 @@ export default async function LiveExamResultsPage({ searchParams }: { searchPara
                 <Link href="/live-exam" className="rounded-xl border-2 border-red-700 px-3 py-1.5 text-sm font-black text-red-700 hover:bg-red-50">Live exams →</Link>
               </div>
             </div>
+            <NameSearch key={head.test_title} count={rows.length} />
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <thead>
@@ -77,7 +83,7 @@ export default async function LiveExamResultsPage({ searchParams }: { searchPara
                   {rows.map((row, index) => {
                     const byPart = new Map(row.section_marks.map((item) => [item.position, item.marks]));
                     return (
-                      <tr key={`${row.rank}-${row.student_name}-${index}`} className={`border-b border-slate-100 ${row.rank <= 3 ? "bg-amber-50" : ""}`}>
+                      <tr key={`${head.test_title}-${row.rank}-${row.student_name}-${index}`} data-result-row data-name={row.student_name.toLowerCase()} className={`border-b border-slate-100 ${row.rank <= 3 ? "bg-amber-50" : ""}`}>
                         <td className="py-2.5 pr-2 font-black text-slate-700">{row.rank <= 3 ? <span aria-label={`Rank ${row.rank}`}>{CROWN[row.rank - 1]}</span> : row.rank}</td>
                         <td className="py-2.5 pr-2 font-bold text-slate-900">{row.student_name}</td>
                         {batches > 1 && <td className="py-2.5 pr-2 text-xs font-bold text-slate-500">{batchLabel(row.batch, row.test_title)}</td>}
@@ -98,7 +104,7 @@ export default async function LiveExamResultsPage({ searchParams }: { searchPara
   );
 }
 
-type Rows = Awaited<ReturnType<typeof getLiveExamResults>>;
+type Rows = LiveExamResultRow[];
 // The printed / saved-as-PDF result sheet (owner's request, 30 Nov 2026: "anyone can download and share it as a PDF"):
 // Samradhi Classes' header with contact details, the test and its date, and every student -- rank, name, batch, each
 // part's marks, total. Only printed; a long list runs on to more A4 pages with the table heading repeated on each.
