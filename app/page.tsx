@@ -74,11 +74,16 @@ function MyResultCard({ label, tone, href, title, metrics }: { label: string; to
     </Link>
   );
 }
-function SiteStat({ value, label, href }: { value: number; label: string; href?: string }) {
+// Home page counters (owner, 15 Dec 2026): only numbers that are big and grow every day -- all tests practised and
+// tests taken today. Registered students and app downloads are shown to the admin only.
+function SiteStat({ value, label, href, plus = true, live = false }: { value: number; label: string; href?: string; plus?: boolean; live?: boolean }) {
   const body = (
     <>
-      <span className="block text-2xl font-black tabular-nums text-white sm:text-3xl">{value.toLocaleString("en-IN")}+</span>
-      <span className="mt-1 block text-[11px] font-bold uppercase tracking-wider text-blue-100">{label}</span>
+      <span className="block text-2xl font-black tabular-nums text-white sm:text-3xl">{value.toLocaleString("en-IN")}{plus ? "+" : ""}</span>
+      <span className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-100">
+        {live && <span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" /></span>}
+        {label}
+      </span>
     </>
   );
   const className = "min-w-[10rem] flex-1 rounded-2xl border border-white/25 bg-white/10 px-3 py-3 text-center backdrop-blur-sm sm:max-w-[13rem]";
@@ -247,17 +252,12 @@ export default async function Home() {
             Free trial · works offline · <Link href="/offline-app" className="font-bold underline">what&apos;s inside the app</Link>
           </p>
 
-          {siteStats && (
+          {siteStats && siteStats.tests > 0 && (
             <div className="animate-fade-in-up mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-3" style={{ animationDelay: "240ms" }}>
               {siteStats.tests > 0 && <SiteStat value={siteStats.tests} label="Tests practised" />}
-              <SiteStat value={siteStats.students} label="Registered students" />
-              {siteStats.downloads > 0 && <SiteStat value={siteStats.downloads} label="App downloads" href="/offline-app" />}
+              {siteStats.testsToday > 0 && <SiteStat value={siteStats.testsToday} label="Tests taken today" plus={false} live />}
             </div>
           )}
-          {siteStats && siteStats.joinedThisWeek > 0 && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-blue-50 ring-1 ring-white/15">
-            <span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" /></span>
-            🔥 {siteStats.joinedThisWeek} students joined this week
-          </p>}
         </div>
           {/* Right: real selections and toppers, changing one by one (big screens only). */}
           <div className="hidden xl:block">
