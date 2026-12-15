@@ -195,9 +195,9 @@ export default async function Home() {
           <div className="hidden xl:block">
             <div className="relative mx-auto w-56">
               <div aria-hidden className="absolute inset-x-4 bottom-0 top-10 rounded-t-full bg-gradient-to-b from-sky-300/40 to-blue-500/10" />
-              <Image src="/teacher-hero.webp" alt="Ajai Sir, Samradhi Classes" width={440} height={486} priority className="relative h-auto w-56" />
+              <Image src="/teacher-hero.webp" alt="Ajay Sir, Samradhi Classes" width={440} height={486} priority className="relative h-auto w-56" />
               <div className="relative -mt-6 rounded-xl bg-white px-3 py-2 text-center shadow-xl">
-                <p className="text-sm font-black text-slate-900">Ajai Sir</p>
+                <p className="text-sm font-black text-slate-900">Ajay Sir</p>
                 <p className="text-[11px] font-bold text-blue-700">Typing · Steno · Efficiency Expert</p>
               </div>
             </div>
@@ -216,10 +216,10 @@ export default async function Home() {
             className="animate-fade-in-up mx-auto mt-3 hidden h-14 w-14 rounded-full xl:block bg-white object-contain shadow-xl ring-2 ring-white/80"
             style={{ animationDelay: "40ms" }}
           />
-          {/* Below big screens: Ajai Sir badge instead of a second logo (big screens show his photo on the left). */}
+          {/* Below big screens: Ajay Sir badge instead of a second logo (big screens show his photo on the left). */}
           <div className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 ring-1 ring-white/20 xl:hidden">
             <Image src="/teacher-hero.webp" alt="" width={36} height={40} className="h-9 w-9 rounded-full bg-sky-200/60 object-cover object-top" />
-            <span className="text-left text-xs font-bold leading-tight text-blue-50"><b className="block text-sm text-white">Ajai Sir</b>Typing · Steno · Efficiency Expert</span>
+            <span className="text-left text-xs font-bold leading-tight text-blue-50"><b className="block text-sm text-white">Ajay Sir</b>Typing · Steno · Efficiency Expert</span>
           </div>
           <h1
             className="animate-fade-in-up mt-4 text-4xl font-black tracking-tight sm:text-6xl"
