@@ -49,7 +49,7 @@ test("Format Text Effects has Word's two pages and sections, Soft Edges greyed, 
 
 test("the editor applies, saves and reloads the effects, and the migration checks both run-key lists", () => {
   assert.match(editor, /if\(values\.textEffects\)\{clearTextEffects\(target\);if\(hasTextEffects\(values\.textEffects\)\)applyTextEffects\(target,values\.textEffects\)\}/);
-  assert.match(editor, /emboss:effectOn\(parent,'emboss'\),\.\.\.textEffectRunAttrs\(own\),fontFamily:/);
+  assert.match(editor, /emboss:effectOn\(parent,'emboss'\),\.\.\.textEffectRunAttrs\(own\),(?:\.\.\.\(textBorderOf\(own\)\?\{textBorder:textBorderOf\(own\)\}:\{\}\),)?fontFamily:/);
   assert.match(editor, /const effects=textEffectsFromRun\(run as Record<string,unknown>\);if\(hasTextEffects\(effects\)\)applyTextEffects\(span,effects\)/);
   assert.match(migration, /rename to assert_word_efficiency_document_schema_before_text_effects/);
   assert.match(migration, /rename to assert_word_efficiency_underline_styles_before_text_effects/);

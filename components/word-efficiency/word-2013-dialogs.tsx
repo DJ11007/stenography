@@ -1602,7 +1602,8 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
   const [pageOptionsOpen, setPageOptionsOpen] = useState(false);
   const [textOptionsOpen, setTextOptionsOpen] = useState(false);
   const set = (patch: Partial<BordersShadingValues>) => setValues(current => ({ ...current, ...patch }));
-  const toggle = (edge: BorderEdgeKey) => setValues(current => ({ ...current, setting: "custom", edges: { ...current.edges, [edge]: !current.edges[edge] } }));
+  // Apply to: Text has only a whole box (Word greys out the side buttons), so a side click does nothing then.
+  const toggle = (edge: BorderEdgeKey) => setValues(current => current.applyTo === "text" ? current : ({ ...current, setting: "custom", edges: { ...current.edges, [edge]: !current.edges[edge] } }));
   const pageEdges = values.pageEdges ?? allSides;
   const togglePage = (edge: keyof typeof allSides) => setValues(current => { const edges = { ...(current.pageEdges ?? allSides), [edge]: !(current.pageEdges ?? allSides)[edge] }; const any = edges.top || edges.bottom || edges.left || edges.right; return { ...current, pageEdges: edges, pageSetting: any ? "custom" : "none" }; });
   const boxEdges = { ...bordersPreset("box") };
@@ -1639,7 +1640,7 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
       <div className="w13-panel" style={{ minHeight: 300 }}>
         {tab === "borders" && <div style={{ display: "grid", gridTemplateColumns: "96px 150px 1fr", gap: 14 }}>
           <div style={{ display: "grid", gap: 4, alignContent: "start" }}><span>Setting:</span>
-            {paragraph ? sideTiles(values.setting, id => { if (id === "custom") set({ setting: "custom" }); else set({ setting: id, edges: id === "none" ? bordersPreset("none") : boxEdges }); }) : <>
+            {paragraph ? sideTiles(values.setting, id => { if (id === "custom") { if (values.applyTo !== "text") set({ setting: "custom" }); } else set({ setting: id === "3d" && values.applyTo === "text" ? "box" : id, edges: id === "none" ? bordersPreset("none") : boxEdges }); }) : <>
               {settingTile("none", <><u>N</u>one</>, null)}
               {settingTile("box", <>Bo<u>x</u></>, page(1.4))}
               {settingTile("all", <><u>A</u>ll</>, <>{page(1.4)}<path d="M20 5v24M8 17h24" stroke="#000" strokeWidth="1" /></>)}
@@ -1681,7 +1682,7 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
               </div>
             </div>
             <div style={{ marginTop: 8 }}>Apply t<u>o</u>:</div>
-            <select className="w13-select" style={{ width: "100%" }} aria-label="Apply to" value={values.applyTo} onChange={event => set({ applyTo: event.target.value as BordersShadingValues["applyTo"] })}>{paragraph ? <><option value="paragraph">Paragraph</option><option value="text">Text</option></> : <><option value="table">Table</option><option value="cell">Cell</option></>}</select>
+            <select className="w13-select" style={{ width: "100%" }} aria-label="Apply to" value={values.applyTo} onChange={event => { const applyTo = event.target.value as BordersShadingValues["applyTo"]; set(applyTo === "text" && (values.setting === "custom" || values.setting === "3d") ? { applyTo, setting: "box", edges: boxEdges } : { applyTo }); }}>{paragraph ? <><option value="paragraph">Paragraph</option><option value="text">Text</option></> : <><option value="table">Table</option><option value="cell">Cell</option></>}</select>
             <div className="w13-row" style={{ justifyContent: "flex-end", marginTop: 6 }}>{paragraph ? <Button13 disabled={values.applyTo === "text"} onClick={() => setTextOptionsOpen(true)}><u>O</u>ptions…</Button13> : <Button13 disabled title="Table cell spacing is set in Table Options."><u>O</u>ptions…</Button13>}</div>
           </div>
         </div>}
