@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-const students = [
+// Also the running strip on the "Account created" page (app/signup/pending-approval/signup-showcase.tsx).
+export const SUCCESS_STUDENTS = [
   {
     name: "Anil Bairwa",
     image: "/student-anil-bairwa.jpeg",
@@ -77,6 +78,7 @@ const students = [
     review: "Thank you so much, Sir. आपने टाइपिंग टेस्ट के लिए मेरी बहुत मदद की। मैं Samradhi Classes का बहुत आभारी हूँ।",
   },
 ] as const;
+const students = SUCCESS_STUDENTS;
 
 export function StudentSuccessCarousel() {
   const [active, setActive] = useState(0);

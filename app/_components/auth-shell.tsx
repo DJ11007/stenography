@@ -42,7 +42,7 @@ export function AuthShell({
           <BackButton href="/" label="Back to home" dark />
         </div>
 
-        <div className="animate-fade-in-up rounded-2xl bg-white p-8 shadow-2xl">
+        <div className="animate-fade-in-up rounded-2xl bg-white p-5 shadow-2xl sm:p-8">
           <div className="flex flex-col items-center text-center">
             <Image
               src="/samradhi-classes-logo.png"

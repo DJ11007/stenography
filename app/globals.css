@@ -1323,3 +1323,14 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 .word-document-page .word-tab { display: inline-block; overflow: hidden; white-space: pre; tab-size: 0; vertical-align: baseline; text-indent: 0; line-height: inherit; }
 .word-document-page.show-formatting-marks .word-tab { position: relative; }
 .word-document-page.show-formatting-marks .word-tab::after { content: "→"; position: absolute; left: 0; top: 0; color: #0891b2; font-size: .8em; }
+
+/* "Account created" page: selected students' photos run right-to-left; paused on hover / touch. */
+.signup-strip-track { animation: live-results-rtl 38s linear infinite; }
+.signup-strip:hover .signup-strip-track, .signup-strip:active .signup-strip-track { animation-play-state: paused; }
+@keyframes signup-ticker-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.signup-ticker-item { animation: signup-ticker-in .45s ease-out both; }
+@keyframes signup-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, .55); } 70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); } }
+.signup-pulse { animation: signup-pulse 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .signup-strip-track, .signup-ticker-item, .signup-pulse { animation: none; }
+}
