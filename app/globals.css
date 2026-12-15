@@ -1353,3 +1353,8 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 .voices-col:hover .voices-col-track { animation-play-state: paused; }
 .voices-fade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
 @media (prefers-reduced-motion: reduce) { .voices-col-track { animation: none; } .voices-col { overflow-y: auto; } }
+
+/* Home hero: success cards slide in on the right. */
+@keyframes hero-card-in { from { transform: translateY(-10px); opacity: 0; } }
+.hero-card-in { animation: hero-card-in .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-card-in { animation: none; } }

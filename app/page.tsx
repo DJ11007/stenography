@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getHomePublicData } from "@/lib/home-public-cache";
 import { LiveExamHomeSection } from "./_components/live-exam-home-section";
+import { HeroSuccessCards, type HeroCard } from "./_components/hero-success-cards";
 
 const COURSES = [
   {
@@ -76,11 +77,11 @@ function MyResultCard({ label, tone, href, title, metrics }: { label: string; to
 function SiteStat({ value, label, href }: { value: number; label: string; href?: string }) {
   const body = (
     <>
-      <span className="block text-3xl font-black tabular-nums text-white sm:text-4xl">{value.toLocaleString("en-IN")}+</span>
-      <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-blue-100">{label}</span>
+      <span className="block text-2xl font-black tabular-nums text-white sm:text-3xl">{value.toLocaleString("en-IN")}+</span>
+      <span className="mt-1 block text-[11px] font-bold uppercase tracking-wider text-blue-100">{label}</span>
     </>
   );
-  const className = "min-w-[11rem] rounded-2xl border border-white/25 bg-white/10 px-6 py-4 text-center backdrop-blur-sm";
+  const className = "min-w-[10rem] flex-1 rounded-2xl border border-white/25 bg-white/10 px-3 py-3 text-center backdrop-blur-sm sm:max-w-[13rem]";
   return href ? <Link href={href} className={`${className} transition hover:bg-white/20`}>{body}</Link> : <div className={className}>{body}</div>;
 }
 function Icon({ name, className }: { name: IconName; className: string }) {
@@ -157,11 +158,15 @@ export default async function Home() {
     }
   }
   const hasPersonalizedResults = Boolean(typingResult || stenographyResult || efficiencyResult);
+  const heroCards: HeroCard[] = [
+    ...successStories.map((story) => ({ key: `s-${story.id ?? story.name}`, icon: "🎉", title: story.name, line: `✔ ${[story.badge, story.selection].find((text) => text && !/^selected$/i.test(text.trim())) ?? "Selected"}`, photo: story.image })),
+    ...liveExamRankers.slice(0, 3).map((ranker) => ({ key: `r-${ranker.rank}-${ranker.student_name}`, icon: "🏆", title: ranker.student_name, line: `Rank ${ranker.rank} · ${ranker.exam_title} · ${Number(ranker.total).toFixed(2)}/${Number(ranker.max_total)}` })),
+  ];
   return (
     <main className="min-h-screen bg-white">
       <SiteHeader />
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-700 via-indigo-900 to-slate-950 py-10 text-white sm:py-14">
+      <section className="relative overflow-hidden bg-gradient-to-b from-blue-700 via-blue-900 to-[#0b1f4d] py-8 text-white sm:py-10">
         <div
           aria-hidden
           className="absolute inset-0 opacity-[0.15]"
@@ -176,11 +181,23 @@ export default async function Home() {
         />
         <div
           aria-hidden
-          className="animate-blob-float absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl"
+          className="animate-blob-float absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-sky-400/15 blur-3xl"
           style={{ animationDelay: "-5s" }}
         />
 
-        <div className="relative mx-auto max-w-7xl px-6 text-center">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-6 xl:grid-cols-[15rem_1fr_18rem]">
+          {/* Left: the teacher (big screens only). */}
+          <div className="hidden xl:block">
+            <div className="relative mx-auto w-56">
+              <div aria-hidden className="absolute inset-x-4 bottom-0 top-10 rounded-t-full bg-gradient-to-b from-sky-300/40 to-blue-500/10" />
+              <Image src="/teacher-hero.webp" alt="Ajai Sir, Samradhi Classes" width={440} height={486} priority className="relative h-auto w-56" />
+              <div className="relative -mt-6 rounded-xl bg-white px-3 py-2 text-center shadow-xl">
+                <p className="text-sm font-black text-slate-900">Ajai Sir</p>
+                <p className="text-[11px] font-bold text-blue-700">Typing · Steno · Efficiency Expert</p>
+              </div>
+            </div>
+          </div>
+        <div className="text-center">
           <span className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-blue-50 ring-1 ring-white/25 backdrop-blur-sm">
             Typing · Efficiency · Stenography Coaching
           </span>
@@ -191,7 +208,7 @@ export default async function Home() {
             width={72}
             height={72}
             priority
-            className="animate-fade-in-up mx-auto mt-3 h-[72px] w-[72px] rounded-full bg-white object-contain shadow-xl ring-2 ring-white/80"
+            className="animate-fade-in-up mx-auto mt-3 h-14 w-14 rounded-full bg-white object-contain shadow-xl ring-2 ring-white/80"
             style={{ animationDelay: "40ms" }}
           />
           <h1
@@ -202,10 +219,11 @@ export default async function Home() {
             <span className="mt-2 block text-base font-bold tracking-normal text-blue-100 sm:text-xl">
               {SITE_TAGLINE}
             </span>
+            <span className="mt-1 block text-sm font-bold tracking-normal text-blue-200 sm:text-base">सरकारी परीक्षा की Typing, Steno और Computer Efficiency की तैयारी</span>
           </h1>
 
           <div
-            className="animate-fade-in-up mt-8 flex flex-wrap justify-center gap-4"
+            className="animate-fade-in-up mt-6 flex flex-wrap justify-center gap-4"
             style={{ animationDelay: "200ms" }}
           >
             <Link
@@ -230,15 +248,22 @@ export default async function Home() {
           </p>
 
           {siteStats && (
-            <div
-              className="animate-fade-in-up mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-4"
-              style={{ animationDelay: "240ms" }}
-            >
-              <SiteStat value={siteStats.students} label="Registered Students" />
-              {/* Hidden until the first counted download, so a brand-new counter never shows "0". */}
-              {siteStats.downloads > 0 && <SiteStat value={siteStats.downloads} label="SCTyping App Downloads" href="/offline-app" />}
+            <div className="animate-fade-in-up mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-3" style={{ animationDelay: "240ms" }}>
+              {siteStats.tests > 0 && <SiteStat value={siteStats.tests} label="Tests practised" />}
+              <SiteStat value={siteStats.students} label="Registered students" />
+              {siteStats.downloads > 0 && <SiteStat value={siteStats.downloads} label="App downloads" href="/offline-app" />}
             </div>
           )}
+          {siteStats && siteStats.joinedThisWeek > 0 && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-blue-50 ring-1 ring-white/15">
+            <span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" /></span>
+            🔥 {siteStats.joinedThisWeek} students joined this week
+          </p>}
+        </div>
+          {/* Right: real selections and toppers, changing one by one (big screens only). */}
+          <div className="hidden xl:block">
+            <p className="mb-2 text-xs font-black uppercase tracking-widest text-blue-100">🎉 Recent success</p>
+            <HeroSuccessCards cards={heroCards} />
+          </div>
         </div>
       </section>
 

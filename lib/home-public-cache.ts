@@ -47,14 +47,14 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     rows<Parameters<typeof mapFeedbackRow>[0]>("Feedback listing failed", supabase.rpc("list_approved_feedback", { p_limit: 30 })),
     rows<UpcomingLiveExam>("Upcoming live exams listing failed", supabase.rpc("public_live_exams_upcoming", { p_limit: 100 })),
     rows<LiveExamTopRanker>("Live exam top rankers listing failed", supabase.rpc("public_live_exam_top_rankers", { p_limit: 10 })),
-    supabase.rpc("public_site_stats").then(({ data, error }) => (error || !data ? null : data as { students?: number; downloads?: number }), () => null),
+    supabase.rpc("public_site_stats").then(({ data, error }) => (error || !data ? null : data as { students?: number; downloads?: number; tests?: number; joined_7d?: number }), () => null),
   ]);
   return {
     liveResults, topRankersEnglish, topRankersHindi,
     feedback: feedback.map(mapFeedbackRow),
     upcomingLiveExams, liveExamRankers,
-    siteStats: stats ? { students: Number(stats.students ?? 0), downloads: Number(stats.downloads ?? 0) } : null,
+    siteStats: stats ? { students: Number(stats.students ?? 0), downloads: Number(stats.downloads ?? 0), tests: Number(stats.tests ?? 0), joinedThisWeek: Number(stats.joined_7d ?? 0) } : null,
   };
 }
 
-export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v2"], { revalidate: HOME_CACHE_SECONDS });
+export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v3"], { revalidate: HOME_CACHE_SECONDS });
