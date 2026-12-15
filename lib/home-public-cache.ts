@@ -19,6 +19,8 @@ export type HomePublicData = {
   feedback: StudentFeedback[];
   upcomingLiveExams: UpcomingLiveExam[];
   liveExamRankers: LiveExamTopRanker[];
+  // How many students sat the latest live exam whose results are open (all batches), for "142 students took this exam".
+  liveExamTakers: number;
   siteStats: SiteStats | null;
 };
 
@@ -40,7 +42,7 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     const lists = await Promise.all(periods.map((period) => rows<LiveTestTopRanker>(`Top rankers listing failed (${language}, ${period})`, supabase.rpc("published_live_test_top_rankers", { p_language: language, p_limit: 10, p_period: period }))));
     return { day: lists[0], week: lists[1], month: lists[2], all: lists[3] };
   };
-  const [liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats] = await Promise.all([
+  const [liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats, liveExamTakers] = await Promise.all([
     rows<PublicLiveResult>("Live results listing failed", supabase.rpc("published_live_results", { p_limit: 20 })),
     rankers("English"),
     rankers("Hindi"),
@@ -48,13 +50,14 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     rows<UpcomingLiveExam>("Upcoming live exams listing failed", supabase.rpc("public_live_exams_upcoming", { p_limit: 100 })),
     rows<LiveExamTopRanker>("Live exam top rankers listing failed", supabase.rpc("public_live_exam_top_rankers", { p_limit: 10 })),
     supabase.rpc("public_site_stats").then(({ data, error }) => (error || !data ? null : data as { students?: number; downloads?: number; tests?: number; tests_today?: number; joined_7d?: number }), () => null),
+    supabase.rpc("public_live_exam_results", {}, { count: "exact", head: true }).then(({ count, error }) => (error ? 0 : count ?? 0), () => 0),
   ]);
   return {
     liveResults, topRankersEnglish, topRankersHindi,
     feedback: feedback.map(mapFeedbackRow),
-    upcomingLiveExams, liveExamRankers,
+    upcomingLiveExams, liveExamRankers, liveExamTakers,
     siteStats: stats ? { students: Number(stats.students ?? 0), downloads: Number(stats.downloads ?? 0), tests: Number(stats.tests ?? 0), testsToday: Number(stats.tests_today ?? 0), joinedThisWeek: Number(stats.joined_7d ?? 0) } : null,
   };
 }
 
-export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v4"], { revalidate: HOME_CACHE_SECONDS });
+export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v6"], { revalidate: HOME_CACHE_SECONDS });

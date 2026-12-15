@@ -17,7 +17,8 @@ import { ALL_EXAMS, examsByGroup } from "@/lib/seo-exams";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getHomePublicData } from "@/lib/home-public-cache";
-import { LiveExamHomeSection } from "./_components/live-exam-home-section";
+import { LiveExamHomeSection, type MyLiveExamRank } from "./_components/live-exam-home-section";
+import { displayName } from "@/lib/display-name";
 import { HeroSuccessCards, type HeroCard } from "./_components/hero-success-cards";
 
 const COURSES = [
@@ -116,7 +117,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
-  const [{ liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, siteStats }, user, successStories] = await Promise.all([
+  const [{ liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, liveExamTakers, siteStats }, user, successStories] = await Promise.all([
     getHomePublicData(),
     getCurrentUser(),
     getSuccessStories(),
@@ -162,10 +163,15 @@ export default async function Home() {
       efficiencyResult = { href: `/typing/${latestEfficiency.subject === "Word" ? "word-efficiency" : "excel-efficiency"}/results/${latestEfficiency.id}`, title: latestEfficiency.subject === "Word" ? "Word Efficiency" : "Excel Efficiency", subject: latestEfficiency.subject, marks: Number(r.marks ?? 0), maximumMarks: Number(r.maximum_marks ?? 0), passed: r.passed == null ? null : Boolean(r.passed) };
     }
   }
+  // The signed-in student's own rank in the latest live exam (migration 202612151900). Nothing when it fails or the
+  // student did not sit it.
+  const myLiveExamRank = user && liveExamRankers.length
+    ? await supabase.rpc("my_latest_live_exam_rank").then(({ data, error }) => (error ? null : ((data ?? [])[0] as MyLiveExamRank | undefined) ?? null), () => null)
+    : null;
   const hasPersonalizedResults = Boolean(typingResult || stenographyResult || efficiencyResult);
   const heroCards: HeroCard[] = [
     ...successStories.map((story) => ({ key: `s-${story.id ?? story.name}`, icon: "🎉", title: story.name, line: `✔ ${[story.badge, story.selection].find((text) => text && !/^selected$/i.test(text.trim())) ?? "Selected"}`, photo: story.image })),
-    ...liveExamRankers.slice(0, 3).map((ranker) => ({ key: `r-${ranker.rank}-${ranker.student_name}`, icon: "🏆", title: ranker.student_name, line: `Rank ${ranker.rank} · ${ranker.exam_title} · ${Number(ranker.total).toFixed(2)}/${Number(ranker.max_total)}` })),
+    ...liveExamRankers.slice(0, 3).map((ranker) => ({ key: `r-${ranker.rank}-${ranker.student_name}`, icon: "🏆", title: displayName(ranker.student_name), line: `Rank ${ranker.rank} · ${ranker.exam_title} · ${Number(ranker.total).toFixed(2)}/${Number(ranker.max_total)}` })),
   ];
   return (
     <main className="min-h-screen bg-white">
@@ -280,7 +286,7 @@ export default async function Home() {
       </section>
 
 
-      <LiveExamHomeSection upcoming={upcomingLiveExams} rankers={liveExamRankers} />
+      <LiveExamHomeSection upcoming={upcomingLiveExams} rankers={liveExamRankers} takers={liveExamTakers} signedIn={Boolean(user)} myRank={myLiveExamRank} />
 
       <section className="border-b border-blue-100 bg-white px-4 py-12">
         <div className="mx-auto max-w-7xl">
