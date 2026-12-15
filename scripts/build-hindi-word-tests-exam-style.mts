@@ -348,11 +348,13 @@ function test24() {
 // ---------------------------------------------------------------- Tests 25 and 26 (owner, 14 Dec 2026)
 // Only the options added on 13 Dec 2026 from the owner's Word 2013 screenshots: Format Text Effects, Tabs, Horizontal
 // Line + Format Horizontal Line, Borders > Options (From text), Page Border Options and Apply to, Shading patterns.
-// A horizontal line is a paragraph without text (body places skip it), so it is found at any of the first 25 blocks
-// (the papers have 17).
-const anyBlock = (attrs: Record<string, unknown>) => ({
+// A horizontal line is a paragraph without text (body places skip it), so it is looked for by block number: where the
+// Model Answer has it, one block before or up to three after (a student who adds an empty line or two still gets it).
+// The database allows at most 5 alternatives in an anyOf and 4000 characters in one rule (15 Dec 2026: 25 alternatives
+// made the migration fail on word_efficiency_grading_rules_additional_criteria_check).
+const anyBlock = (at: number, attrs: Record<string, unknown>) => ({
   rule: "anyOf",
-  criteria: Array.from({ length: 25 }, (_, index) => ({ rule: "allOf", criteria: Object.entries(attrs).map(([key, spec]) => ({ rule: "value", target: `blocks.${index}.attrs.${key}`, spec })) })),
+  criteria: [at - 1, at, at + 1, at + 2, at + 3].map((index) => ({ rule: "allOf", criteria: Object.entries(attrs).map(([key, spec]) => ({ rule: "value", target: `blocks.${index}.attrs.${key}`, spec })) })),
 });
 const hexOrRgb = (hex: string) => {
   const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -413,7 +415,7 @@ function test25() {
       [page("defaultTabStop", { regex: "^2(\\.0+)? ?cm$" })]),
     q("तृतीय पैराग्राफ (\"मुख्यमंत्री जल स्वावलंबन…\") के बाद HOME → Borders → Horizontal Line लगाइए एवं उस लाइन पर डबल-क्लिक करके Format Horizontal Line से Width 75%, Height 3 pt, Use solid color के साथ Color Theme Colors से \"Orange, Accent 2\" एवं Alignment Center कीजिए।",
       "1. तृतीय पैराग्राफ के अंत में क्लिक करें।\n2. HOME → **Borders ▾** → **Horizontal Line**।\n3. लाइन पर **डबल-क्लिक** → Format Horizontal Line: Width: **75%**, Height: **3 pt**, **Use solid color (no shade)** ✔, Color: **Orange, Accent 2**, Alignment: **Center** → **OK**।\n\nजाँच: पेज के बीच में तीन-चौथाई चौड़ी मोटी नारंगी लाइन।",
-      [anyBlock({ ruleWidth: ["75%"], ruleHeight: { regex: "^3(\\.0+)?pt$" }, ruleColor: ["ED7D31"], ruleAlign: ["center"] })]),
+      [anyBlock(5, { ruleWidth: ["75%"], ruleHeight: { regex: "^3(\\.0+)?pt$" }, ruleColor: ["ED7D31"], ruleAlign: ["center"] })]),
     q("चतुर्थ पैराग्राफ (\"घर की छत पर…\") पर Borders and Shading से Box बॉर्डर लगाइए एवं Options से From text: Top 8 pt तथा Bottom 8 pt कीजिए (Left, Right 4 pt ही रहें)।",
       "1. चतुर्थ पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → Borders टैब: Setting **Box**।\n3. **Options…** → From text: Top **8 pt**, Bottom **8 pt** (Left, Right 4 pt) → **OK** → Apply to: **Paragraph** → **OK**।\n\nजाँच: बॉर्डर और अक्षरों के बीच ऊपर-नीचे अधिक जगह।",
       [value(5, "attrs.border", { regex: "solid" }), value(5, "attrs.padding", { regex: "^8pt 4pt( 8pt 4pt)?$" })]),
@@ -488,7 +490,7 @@ function test26() {
       [value(12, "attrs.tabStops", [null]), value(12, "runs.0.text", { regex: "^फाइल संख्या\\tदिनांक\\tस्थिति$" })]),
     q("अंतिम पैराग्राफ (\"ई-ऑफिस से सम्बन्धित…\") के बाद HOME → Borders → Horizontal Line लगाइए एवं उस पर डबल-क्लिक करके Format Horizontal Line से Width 50%, Height 2 pt, Use solid color के साथ Color Theme Colors से \"Blue, Accent 1\" एवं Alignment Right कीजिए।",
       "1. अंतिम पैराग्राफ के अंत में क्लिक करें।\n2. HOME → **Borders ▾** → **Horizontal Line**।\n3. लाइन पर **डबल-क्लिक** → Width: **50%**, Height: **2 pt**, **Use solid color (no shade)** ✔, Color: **Blue, Accent 1**, Alignment: **Right** → **OK**।\n\nजाँच: अंतिम पैराग्राफ के नीचे दाईं ओर आधी चौड़ाई की नीली लाइन।",
-      [anyBlock({ ruleWidth: ["50%"], ruleHeight: { regex: "^2(\\.0+)?pt$" }, ruleColor: ["5B9BD5"], ruleAlign: ["right"] })]),
+      [anyBlock(15, { ruleWidth: ["50%"], ruleHeight: { regex: "^2(\\.0+)?pt$" }, ruleColor: ["5B9BD5"], ruleAlign: ["right"] })]),
     q("तृतीय पैराग्राफ (\"फाइल कहाँ और…\") पर Borders and Shading से Box बॉर्डर लगाइए एवं Options से From text: Left 12 pt तथा Right 12 pt कीजिए (Top, Bottom 1 pt ही रहें)।",
       "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Borders ▾** → **Borders and Shading…** → Setting **Box**।\n3. **Options…** → From text: Left **12 pt**, Right **12 pt** (Top, Bottom 1 pt) → **OK** → Apply to: **Paragraph** → **OK**।\n\nजाँच: बॉर्डर और अक्षरों के बीच दाएँ-बाएँ अधिक जगह।",
       [value(4, "attrs.border", { regex: "solid" }), value(4, "attrs.padding", { regex: "^1pt 12pt$|^1pt 12pt 1pt 12pt$" })]),
