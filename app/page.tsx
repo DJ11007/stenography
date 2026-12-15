@@ -26,6 +26,9 @@ const COURSES = [
     icon: "keyboard",
     iconBg: "bg-blue-100",
     iconColor: "text-blue-700",
+    band: "from-blue-600 to-indigo-700",
+    section: "typing",
+    hindi: "Hindi और English typing — speed और accuracy दोनों",
     description: "Learn English typing, Kruti Dev and Unicode Hindi with speed and accuracy.",
     points: ["Kruti Dev, Mangal & DevLys fonts", "Remington Gail & InScript layouts", "Timed speed & accuracy drills"],
     href: "/typing/learn",
@@ -36,8 +39,11 @@ const COURSES = [
     icon: "gauge",
     iconBg: "bg-emerald-100",
     iconColor: "text-emerald-700",
+    band: "from-emerald-500 to-teal-600",
+    section: "efficiency",
+    hindi: "Word और Excel — exam जैसे computer tests",
     description: "Build practical computer efficiency skills for competitive examinations.",
-    points: ["MS Word document editing tests", "Exam-format working matter", "Instant accuracy scoring"],
+    points: ["MS Word document editing tests", "MS Excel tests & formula practice", "Exam-format working matter, instant marks"],
     href: "/typing/word-efficiency",
     cta: "Practice efficiency",
   },
@@ -46,6 +52,9 @@ const COURSES = [
     icon: "mic",
     iconBg: "bg-violet-100",
     iconColor: "text-violet-700",
+    band: "from-violet-600 to-fuchsia-600",
+    section: "stenography",
+    hindi: "Dictation और transcription — exam की speed पर",
     description: "Complete shorthand and transcription training.",
     points: ["Dictation at exam speeds", "Hindi & English transcription", "SSC, RSSB & High Court patterns"],
     href: "/typing/stenography",
@@ -125,7 +134,7 @@ const rajasthanExams = ALL_EXAMS.filter((exam) => /rajasthan|rsmssb|rssb/i.test(
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
-  const [{ topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, liveExamTakers, siteStats }, user, successStories] = await Promise.all([
+  const [{ topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, liveExamTakers, planFromPrice, siteStats }, user, successStories] = await Promise.all([
     getHomePublicData(),
     getCurrentUser(),
     getSuccessStories(),
@@ -457,40 +466,58 @@ export default async function Home() {
           <Reveal className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-black uppercase tracking-widest text-blue-700">What we teach</p>
             <h2 className="mt-1 text-3xl font-black text-slate-950 sm:text-4xl">Our Courses</h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            <p className="mt-2 text-sm font-semibold text-slate-700 sm:text-base">Typing, Steno और Efficiency — सरकारी परीक्षा की पूरी तैयारी एक जगह</p>
+            <p className="mt-1 text-sm text-slate-500">
               Everything you need to clear typing, efficiency and stenography exams.
             </p>
           </Reveal>
 
+          {/* Owner, 15 Dec 2026: coloured cards, a Hindi line, the real "plans from" price (Admin > Plans), and a
+              second button to the plans. Visitors' Practice button goes to Sign up (the practice pages need an account). */}
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {COURSES.map((course, index) => (
+            {COURSES.map((course, index) => {
+              const fromPrice = planFromPrice[course.section];
+              return (
               <Reveal key={course.title} delay={index * 120} className="h-full">
-              <article
-                className="group flex h-full flex-col rounded-2xl border border-blue-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10"
-              >
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${course.iconBg}`}>
-                  <Icon name={course.icon} className={course.iconColor} />
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10">
+                <div className={`flex items-center gap-3 bg-gradient-to-r ${course.band} px-6 py-4 text-white`}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/90 transition-transform duration-300 group-hover:scale-110">
+                    <Icon name={course.icon} className={course.iconColor} />
+                  </span>
+                  <span className="min-w-0">
+                    <h3 className="text-xl font-black">{course.title}</h3>
+                    <p className="text-xs font-semibold text-white/90">{course.hindi}</p>
+                  </span>
                 </div>
-                <h3 className="mt-4 text-xl font-black text-slate-950">{course.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-slate-600">{course.description}</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
-                  {course.points.map((point) => (
-                    <li key={point} className="flex gap-2">
-                      <span aria-hidden className="text-blue-600">✓</span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={course.href}
-                  className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white transition-colors group-hover:bg-blue-800"
-                >
-                  {course.cta}
-                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-                </Link>
+                <div className="flex flex-1 flex-col p-6 pt-4">
+                  <p className="text-sm text-slate-600">{course.description}</p>
+                  <ul className="mt-3 flex-1 space-y-1.5 text-sm text-slate-700">
+                    {course.points.map((point) => (
+                      <li key={point} className="flex gap-2">
+                        <span aria-hidden className="font-black text-emerald-600">✓</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {fromPrice != null && (
+                    <p className="mt-4 flex flex-wrap items-baseline gap-x-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 ring-1 ring-amber-200">
+                      Plans from <span className="text-lg font-black">₹{fromPrice.toLocaleString("en-IN")}</span>
+                      <span className="text-xs font-semibold">· ₹5 trial</span>
+                    </p>
+                  )}
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <Link href={user ? course.href : "/signup"} className="inline-flex items-center justify-center gap-1 rounded-xl bg-blue-700 px-3 py-2.5 text-sm font-black text-white transition-colors hover:bg-blue-800">
+                      Free practice <span aria-hidden>→</span>
+                    </Link>
+                    <Link href="/courses" className="inline-flex items-center justify-center rounded-xl border-2 border-slate-300 px-3 py-2 text-sm font-black text-slate-800 transition-colors hover:border-blue-700 hover:text-blue-700">
+                      View plans
+                    </Link>
+                  </div>
+                </div>
               </article>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

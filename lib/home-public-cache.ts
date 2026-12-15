@@ -20,6 +20,8 @@ export type HomePublicData = {
   liveExamRankers: LiveExamTopRanker[];
   // How many students sat the latest live exam whose results are open (all batches), for "142 students took this exam".
   liveExamTakers: number;
+  // Lowest published paid plan price per section (Typing / Stenography / Efficiency), for "Plans from ₹49".
+  planFromPrice: Partial<Record<"typing" | "stenography" | "efficiency", number>>;
   siteStats: SiteStats | null;
 };
 
@@ -41,7 +43,7 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     const lists = await Promise.all(periods.map((period) => rows<LiveTestTopRanker>(`Top rankers listing failed (${language}, ${period})`, supabase.rpc("published_live_test_top_rankers", { p_language: language, p_limit: 10, p_period: period }))));
     return { day: lists[0], week: lists[1], month: lists[2], all: lists[3] };
   };
-  const [topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats, liveExamTakers] = await Promise.all([
+  const [topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, stats, liveExamTakers, plans] = await Promise.all([
     rankers("English"),
     rankers("Hindi"),
     rows<Parameters<typeof mapFeedbackRow>[0]>("Feedback listing failed", supabase.rpc("list_approved_feedback", { p_limit: 30 })),
@@ -49,13 +51,20 @@ async function loadHomePublicData(): Promise<HomePublicData> {
     rows<LiveExamTopRanker>("Live exam top rankers listing failed", supabase.rpc("public_live_exam_top_rankers", { p_limit: 10 })),
     supabase.rpc("public_site_stats").then(({ data, error }) => (error || !data ? null : data as { students?: number; downloads?: number; tests?: number; tests_today?: number; joined_7d?: number }), () => null),
     supabase.rpc("public_live_exam_results", {}, { count: "exact", head: true }).then(({ count, error }) => (error ? 0 : count ?? 0), () => 0),
+    rows<{ section: "typing" | "stenography" | "efficiency"; price: number; is_demo: boolean }>("Section plans listing failed", supabase.from("section_plans").select("section, price, is_demo").eq("is_published", true)),
   ]);
+  const planFromPrice: HomePublicData["planFromPrice"] = {};
+  for (const plan of plans) {
+    if (plan.is_demo) continue;
+    const price = Number(plan.price);
+    if (!(plan.section in planFromPrice) || price < planFromPrice[plan.section]!) planFromPrice[plan.section] = price;
+  }
   return {
     topRankersEnglish, topRankersHindi,
     feedback: feedback.map(mapFeedbackRow),
-    upcomingLiveExams, liveExamRankers, liveExamTakers,
+    upcomingLiveExams, liveExamRankers, liveExamTakers, planFromPrice,
     siteStats: stats ? { students: Number(stats.students ?? 0), downloads: Number(stats.downloads ?? 0), tests: Number(stats.tests ?? 0), testsToday: Number(stats.tests_today ?? 0), joinedThisWeek: Number(stats.joined_7d ?? 0) } : null,
   };
 }
 
-export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v7"], { revalidate: HOME_CACHE_SECONDS });
+export const getHomePublicData = unstable_cache(loadHomePublicData, ["home-public-data-v8"], { revalidate: HOME_CACHE_SECONDS });
