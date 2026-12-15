@@ -513,6 +513,156 @@ function mix(fill: string, pattern: string, strength: number) {
   return a.map((v, i) => Math.round(Math.max(0, Math.min(255, v * (1 - strength) + c[i] * strength))).toString(16).padStart(2, "0").toUpperCase()).join("");
 }
 
-const tests = [test13(), test22(), test23(), test24(), test25(), test26()];
+// ---------------------------------------------------------------- Tests 27 and 28 (owner, 15 Dec 2026)
+// Exam-style papers on options no earlier paper asked: Change Case (Capitalize Each Word / Sentence case), character
+// Scale and Expanded spacing, Format Painter, paragraph Sort descending, Hanging indent, Spacing Before/After, Exactly
+// line spacing, Hidden text, Wave underline colour, Multilevel list, ° and ₹ symbols, Date & Time, page-number formats,
+// e-mail hyperlink, custom watermark colour/layout, Shadow page border, Line Numbers, Section Break, Three columns,
+// Hyphenation, table Merge / Delete column / Insert Row Below / Sort descending, Draft view, Gridlines and Ruler.
+function test27() {
+  const b = paperBuilder();
+  const left = { alignment: "left", spaceAfter: 0 };
+  const paragraphs = [
+    b.paragraph([run("राजस्थान पर्यटन", { fontSize: 24, bold: true })], { alignment: "center" }),
+    b.paragraph([run("padharo mhare des – rajasthan tourism", { fontFamily: "Calibri", fontSize: 14 })], { alignment: "center" }),
+    b.paragraph([run("राजस्थान अपने किलों, महलों, झीलों और रेगिस्तान के कारण देश-विदेश के पर्यटकों का प्रिय राज्य है।")]),
+    b.paragraph([run("प्रमुख किले", { fontSize: 16, bold: true, italic: true, underline: true, color: "C55A11" })], { alignment: "left" }),
+    b.paragraph([run("चित्तौड़गढ़, कुंभलगढ़, रणथंभौर, गागरोन, आमेर और जैसलमेर के किले यूनेस्को की विश्व धरोहर सूची में शामिल हैं।")]),
+    b.paragraph([run("प्रमुख झीलें")], { alignment: "left" }),
+    b.paragraph([run("उदयपुर को झीलों की नगरी कहा जाता है। यहाँ पिछोला, फतेहसागर और उदयसागर जैसी सुंदर झीलें हैं, जिन्हें देखने हर वर्ष लाखों पर्यटक आते हैं।")]),
+    b.paragraph([run("गर्मियों में पश्चिमी राजस्थान का तापमान 48 C तक पहुँच जाता है, इसलिए यहाँ घूमने का उपयुक्त समय अक्टूबर से मार्च है।")]),
+    b.paragraph([run("जयपुर")], left),
+    b.paragraph([run("उदयपुर")], left),
+    b.paragraph([run("जोधपुर")], left),
+    b.paragraph([run("बीकानेर")], left),
+    b.paragraph([run("अजमेर")], { alignment: "left" }),
+    b.paragraph([run("दिनांक: ")], { alignment: "left" }),
+    b.table([["प्रमुख किले – विवरण", "", "", ""], ["किला", "जिला", "निर्माण वर्ष", "टिप्पणी"], ["आमेर किला", "जयपुर", "1592", "विश्व धरोहर"], ["मेहरानगढ़", "जोधपुर", "1459", "संग्रहालय"], ["सोनार किला", "जैसलमेर", "1156", "विश्व धरोहर"]]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("द्वितीय पंक्ति \"padharo mhare des – rajasthan tourism\" को HOME → Change Case से \"Capitalize Each Word\" कीजिए।",
+      "1. पंक्ति \"padharo mhare des – rajasthan tourism\" सेलेक्ट करें।\n2. HOME → **Change Case (Aa ▾)** → **Capitalize Each Word**।\n\nजाँच: पंक्ति \"Padharo Mhare Des – Rajasthan Tourism\" हो गई।",
+      [text(1, "Padharo Mhare Des – Rajasthan Tourism", { caseSensitive: true })]),
+    q("मुख्य शीर्षक \"राजस्थान पर्यटन\" को Font डायलॉग → Advanced से Character Spacing में Scale 150% कीजिए।",
+      "1. मुख्य शीर्षक सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → **Advanced** टैब → Scale: **150%** → **OK**।\n\nजाँच: शीर्षक के अक्षर चौड़े हो गए।",
+      [words(0, { charScale: [150] })]),
+    q("प्रथम पैराग्राफ (\"राजस्थान अपने किलों…\") को Font डायलॉग → Advanced से Spacing \"Expanded\" By 2 pt दीजिए।",
+      "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → **Advanced** टैब → Spacing: **Expanded**, By: **2 pt** → **OK**।\n\nजाँच: अक्षरों के बीच दूरी बढ़ गई।",
+      [words(2, { charSpacing: [2] })]),
+    q("उप-शीर्षक \"प्रमुख किले\" की फॉर्मेटिंग HOME → Format Painter से उप-शीर्षक \"प्रमुख झीलें\" पर लगाइए।",
+      "1. उप-शीर्षक \"प्रमुख किले\" में क्लिक करें।\n2. HOME → **Format Painter** (ब्रश) पर क्लिक करें।\n3. उप-शीर्षक \"प्रमुख झीलें\" को माउस से सेलेक्ट करें।\n\nजाँच: \"प्रमुख झीलें\" भी 16 साइज, बोल्ड, इटैलिक, अंडरलाइन और नारंगी-भूरे रंग में।",
+      [words(5, { bold: [true], italic: [true], underline: [true], color: ["C55A11"], fontSize: [16] })]),
+    q("शहरों की सूची (जयपुर … अजमेर) को HOME → Sort से Text के अनुसार Descending (घटते) क्रम में कीजिए।",
+      "1. जयपुर से अजमेर तक पाँचों पंक्तियाँ सेलेक्ट करें।\n2. HOME → Paragraph ग्रुप → **Sort (A↓Z)** → Sort by: **Paragraphs**, Type: **Text**, **Descending** → **OK**।\n\nजाँच: क्रम बीकानेर, जोधपुर, जयपुर, उदयपुर, अजमेर।",
+      ["बीकानेर", "जोधपुर", "जयपुर", "उदयपुर", "अजमेर"].map((city, i) => words(8 + i, { text: [city] }))),
+    q("तृतीय पैराग्राफ (\"उदयपुर को झीलों की नगरी…\") को Paragraph डायलॉग से Special: Hanging, By 1.27 cm (0.5\") दीजिए।",
+      "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Indentation → Special: **Hanging**, By: **1.27 cm** → **OK**।\n\nजाँच: पहली लाइन बाईं ओर, बाकी लाइनें अंदर से शुरू।",
+      [value(6, "attrs.specialIndentMode", ["hanging"]), value(6, "attrs.specialIndentAmount", { regex: "^(0\\.5in|1\\.27cm|36pt)$" })]),
+    q("चतुर्थ पैराग्राफ में \"48 C\" के 48 एवं C के बीच की खाली जगह हटाकर INSERT → Symbol से डिग्री चिह्न ° लगाइए (48°C)।",
+      "1. \"48 C\" में 48 और C के बीच की खाली जगह हटाएँ और कर्सर वहीं रखें।\n2. INSERT → **Symbol** → **More Symbols…** → **°** (Degree Sign) → **Insert** → **Close**।\n\nजाँच: \"48°C\"।",
+      [text(7, "48°C")]),
+    q("पंक्ति \"दिनांक:\" के बाद INSERT → Date & Time से आज की दिनांक dd-MM-yyyy (जैसे 15-12-2026) फॉर्मेट में लगाइए।",
+      "1. \"दिनांक: \" के अंत में क्लिक करें।\n2. INSERT → **Date & Time** → Available formats में **dd-MM-yyyy** (जैसे 15-12-2026) चुनें → **OK**।\n\nजाँच: \"दिनांक: 15-12-2026\" जैसी आज की दिनांक।",
+      [words(13, { text: { regex: "^दिनांक: ?[0-3][0-9]-[01][0-9]-20[0-9]{2}$" } })]),
+    q("INSERT → Page Number → Bottom of Page से \"Plain Number 3\" (दाईं ओर) पेज नंबर लगाइए एवं Format Page Numbers से Number format \"i, ii, iii, …\" कीजिए।",
+      "1. INSERT → **Page Number** → **Bottom of Page** → **Plain Number 3**।\n2. INSERT → **Page Number** → **Format Page Numbers…** → Number format: **i, ii, iii, …** → **OK**।\n\nजाँच: फुटर में दाईं ओर \"i\"।",
+      [{ rule: "run", kind: "footer", props: { field: ["page-number|bottom|right"], text: { regex: "^(i|ii|iii|iv)$" } } }, { rule: "text", kind: "footer", find: "i", caseSensitive: true }]),
+    q("DESIGN → Watermark → Custom Watermark से Text watermark \"PADHARO MHARE DES\" लगाइए, जिसका Color Theme Colors से \"Orange, Accent 2\" एवं Layout Horizontal हो।",
+      "1. DESIGN → **Watermark** → **Custom Watermark…** → **Text watermark**।\n2. Text: **PADHARO MHARE DES** → Color: **Orange, Accent 2** → Layout: **Horizontal** → **OK**।\n\nजाँच: पेज के बीच सीधा (आड़ा) नारंगी वॉटरमार्क।",
+      [page("watermark", ["PADHARO MHARE DES"]), page("watermarkColor", ["ED7D31"]), page("watermarkLayout", ["horizontal"])]),
+    q("PAGE LAYOUT → Line Numbers से पूरे डॉक्यूमेंट में \"Continuous\" लाइन नंबर लगाइए।",
+      "1. PAGE LAYOUT → **Line Numbers** → **Continuous**।\n\nजाँच: हर लाइन के बाईं ओर क्रमांक।",
+      [0, 6, 12].map((place) => value(place, "attrs.lineNumbers", [true]))),
+    q("पंक्ति \"दिनांक:\" के बाद (टेबल से ठीक पहले) PAGE LAYOUT → Breaks से \"Next Page\" सेक्शन ब्रेक लगाइए।",
+      "1. \"दिनांक:\" पंक्ति के अंत में क्लिक करें।\n2. PAGE LAYOUT → **Breaks** → Section Breaks: **Next Page**।\n\nजाँच: टेबल नए पेज (नए सेक्शन) पर।",
+      [value(14, "type", ["section-break"]), value(15, "type", ["table"])]),
+    q("टेबल की प्रथम पंक्ति (\"प्रमुख किले – विवरण\") के चारों सेल TABLE TOOLS → LAYOUT → Merge Cells से मर्ज कीजिए।",
+      "1. टेबल की पहली पंक्ति के चारों सेल सेलेक्ट करें।\n2. TABLE TOOLS → **LAYOUT** → **Merge Cells**।\n\nजाँच: पहली पंक्ति एक ही सेल बन गई।",
+      [{ rule: "table", place: 0, onlyRow: 0, onlyColumn: 0, cellProps: { colspan: [3, 4] } }]),
+    q("टेबल का \"टिप्पणी\" कॉलम TABLE TOOLS → LAYOUT → Delete → Delete Columns से हटाइए।",
+      "1. \"टिप्पणी\" कॉलम के किसी सेल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Delete** → **Delete Columns**।\n\nजाँच: टेबल में तीन कॉलम (किला, जिला, निर्माण वर्ष) बचे।",
+      [{ rule: "table", place: 0, columns: 3, rowCount: 5 }, { rule: "text", kind: "table", place: 0, find: "टिप्पणी", minCount: 0, maxCount: 0 }, { rule: "text", kind: "table", place: 0, find: "निर्माण वर्ष" }]),
+    q("VIEW टैब से डॉक्यूमेंट को \"Draft\" व्यू में कीजिए।",
+      "1. VIEW → Views ग्रुप → **Draft**।\n\nजाँच: पेज के किनारे/हेडर-फुटर नहीं दिखते, केवल टेक्स्ट।",
+      [page("view.mode", ["draft"])]),
+  ];
+  return { title: "EFFICIENCY TEST 27", topic: "राजस्थान पर्यटन", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-27-start.json"), questions };
+}
+
+function test28() {
+  const b = paperBuilder();
+  const left = { alignment: "left", spaceAfter: 0 };
+  const paragraphs = [
+    b.paragraph([run("सूचना का अधिकार अधिनियम 2005", { fontSize: 22, bold: true })], { alignment: "center" }),
+    b.paragraph([run("RIGHT TO INFORMATION ACT, 2005 IS A LANDMARK LAW.", { fontFamily: "Calibri", fontSize: 14 })], { alignment: "center" }),
+    b.paragraph([run("सूचना का अधिकार अधिनियम 12 अक्टूबर 2005 से पूरे देश में लागू है। इससे शासन में पारदर्शिता और जवाबदेही बढ़ी है।")]),
+    b.paragraph([run("(केवल कार्यालय उपयोग हेतु)")], { alignment: "right" }),
+    b.paragraph([run("कोई भी भारतीय नागरिक लिखित आवेदन देकर किसी भी लोक प्राधिकारी से उसके कार्यों से सम्बन्धित सूचना माँग सकता है।")]),
+    b.paragraph([run("लोक सूचना अधिकारी को 30 दिन के भीतर सूचना देनी होती है। जीवन और स्वतंत्रता से जुड़े मामलों में यह समय सीमा केवल 48 घंटे है।")]),
+    b.paragraph([run("राजस्थान में आवेदन शुल्क 10 है, जबकि गरीबी रेखा से नीचे के आवेदकों से कोई शुल्क नहीं लिया जाता।")]),
+    b.paragraph([run("आवेदन की प्रक्रिया")], left),
+    b.paragraph([run("आवेदन लिखना")], left),
+    b.paragraph([run("शुल्क जमा करना")], left),
+    b.paragraph([run("अपील की प्रक्रिया")], left),
+    b.paragraph([run("प्रथम अपील")], left),
+    b.paragraph([run("द्वितीय अपील")], { alignment: "left" }),
+    b.paragraph([run("अधिक जानकारी के लिए ईमेल करें।")], { alignment: "left" }),
+    b.table([["क्रम", "विभाग", "प्राप्त आवेदन", "निस्तारित"], ["1", "राजस्व", "120", "110"], ["2", "शिक्षा", "340", "320"], ["3", "पुलिस", "95", "90"], ["4", "चिकित्सा", "210", "200"]]),
+    b.end(),
+  ];
+  const q = (instruction: string, solution: string, criteria: unknown[] = []) => ({ instruction, criteria, solution });
+  const questions = [
+    q("द्वितीय पंक्ति \"RIGHT TO INFORMATION ACT, 2005 IS A LANDMARK LAW.\" को HOME → Change Case से \"Sentence case.\" कीजिए।",
+      "1. अंग्रेज़ी पंक्ति सेलेक्ट करें।\n2. HOME → **Change Case (Aa ▾)** → **Sentence case.**।\n\nजाँच: \"Right to information act, 2005 is a landmark law.\"",
+      [text(1, "Right to information act, 2005 is a landmark law.", { caseSensitive: true })]),
+    q("पंक्ति \"(केवल कार्यालय उपयोग हेतु)\" को Font डायलॉग से Effects में \"Hidden\" कीजिए।",
+      "1. पंक्ति \"(केवल कार्यालय उपयोग हेतु)\" सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Effects: **Hidden** ✔ → **OK**।\n\nजाँच: पंक्ति छिप गई (¶ चालू होने पर बिंदुदार अंडरलाइन के साथ दिखती है)।",
+      [words(3, { hidden: [true] })]),
+    q("प्रथम पैराग्राफ (\"सूचना का अधिकार अधिनियम 12 अक्टूबर…\") को Font डायलॉग से Underline style \"Wave\" दीजिए, जिसका Underline color Theme Colors से \"Blue, Accent 1\" हो।",
+      "1. प्रथम पैराग्राफ सेलेक्ट करें।\n2. HOME → Font ग्रुप **↘** (Ctrl+D) → Underline style: **Wave (लहरदार)** → Underline color: **Blue, Accent 1** → **OK**।\n\nजाँच: पैराग्राफ के नीचे नीली लहरदार रेखा।",
+      [words(2, { underline: [true], underlineStyle: ["wavy"], underlineColor: ["5B9BD5"] })]),
+    q("सूची (\"आवेदन की प्रक्रिया\" से \"द्वितीय अपील\" तक) पर HOME → Multilevel List से \"1. / 1.1. / 1.1.1.\" सूची लगाइए एवं उप-बिंदुओं (आवेदन लिखना, शुल्क जमा करना, प्रथम अपील, द्वितीय अपील) को Increase Indent से दूसरे स्तर (1.1.) पर कीजिए।",
+      "1. सूची की छहों पंक्तियाँ सेलेक्ट करें।\n2. HOME → **Multilevel List** → List Library से **1. / 1.1. / 1.1.1.** चुनें।\n3. \"आवेदन लिखना\" व \"शुल्क जमा करना\" सेलेक्ट करके **Increase Indent** करें; इसी तरह \"प्रथम अपील\" व \"द्वितीय अपील\"।\n\nजाँच: 1. आवेदन की प्रक्रिया, 1.1. आवेदन लिखना, 1.2. शुल्क जमा करना, 2. अपील की प्रक्रिया, 2.1. प्रथम अपील, 2.2. द्वितीय अपील।",
+      [{ rule: "list", minItems: 6, minLevels: 2 }, value(7, "attrs.listStyle", { regex: "^multilevel-decimal" }), value(8, "attrs.listLevel", [2, "2"]), value(10, "attrs.listLevel", [1, "1"]), value(12, "attrs.listLevel", [2, "2"])]),
+    q("द्वितीय पैराग्राफ (\"कोई भी भारतीय नागरिक…\") को Paragraph डायलॉग से Spacing Before 18 pt एवं After 6 pt दीजिए।",
+      "1. द्वितीय पैराग्राफ में क्लिक करें।\n2. HOME → Paragraph ग्रुप **↘** → Spacing: Before **18 pt**, After **6 pt** → **OK**।\n\nजाँच: पैराग्राफ के ऊपर अधिक और नीचे कम जगह।",
+      [value(4, "attrs.marginTop", ["18pt"]), value(4, "attrs.marginBottom", ["6pt"])]),
+    q("तृतीय पैराग्राफ (\"लोक सूचना अधिकारी…\") को Line Spacing Options से Line spacing \"Multiple\" At 1.8 कीजिए।",
+      "1. तृतीय पैराग्राफ में क्लिक करें।\n2. HOME → **Line and Paragraph Spacing** → **Line Spacing Options…** → Line spacing: **Multiple**, At: **1.8** → **OK**।\n\nजाँच: लाइनों के बीच की दूरी बढ़ गई।",
+      [value(5, "attrs.lineHeight", ["1.8", 1.8])]),
+    q("चतुर्थ पैराग्राफ में \"शुल्क 10\" के 10 से ठीक पहले INSERT → Symbol से रुपया चिह्न ₹ लगाइए (₹10)।",
+      "1. \"10\" से ठीक पहले क्लिक करें।\n2. INSERT → **Symbol** → **More Symbols…** → **₹** (Indian Rupee Sign) → **Insert** → **Close**।\n\nजाँच: \"शुल्क ₹10\"।",
+      [text(6, "₹10")]),
+    q("अंतिम पंक्ति के शब्द \"ईमेल करें\" पर INSERT → Hyperlink → E-mail Address से rti@rajasthan.gov.in का लिंक लगाइए।",
+      "1. \"ईमेल करें\" सेलेक्ट करें।\n2. INSERT → **Hyperlink** (Ctrl+K) → Link to: **E-mail Address** → E-mail address: **rti@rajasthan.gov.in** → **OK**। (Address बॉक्स में सीधे **mailto:rti@rajasthan.gov.in** भी लिख सकते हैं।)\n\nजाँच: \"ईमेल करें\" नीला अंडरलाइन लिंक (mailto:rti@rajasthan.gov.in)।",
+      [{ rule: "run", kind: "body", place: 13, props: { text: ["ईमेल करें"], href: { regex: "^(mailto:)?rti@rajasthan\\.gov\\.in$" } } }]),
+    q("INSERT → Page Number → Top of Page से \"Plain Number 2\" (बीच में) पेज नंबर लगाइए एवं Format Page Numbers से Number format \"I, II, III, …\" कीजिए।",
+      "1. INSERT → **Page Number** → **Top of Page** → **Plain Number 2**।\n2. INSERT → **Page Number** → **Format Page Numbers…** → Number format: **I, II, III, …** → **OK**।\n\nजाँच: हेडर में बीच में \"I\"।",
+      [{ rule: "run", kind: "header", props: { field: ["page-number|top|center"], text: { regex: "^(I|II|III|IV)$" } } }, { rule: "text", kind: "header", find: "I", caseSensitive: true }]),
+    q("DESIGN → Page Borders से Shadow पेज बॉर्डर लगाइए, जिसका Color Theme Colors से \"Green, Accent 6\" एवं Width 2¼ pt हो।",
+      "1. DESIGN → **Page Borders** → Setting: **Shadow**।\n2. Color: **Green, Accent 6** → Width: **2 ¼ pt** → **OK**।\n\nजाँच: पेज पर हरा बॉर्डर, दाएँ-नीचे छाया।",
+      [page("border", { regex: "^3px solid #?70AD47( \\S+)* effect:shadow( |$)" })]),
+    q("PAGE LAYOUT → Columns से पूरे डॉक्यूमेंट को \"Three\" कॉलम में कीजिए।",
+      "1. PAGE LAYOUT → **Columns** → **Three**।\n\nजाँच: टेक्स्ट तीन कॉलम में।",
+      [page("columnCount", ["3", 3])]),
+    q("PAGE LAYOUT → Hyphenation से \"Automatic\" हाइफ़नेशन चालू कीजिए।",
+      "1. PAGE LAYOUT → **Hyphenation** → **Automatic**।\n\nजाँच: Hyphenation मेनू में Automatic ✔।",
+      [0, 6, 13].map((place) => value(place, "attrs.hyphens", ["auto"]))),
+    q("टेबल की अंतिम पंक्ति के नीचे TABLE TOOLS → LAYOUT → Insert Below से नई पंक्ति जोड़िए एवं उसमें \"5 | पंचायती राज | 60 | 55\" लिखिए।",
+      "1. टेबल की अंतिम पंक्ति में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Insert Below**।\n3. नई पंक्ति में क्रमशः **5**, **पंचायती राज**, **60**, **55** लिखें।\n\nजाँच: टेबल में 6 पंक्तियाँ।",
+      [{ rule: "table", place: 0, rowCount: 6 }, { rule: "text", kind: "table", place: 0, find: "पंचायती राज" }]),
+    q("टेबल को \"प्राप्त आवेदन\" कॉलम के अनुसार TABLE TOOLS → LAYOUT → Sort से Number प्रकार में Descending (बड़े से छोटे) क्रम में सॉर्ट कीजिए (Header row रहे)।",
+      "1. टेबल में क्लिक करें।\n2. TABLE TOOLS → **LAYOUT** → **Sort** → My list has: **Header row** → Sort by: **प्राप्त आवेदन** (Column 3), Type: **Number**, **Descending** → **OK**।\n\nजाँच: शिक्षा (340) सबसे ऊपर, पंचायती राज (60) सबसे नीचे।",
+      ([["340", 1], ["210", 2], ["120", 3], ["95", 4]] as const).map(([count, at]) => value(14, `attrs.rows.${at}.2`, [count]))),
+    q("VIEW टैब से Gridlines चालू (✔) एवं Ruler बंद (✘) कीजिए।",
+      "1. VIEW → Show ग्रुप → **Gridlines** ✔।\n2. **Ruler** ✘।\n\nजाँच: पेज पर ग्रिड की लाइनें, ऊपर रूलर नहीं।",
+      [page("view.gridlines", [true]), page("view.ruler", [false])]),
+  ];
+  return { title: "EFFICIENCY TEST 28", topic: "सूचना का अधिकार", pattern: "new paper", matter: matterOf(paragraphs, "tests/fixtures/hindi-word-test-28-start.json"), questions };
+}
+
+const tests = [test13(), test22(), test23(), test24(), test25(), test26(), test27(), test28()];
 writeFileSync("tests/fixtures/hindi-word-tests-exam-style.json", JSON.stringify({ tests }, null, 2));
 console.log(tests.map((t) => `${t.title}: ${t.questions.length} questions, ${t.questions.filter((x) => !x.criteria.length).length} without checks yet, startDocument: ${"startDocument" in t.matter}`).join("\n"));
