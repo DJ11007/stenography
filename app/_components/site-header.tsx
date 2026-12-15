@@ -53,12 +53,12 @@ export async function SiteHeader() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
             </span>
-            <span className="sm:hidden">Live</span><span className="hidden sm:inline">Join Live Test</span>
+            <span className="lg:hidden">Live</span><span className="hidden lg:inline">Join Live Test</span>
           </Link>
           <Link href="/connect" aria-label="Connect" className={pillClass("connect", { iconOnlyOnPhone: true })}>
             <PillShine />
             <ConnectIcon className={PILL_ICON} />
-            <span className="hidden sm:inline">Connect</span>
+            <span className="hidden lg:inline">Connect</span>
           </Link>
           <BuyNowButton />
           <AccessNavigation account={account} />

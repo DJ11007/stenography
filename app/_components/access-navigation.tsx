@@ -68,12 +68,12 @@ export function AccessNavigation({ account = null, dark = false }: { account?: A
       <Link href="/login" aria-label="Student Login" className={`${pillClass("login")} header-login-glow`}>
         <PillShine />
         <UserIcon className={PILL_ICON} />
-        <span className="sm:hidden">Login</span><span className="hidden sm:inline">Student Login</span>
+        <span className="lg:hidden">Login</span><span className="hidden lg:inline">Student Login</span>
       </Link>
       <a href={`tel:+91${supportNumber}`} aria-label={`Call Now: ${supportNumber}`} className={pillClass("call", { iconOnlyOnPhone: true })}>
         <PillShine />
         <PhoneIcon className={PILL_ICON} />
-        <span className="hidden sm:inline">Call Now</span>
+        <span className="hidden lg:inline">Call Now</span>
       </a>
     </nav>
   );

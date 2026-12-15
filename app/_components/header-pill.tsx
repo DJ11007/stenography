@@ -13,7 +13,7 @@ const TONES: Record<PillTone, string> = {
 };
 
 export function pillClass(tone: PillTone, { iconOnlyOnPhone = false }: { iconOnlyOnPhone?: boolean } = {}) {
-  return `group relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-gradient-to-r text-xs font-black text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-10 sm:px-4 sm:text-sm ${iconOnlyOnPhone ? "w-9 sm:w-auto" : "px-3"} ${TONES[tone]}`;
+  return `group relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-gradient-to-r text-xs font-black text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-10 sm:text-sm ${iconOnlyOnPhone ? "w-9 sm:w-10 lg:w-auto lg:px-4" : "px-3 lg:px-4"} ${TONES[tone]}`;
 }
 
 /** The light sweep across a pill on hover. */

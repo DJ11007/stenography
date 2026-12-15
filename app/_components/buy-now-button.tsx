@@ -20,7 +20,7 @@ export function BuyNowButton({ className = "" }: { className?: string }) {
     <Link href="/courses" aria-label="Buy Now" className={`${pillClass("buy")} ${className}`}>
       <PillShine />
       <TicketIcon className={PILL_ICON} />
-      <span className="sm:hidden">Buy</span><span className="hidden sm:inline">Buy Now</span>
+      <span className="lg:hidden">Buy</span><span className="hidden lg:inline">Buy Now</span>
     </Link>
   );
 }
