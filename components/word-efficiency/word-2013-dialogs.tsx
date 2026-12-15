@@ -1612,8 +1612,8 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
   const cells = <path d="M20 5v24M8 17h24" stroke="#bbb" strokeWidth=".7" />;
   const lines = <path d="M12 10h16M12 14h16M12 18h16M12 22h16M12 26h10" stroke="#9a9a9a" strokeWidth=".9" />;
   const edgeLine = (edge: BorderEdgeKey) => values.edges[edge] ? cssLine(values.style, values.width, values.color) : "1px dashed #c6c6c6";
-  const edgeButton = (pressed: boolean, onClick: () => void, drawing: ReactNode, name: string) => <button type="button" className="w13-edge" aria-pressed={pressed} aria-label={name} title={name} onMouseDown={event => event.preventDefault()} onClick={onClick}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden><rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#bbb" strokeDasharray="1.5 1" />{drawing}</svg></button>;
-  const edge = (key: BorderEdgeKey, drawing: ReactNode, name: string) => edgeButton(values.edges[key], () => toggle(key), drawing, name);
+  const edgeButton = (pressed: boolean, onClick: () => void, drawing: ReactNode, name: string, disabled = false) => <button type="button" className="w13-edge" aria-pressed={pressed} aria-label={name} title={name} disabled={disabled} style={disabled ? { opacity: 0.45 } : undefined} onMouseDown={event => event.preventDefault()} onClick={onClick}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden><rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#bbb" strokeDasharray="1.5 1" />{drawing}</svg></button>;
+  const edge = (key: BorderEdgeKey, drawing: ReactNode, name: string) => edgeButton(values.edges[key], () => toggle(key), drawing, name, values.applyTo === "text");
   const pageEdge = (key: keyof typeof allSides, drawing: ReactNode, name: string) => edgeButton(pageEdges[key] && values.pageSetting !== "none", () => togglePage(key), drawing, name);
   const ln = (d: string) => <path d={d} stroke="#000" strokeWidth="1.6" />;
   const pattern = SHADING_PATTERNS.find(item => item.id === values.pattern) ?? SHADING_PATTERNS[0];
@@ -1664,9 +1664,16 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
               <div>
                 {paragraph
                   ? <div className="w13-border-preview w13-paragraph-preview" onMouseDown={event => event.preventDefault()} onClick={event => toggle(nearest(event, ["top", "bottom", "left", "right"]))}>
-                    <div style={{ borderTop: edgeLine("top"), borderBottom: edgeLine("bottom"), borderLeft: edgeLine("left"), borderRight: edgeLine("right"), boxShadow: values.setting !== "none" ? paragraphShadow : undefined }}>
-                      {Array.from({ length: 6 }, (_, index) => <span key={index} style={{ width: index === 5 ? "45%" : "100%" }} />)}
-                    </div>
+                    {values.applyTo === "text"
+                      // Apply to: Text (15 Dec 2026): as in Word, the box is drawn round each line of the selected text, not round the paragraph.
+                      ? <div data-text-preview="true">
+                        {Array.from({ length: 6 }, (_, index) => index > 0 && index < 4 && values.setting !== "none"
+                          ? <span key={index} className="w13-text-box" style={{ width: index === 3 ? "52%" : "100%", border: cssLine(values.style, values.width, values.color), boxShadow: values.setting === "shadow" ? `2px 2px 0 #${values.color}` : undefined }}><i /></span>
+                          : <span key={index} style={{ width: index === 5 ? "45%" : "100%" }} />)}
+                      </div>
+                      : <div style={{ borderTop: edgeLine("top"), borderBottom: edgeLine("bottom"), borderLeft: edgeLine("left"), borderRight: edgeLine("right"), boxShadow: values.setting !== "none" ? paragraphShadow : undefined }}>
+                        {Array.from({ length: 6 }, (_, index) => <span key={index} style={{ width: index === 5 ? "45%" : "100%" }} />)}
+                      </div>}
                   </div>
                   : <div className="w13-border-preview" onMouseDown={event => event.preventDefault()} onClick={event => toggle(nearest(event, ["top", "bottom", "left", "right", "insideH", "insideV"]))}
                     style={{ borderTop: edgeLine("top"), borderBottom: edgeLine("bottom"), borderLeft: edgeLine("left"), borderRight: edgeLine("right") }}>
@@ -1727,7 +1734,14 @@ export function BordersShadingDialog2013({ initial, widths, initialTab = "border
           </div>
           <div><span>Preview</span>
             {paragraph
-              ? <div className="w13-page-preview" style={{ height: 118 }}><div style={{ border: 0, background: "#fff" }}>{Array.from({ length: 9 }, (_, index) => <span key={index} className="w13-page-line" style={{ width: index === 8 ? "45%" : "78%", background: shadingResult && index > 1 && index < 7 ? (isHatchPattern(values.pattern) ? hatchBackground(values.pattern, values.patternColor ?? "000000", values.fill) : `#${shadingResult}`) : undefined, height: shadingResult && index > 1 && index < 7 ? 6 : undefined }} />)}</div></div>
+              ? <div className="w13-page-preview" style={{ height: 118 }}><div style={{ border: 0, background: "#fff" }}>{(() => {
+                // Apply to: Text shades each line of text on its own; Paragraph shades one block the width of the paragraph (15 Dec 2026).
+                const shade = shadingResult ? (isHatchPattern(values.pattern) ? hatchBackground(values.pattern, values.patternColor ?? "000000", values.fill) : `#${shadingResult}`) : undefined;
+                const line = (index: number) => <span key={index} className="w13-page-line" style={{ width: index === 8 ? "45%" : "78%" }} />;
+                if (!shade) return Array.from({ length: 9 }, (_, index) => line(index));
+                if (values.shadingApplyTo === "text") return Array.from({ length: 9 }, (_, index) => index > 1 && index < 7 ? <span key={index} data-shade-text="true" style={{ display: "block", width: index === 6 ? "52%" : "78%", padding: "2px 0", background: shade }}><i style={{ display: "block", height: 2, background: "#9a9a9a" }} /></span> : line(index));
+                return [line(0), line(1), <div key="shaded" data-shade-paragraph="true" style={{ display: "grid", gap: 6, justifyItems: "center", width: "86%", padding: "4px 0", background: shade }}>{[2, 3, 4, 5, 6].map(index => <span key={index} className="w13-page-line" style={{ width: "91%" }} />)}</div>, line(7), line(8)];
+              })()}</div></div>
               : <div className="w13-preview" style={{ height: 110, marginTop: 4, display: "grid", placeItems: "center", background: shadingResult ? (isHatchPattern(values.pattern) ? hatchBackground(values.pattern, values.patternColor ?? "000000", values.fill) : `#${shadingResult}`) : "#fff" }}><span style={{ fontSize: 11 }}>AaBbCcYyZz</span></div>}
             <div style={{ marginTop: 8 }}>Apply t<u>o</u>:</div>
             <select className="w13-select" style={{ width: "100%" }} aria-label="Shading apply to" value={values.shadingApplyTo} onChange={event => set({ shadingApplyTo: event.target.value as BordersShadingValues["shadingApplyTo"] })}>{paragraph ? <><option value="paragraph">Paragraph</option><option value="text">Text</option></> : <><option value="cell">Cell</option><option value="table">Table</option></>}</select>

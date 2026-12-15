@@ -38,3 +38,13 @@ test("Apply to: Text borders the characters, saves and restores them, and the di
   assert.match(migration, /assert_word_efficiency_document_schema_before_text_border/);
   assert.match(migration, /assert_word_efficiency_underline_styles_before_text_border/);
 });
+
+test("the dialog previews show Apply to: Text as Word does", () => {
+  // Borders: each text line is boxed (with the shadow) and the side buttons are greyed; Shading: each line is shaded
+  // on its own for Text, one block for Paragraph (15 Dec 2026).
+  assert.match(dialogs, /values\.applyTo === "text"\s*\/\/[^\n]*\n\s*\? <div data-text-preview="true">/);
+  assert.match(dialogs, /className="w13-text-box" style=\{\{ width: index === 3 \? "52%" : "100%", border: cssLine\(values\.style, values\.width, values\.color\), boxShadow: values\.setting === "shadow"/);
+  assert.match(dialogs, /edgeButton\(values\.edges\[key\], \(\) => toggle\(key\), drawing, name, values\.applyTo === "text"\)/);
+  assert.match(dialogs, /if \(values\.shadingApplyTo === "text"\) return Array\.from\(\{ length: 9 \}, \(_, index\) => index > 1 && index < 7 \? <span key=\{index\} data-shade-text="true"/);
+  assert.match(dialogs, /data-shade-paragraph="true"/);
+});
