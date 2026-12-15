@@ -235,7 +235,7 @@ export default async function Home() {
               href="/typing"
               className="group inline-flex items-center gap-2 rounded-xl border-2 border-white/80 px-6 py-3 font-black text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-blue-700"
             >
-              Free Typing Test
+              Start Free Practice
               <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
             {/* Opens the download page, where the student picks Windows 10 / 11 or Windows 7 / 8. */}
