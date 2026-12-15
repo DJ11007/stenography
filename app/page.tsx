@@ -8,11 +8,8 @@ import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 import { StudentSuccessCarousel } from "./_components/student-success-carousel";
 import { getSuccessStories } from "@/lib/success-stories";
-import { VacancyCarousel } from "./_components/vacancy-carousel";
-import { VacancySections } from "./_components/vacancy-sections";
 import { FeedbackSection } from "./_components/feedback-section";
 import { WhatsAppButton } from "./_components/whatsapp-button";
-import { BuyNowButton } from "./_components/buy-now-button";
 import type { Metadata } from "next";
 import { JsonLd } from "./_components/json-ld";
 import { BASE_OPEN_GRAPH, HOME_FAQS, SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE_BRAND, coursesJsonLd, faqJsonLd } from "@/lib/seo";
@@ -113,7 +110,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const supabase = await createClient();
   // The public lists are cached for everyone (lib/home-public-cache.ts); only the visitor's own data is read per visit.
-  const [{ liveResults, topRankersEnglish, topRankersHindi, vacancies, feedback, officialWebsites, upcomingLiveExams, liveExamRankers, siteStats }, user, successStories] = await Promise.all([
+  const [{ liveResults, topRankersEnglish, topRankersHindi, feedback, upcomingLiveExams, liveExamRankers, siteStats }, user, successStories] = await Promise.all([
     getHomePublicData(),
     getCurrentUser(),
     getSuccessStories(),
@@ -322,20 +319,9 @@ export default async function Home() {
 
       <section className="border-b border-blue-100 bg-slate-50 px-4 py-12">
         <div className="mx-auto max-w-7xl">
-          <Reveal className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm lg:p-9">
-            <aside aria-label="Vacancy updates">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div><p className="text-xs font-black uppercase tracking-widest text-blue-700">Samradhi updates</p><h2 className="mt-1 text-2xl font-black text-slate-950">Latest vacancies</h2></div>
-                <BuyNowButton />
-              </div>
-              <VacancyCarousel vacancies={vacancies.filter((vacancy) => vacancy.category === "jobs")} />
-            </aside>
-          </Reveal>
-          <Reveal className="mt-8">
-            <FeedbackSection feedback={feedback} canSubmit={Boolean(user)} />
-          </Reveal>
-          <Reveal className="mt-8">
-            <VacancySections vacancies={vacancies} officialWebsites={officialWebsites} compact />
+          {/* Vacancy / admit-card / result notices removed from the home page (owner, 15 Dec 2026); /vacancies stays. */}
+          <Reveal>
+            <FeedbackSection feedback={feedback} stories={successStories} canSubmit={Boolean(user)} />
           </Reveal>
         </div>
       </section>

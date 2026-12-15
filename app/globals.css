@@ -1346,3 +1346,10 @@ table[data-block-type="table"] td[data-fit-text="true"] { white-space: nowrap; f
 @keyframes header-login-glow { 0%, 100% { box-shadow: 0 4px 12px rgba(37, 99, 235, .35), 0 0 0 0 rgba(59, 130, 246, .5); } 60% { box-shadow: 0 4px 12px rgba(37, 99, 235, .35), 0 0 0 7px rgba(59, 130, 246, 0); } }
 .header-login-glow { animation: header-login-glow 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .header-login-glow { animation: none; } }
+
+/* Home "Student voices": feedback columns scrolling upward, paused while pointed at; soft fade at top and bottom. */
+@keyframes voices-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - .5rem)); } }
+.voices-col-track { animation: voices-up 36s linear infinite; }
+.voices-col:hover .voices-col-track { animation-play-state: paused; }
+.voices-fade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
+@media (prefers-reduced-motion: reduce) { .voices-col-track { animation: none; } .voices-col { overflow-y: auto; } }
